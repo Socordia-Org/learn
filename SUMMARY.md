@@ -21,6 +21,8 @@
 * [Extended](extended/README.md)
   * [Conditional](extended/conditional.md)
   * [Inline IL](extended/inline-il.md)
+  * [Macros](extended/macros.md)
+  * [System Macros](extended/system-macros.md)
   * [Operator Overloading](extended/operator-overloading.md)
   * [Unions](extended/unions.md)
   * [OOP](extended/oop/README.md)
