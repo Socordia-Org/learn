@@ -186,10 +186,4 @@ Tuple destructuring (`let (a, b) = tuple`) is not a macro. It belongs in the lan
 
 The runtime behaviour of `timeit` and `with_lock` is checked only through the structure of the expansion, not by running the compiled program.
 
-The system macros are not loaded automatically. To use them, pass the base library's macro file to the compiler with `--macro-reference`:
-
-```
-scc --macro-reference Socordia.Base/Macros/System.scs program.scs
-```
-
-The built-in macros `use`, `nameof`, `static_assert`, `deprecated`, `enum_to_string` and `memoize` are part of the compiler and need no option.
+Note that the system macros are only used when their source is part of the compilation. The base library is compiled as a separate project, so these macros are not yet available in an ordinary program automatically.
