@@ -36,6 +36,8 @@ If a type has special member functions they will be treated as operators:
 You can also overload the `implicit` operator to make your type implicit castable. The argument is the value to cast from and the return value is the result.
 
 Overloaded operators are functions with the `operator` modifier and the name has to be one of the list above.
+They are written in an `implement` block, because an operator belongs to the type it is defined for. The
+compiler emits them under the runtime's CIL name (for example `add` becomes `op_Addition`).
 
 Here is a simple example of a `Point` struct.
 
