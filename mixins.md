@@ -217,8 +217,6 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 All of them build their result from the fields of the target, using `$fields`:
 
 ```sc
-import Socordia.Base.Mixins;
-
 public class Point includes Equality, Hashing, Comparable, Copy {
     let X: i32;
     let Y: i32;
@@ -226,6 +224,8 @@ public class Point includes Equality, Hashing, Comparable, Copy {
 ```
 
 `Point` now has `Equals(Point)`, `==`, `!=`, `CompareTo(Point)`, `GetHashCode()` and `Copy()`.
+
+No `import` is needed for these mixins. `Socordia.Base.Mixins` is imported into every compilation like `Socordia.Base`, `Socordia.Base.Units` and `Socordia.Base.Macros`, and the mixins themselves travel with the referenced library, so a project that references `Socordia.Base` includes them by name. Only a project that does not reference the library has to bring the mixin source itself.
 
 A mixin declares a property the way a type does. `Aggregates` brings `IsZero`, so it is read without parentheses:
 
