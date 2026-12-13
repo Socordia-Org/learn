@@ -135,24 +135,48 @@ public mixin Copy for class, struct {
 
 The fields a mixin sees are all the fields of the target, including the ones another mixin of the same `includes` clause declares. The order of the clause therefore does not matter: `includes Copy, Versioned` copies the `Version` field that `Versioned` brings, even though `Copy` is named first.
 
-### `$fieldWrite` and `$fieldRead`
+### `$rule` and `$code`
 
-Packing a field into binary needs a different member for every type: `Write(x)` for a value the writer knows, and `Unpack` on a nested type that is packable itself. A mixin cannot branch on the type of a field, so `$fieldWrite(writer)` and `$fieldRead(reader)` stand for the statements that write and read one field. The name in parentheses is the `System.IO.BinaryWriter` or `System.IO.BinaryReader` the statements work on:
+A mixin that does something different for a field of every type needs the code for each type. It declares that code
+itself with `$rule`, and `$code` stands for the rule that fits the field:
 
 ```sc
-public mixin Packable for class, struct {
+public mixin Summary for class, struct {
     implement SELF {
-        func Unpack(data: u8[]) {
-            let reader = System.IO.BinaryReader::new(System.IO.MemoryStream::new(data));
-            $fields { $fieldRead(reader) }
+        $rule(text, i32) { "number" }
+        $rule(text, string) { "text" }
+        $rule(text, *) { "other" }
+
+        func Describe() -> string {
+            return $fields(' + ", " + ') { $code(text, $field) };
         }
     }
 }
 ```
 
-A field of a type the runtime writes itself — `bool`, `u8`, `i8`, `i16`, `u16`, `i32`, `u32`, `i64`, `u64`, `f32`, `f64`, `char` or `string` — becomes a single call, `$field = reader.ReadInt32();` for an `i32` field for instance. Every other field type is treated as packable itself: `$fieldWrite` calls `$field.Pack()` and writes the number of bytes in front of them, `$fieldRead` cuts that many bytes out of the stream and hands them to `$field.Unpack(…)`. An array field writes its element count and then every element, and reads the count back before it creates the array with `T[count]`.
+A rule names the side it belongs to and the declared types it applies to. `$code(side, expression)` is replaced by the
+body of the matching rule, with `$value` replaced by that expression — so a rule says what to do with a value, not with
+a field in particular. `*[]` matches every array and `*` every other type. The first matching rule wins: an exact type
+name first, then `*[]`, then `*`.
 
-Because a value type is copied when it is passed, `$fieldRead` reads a nested value into a local first and writes it back into the field afterwards. A field whose type has no `Pack` and no `Unpack` fails to compile at the generated member, which is the hint that the type has to include `Packable` as well.
+The expander only selects and substitutes. What the rule bodies do is entirely the mixin's business, which is how
+`Packable` packs with a `System.IO.BinaryWriter` while its array rule repeats a `$code(write, …)` over the elements:
+
+```sc
+$rule(write, *[]) {
+    let __array_$field = $value;
+    writer.Write(__array_$field.Length);
+    let mut __index_$field = 0;
+    while (__index_$field < __array_$field.Length) {
+        $code(write, __array_$field[__index_$field])
+        __index_$field = __index_$field + 1;
+    }
+}
+```
+
+Inside a `$fields` block the placeholders `$field`, `$fieldType` and `$elementType` are the field name, its declared
+type as written, and the element type of an array. A `$code` inside the body of an array rule matches against the
+element type, so a nested rule applies to one element.
 
 ### `for` and `requires`
 
@@ -328,8 +352,8 @@ func roundTrip(p: Point) -> i32 {
 `Pack` writes the fields in declaration order with a `System.IO.BinaryWriter` over a `System.IO.MemoryStream` and
 returns the bytes as `u8[]`, `Unpack` reads them with a `System.IO.BinaryReader` into the fields of the instance. The
 layout is the one of the runtime: four bytes for an `i32`, eight for an `f64`, the length in front of a `string`, one
-byte for a `bool`. Both halves walk the fields with `$fields`, and the statements for each field come from
-`$fieldWrite` and `$fieldRead`.
+byte for a `bool`. Both halves walk the fields with `$fields`, and the code for each field comes from the `$rule` blocks the
+mixin declares for writing and reading.
 
 A field of a type that is packable itself is packed too, and gets the number of its bytes in front so the reader knows
 where it ends:
