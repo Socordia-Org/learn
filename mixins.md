@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins `Equality`, `Hashing`, `Comparable` and `Copy` ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, `$`-placeholders in name and type positions, member requirements in `requires`, `Serialize`, and the mixins that need strings or interfaces (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned` and `Copy` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, `$`-placeholders in name and type positions, member requirements in `requires`, `Serialize`, and the mixins that need strings or interfaces (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -200,12 +200,21 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 
 | Mixin | Fits | Generates |
 |---|---|---|
-| `Equality` | class, struct | `Equals`, `==`, `!=` |
+| `Equality` | class, struct | `Equals`, `==`, `!=` over all fields |
+| `EqualityBy(field)` | class, struct | `Equals`, `==`, `!=` over one field |
 | `Hashing` | class, struct | `GetHashCode` |
-| `Comparable` | class, struct | `CompareTo` |
+| `Comparable` | class, struct | `CompareTo` over all fields |
+| `Ordering(field)` | class, struct | `CompareTo` over one field |
+| `Tolerance(epsilon)` | class, struct | `Near` — every field within the tolerance |
+| `Arithmetic` | class, struct | `Add`, `Subtract`, `Scale`, `Negate` |
+| `Aggregates` | class, struct | `Sum`, `IsZero`, `Clear` |
+| `Ranging` | class, struct | `Clamp`, `IsWithin` |
+| `Increment` | class, struct | `Increment`, `Decrement` |
+| `Identified` | class, struct | the field `Id` |
+| `Versioned` | class, struct | the field `Version` |
 | `Copy` | class, struct | `Copy` |
 
-All four build their result from the fields of the target, using `$fields`:
+All of them build their result from the fields of the target, using `$fields`:
 
 ```sc
 import Socordia.Base.Mixins;
@@ -216,7 +225,19 @@ public class Point includes Equality, Hashing, Comparable, Copy {
 }
 ```
 
-`Point` now has `Equals(Point)`, `==`, `!=`, `CompareTo(Point)`, `GetHashCode()` and `Copy()`. The fields must have the operators the mixin uses: `==` and `!=` for `Equality`, `<` and `>` for `Comparable`, `+` and `*` for `Hashing`. Numbers fit all of them; a string field fits `Equality` only.
+`Point` now has `Equals(Point)`, `==`, `!=`, `CompareTo(Point)`, `GetHashCode()` and `Copy()`.
+
+Two pairs are alternatives, because both members have the same signature: `Equality` and `EqualityBy(field)` both declare `Equals`, and `Comparable` and `Ordering(field)` both declare `CompareTo`. A type takes one of each pair, and two of them at once is a conflict, which the compiler reports.
+
+```sc
+// The values are the same when their identity is the same, and they are ordered by that identity. The other fields
+// do not take part.
+public class Message includes Identified, Versioned, EqualityBy(Id), Ordering(Id) {
+    let Text: i32;
+}
+```
+
+The fields must have the operators the mixin uses. `Equality` needs `!=`, `EqualityBy` needs `==`, `Hashing` needs `+` and `*`, `Comparable` and `Ordering` need `<` and `>`, `Arithmetic` needs `+`, `-`, `*` and a unary `-`, `Aggregates` needs `+` and `!=`, `Ranging` needs `<` and `>`, `Increment` needs `+` and `-`, and `Tolerance` needs `-` and `>`. `i32` fields fit every mixin; a `string` field fits `Equality`, `EqualityBy` and `Copy`.
 
 `Copy` builds the new instance with `SELF::new(…)`, so the type needs a constructor that takes every field in declaration order. A type without a constructor gets exactly that constructor from the compiler; a type whose own constructor takes different parameters cannot use `Copy`.
 
