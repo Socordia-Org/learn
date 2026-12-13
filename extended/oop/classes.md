@@ -12,15 +12,53 @@ The syntax of a class:
 
 <function_body> ::= "{" <statements> "}"
 
-<get_block> ::= "get" (<function_body> | ";")
-<set_block> ::= "set" (<function_body>) | ";")
+<get_block> ::= "get" <function_body>
+<set_block> ::= "set" <function_body>
 <get_and_set_block> ::= <get_block> <set_block>
 
-<property> ::= <modifiers> "prop" <name> "{" <get_block> | <get_and_set_block> "}"
+<property> ::= <modifiers> "prop" <name> ":" <typename> ("{" <get_block> | <get_and_set_block> "}" | "{" <set_block> "}")
 
-<class_members> ::= <field> | <property>
+<class_members> ::= <field> | <property> | <function> | <constructor> | <destructor> | <finalizer>
 <class_declaration> ::= <modifiers> "class" <name> ((":" <inheritances>) | ("implements" <inheritances>) | "extends" <typename>)? "{" <class_members> "}"
 ```
+
+A property carries the type of its value and one or two accessors. The getter returns the value, the setter receives it as `value`:
+
+```sc
+public class Box {
+    let Raw: i32;
+}
+
+implement Box {
+    constructor(raw: i32) {
+        Raw = raw;
+    }
+
+    // Only a getter: the value is computed from the field and cannot be written.
+    prop Doubled: i32 {
+        get {
+            return Raw * 2;
+        }
+    }
+
+    // A getter and a setter: the property follows the field.
+    prop Value: i32 {
+        get {
+            return Raw;
+        }
+        set {
+            Raw = value;
+        }
+    }
+}
+```
+
+`box.Doubled` and `box.Value` read through the getter, `box.Value = 5` writes through the setter. In the assembly the accessors are the methods `get_Doubled`, `get_Value` and `set_Value`, so a property can be declared in a class, a struct and an `implement` block — and by a [mixin](/mixins.md), which is how `Aggregates` brings its `IsZero` property.
+
+Not supported yet:
+
+- An accessor without a body (`get;` and `set;`), which would need a field of its own behind the property.
+- A property row in the metadata: the accessors are emitted, but the property itself is not, because the Cilica API of the compiler has no way to declare one. A program written in Socordia reads the property through its getter, a consumer that asks the assembly for its properties (C#, reflection) sees only `get_X` and `set_X`.
 
 A class instance can be created like a struct with the static `new` function. Here is a little sample of a class hierarchie:
 

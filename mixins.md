@@ -207,7 +207,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Ordering(field)` | class, struct | `CompareTo` over one field |
 | `Tolerance(epsilon)` | class, struct | `Near` — every field within the tolerance |
 | `Arithmetic` | class, struct | `Add`, `Subtract`, `Scale`, `Negate` |
-| `Aggregates` | class, struct | `Sum`, `IsZero`, `Clear` |
+| `Aggregates` | class, struct | `Sum`, the property `IsZero`, `Clear` |
 | `Ranging` | class, struct | `Clamp`, `IsWithin` |
 | `Increment` | class, struct | `Increment`, `Decrement` |
 | `Identified` | class, struct | the field `Id` |
@@ -226,6 +226,21 @@ public class Point includes Equality, Hashing, Comparable, Copy {
 ```
 
 `Point` now has `Equals(Point)`, `==`, `!=`, `CompareTo(Point)`, `GetHashCode()` and `Copy()`.
+
+A mixin declares a property the way a type does. `Aggregates` brings `IsZero`, so it is read without parentheses:
+
+```sc
+public class Counter includes Aggregates {
+    let A: i32;
+    let B: i32;
+}
+
+func isEmpty(counter: Counter) -> bool {
+    return counter.IsZero;
+}
+```
+
+The property is generated into the target as `get_IsZero`, like a property written by hand. A class, struct or `implement` block that includes the mixin has it either way.
 
 Two pairs are alternatives, because both members have the same signature: `Equality` and `EqualityBy(field)` both declare `Equals`, and `Comparable` and `Ordering(field)` both declare `CompareTo`. A type takes one of each pair, and two of them at once is a conflict, which the compiler reports.
 
