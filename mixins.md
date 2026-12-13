@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: planned, not implemented.** The compiler does not know the keywords `mixin` and `includes` yet. This page documents the syntax and the expansion the implementation follows. The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes and structs, and the compiler adds the members of a mixin to the type that includes it. Still missing: `includes` on `union`, `enum` and `interface`, an `implement … includes …` block, `$`-placeholders in name and type positions, the `requires` check and the standard mixins. The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -89,7 +89,7 @@ public mixin Serialize(ignore_fields: bool = false) for class, struct {
 A parameter is either a compile-time constant or one of the kinds a macro parameter can have:
 
 - `bool`, `string`, `i32`, … take a constant of that type.
-- `expr` takes any expression and pastes it into the generated code.
+- `expr` takes any expression and pastes it into the generated code. In the body a parameter is written with a `$` in front of its name (`$factor`), as in a macro. A placeholder is accepted where an expression is expected; name and type positions follow.
 - `name` takes a plain identifier.
 - `type` takes a type name.
 - `block` takes a block, written after the arguments.
@@ -120,11 +120,11 @@ A parameter with a default may be left out. A mixin argument that does not match
 <includes_clause>    ::= "includes" <mixin_list>
 ```
 
-The `includes` clause is allowed in the declaration of a class, struct, union, enum and interface, and in an `implement` block.
+The `includes` clause belongs in the declaration of a class, struct, union, enum and interface, and in an `implement` block. Today `class` and `struct` read it; the other kinds follow.
 
 ## How a mixin is expanded
 
-The expansion runs after parsing and after macros, before the tree is lowered:
+The expansion runs after parsing and before the macros, so the generated members can use macros themselves:
 
 1. **Collect.** Every `mixin` of the compilation is collected by name, including the mixins of the referenced libraries.
 2. **Resolve.** A name in an `includes` clause is looked up. An unknown name is an error.
