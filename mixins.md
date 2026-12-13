@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes and structs, and the compiler adds the members of a mixin to the type that includes it. Still missing: `includes` on `union`, `enum` and `interface`, an `implement … includes …` block, `$`-placeholders in name and type positions, the `requires` check and the standard mixins. The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. Still missing: `includes` on `union` and `enum`, `$`-placeholders in name and type positions, member requirements in `requires`, and the standard mixins. The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
