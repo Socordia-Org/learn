@@ -135,22 +135,24 @@ public mixin Copy for class, struct {
 
 The fields a mixin sees are all the fields of the target, including the ones another mixin of the same `includes` clause declares. The order of the clause therefore does not matter: `includes Copy, Versioned` copies the `Version` field that `Versioned` brings, even though `Copy` is named first.
 
-### `$fieldRead`
+### `$fieldWrite` and `$fieldRead`
 
-A block that reads a field back from binary needs a different member of the reader for every type: `ReadInt32()` for an `i32`, `ReadString()` for a `string`. A mixin cannot branch on the type of a field, so `$fieldRead` stands for that member and is replaced by the one that fits the declared type of the field:
+Packing a field into binary needs a different member for every type: `Write(x)` for a value the writer knows, and `Unpack` on a nested type that is packable itself. A mixin cannot branch on the type of a field, so `$fieldWrite(writer)` and `$fieldRead(reader)` stand for the statements that write and read one field. The name in parentheses is the `System.IO.BinaryWriter` or `System.IO.BinaryReader` the statements work on:
 
 ```sc
 public mixin Packable for class, struct {
     implement SELF {
         func Unpack(data: u8[]) {
             let reader = System.IO.BinaryReader::new(System.IO.MemoryStream::new(data));
-            $fields { $field = reader.$fieldRead; }
+            $fields { $fieldRead(reader) }
         }
     }
 }
 ```
 
-The member is picked for `bool`, `u8`, `i8`, `i16`, `u16`, `i32`, `u32`, `i64`, `u64`, `f32`, `f64`, `char` and `string` — the types a `System.IO.BinaryWriter` writes itself. A field of any other type keeps the marker, so the compiler reports it instead of generating a call that would not compile.
+A field of a type the runtime writes itself — `bool`, `u8`, `i8`, `i16`, `u16`, `i32`, `u32`, `i64`, `u64`, `f32`, `f64`, `char` or `string` — becomes a single call, `$field = reader.ReadInt32();` for an `i32` field for instance. Every other field type is treated as packable itself: `$fieldWrite` calls `$field.Pack()` and writes the number of bytes in front of them, `$fieldRead` cuts that many bytes out of the stream and hands them to `$field.Unpack(…)`.
+
+Because a value type is copied when it is passed, `$fieldRead` reads a nested value into a local first and writes it back into the field afterwards. A field whose type has no `Pack` and no `Unpack` fails to compile at the generated member, which is the hint that the type has to include `Packable` as well.
 
 ### `for` and `requires`
 
@@ -326,13 +328,36 @@ func roundTrip(p: Point) -> i32 {
 `Pack` writes the fields in declaration order with a `System.IO.BinaryWriter` over a `System.IO.MemoryStream` and
 returns the bytes as `u8[]`, `Unpack` reads them with a `System.IO.BinaryReader` into the fields of the instance. The
 layout is the one of the runtime: four bytes for an `i32`, eight for an `f64`, the length in front of a `string`, one
-byte for a `bool`. Both halves walk the fields with `$fields`, and the reader member for each field comes from
-`$fieldRead`.
+byte for a `bool`. Both halves walk the fields with `$fields`, and the statements for each field come from
+`$fieldWrite` and `$fieldRead`.
 
-The fields have to be of a type a `BinaryWriter` writes on its own: `bool`, `u8`, `i8`, `i16`, `u16`, `i32`, `u32`,
-`i64`, `u64`, `f32`, `f64`, `char` or `string`. A field of an own type is not packed; the type packs those fields
-itself, or the enclosing type writes its own `Pack` and `Unpack`. A class has no parameterless constructor, so the
-instance that receives the bytes is built with some values first and `Unpack` overwrites every field.
+A field of a type that is packable itself is packed too, and gets the number of its bytes in front so the reader knows
+where it ends:
+
+```sc
+public struct Size includes Packable {
+    let Width: i32;
+    let Height: i32;
+}
+
+public struct Box includes Packable {
+    let Name: string;
+    let Dim: Size;
+}
+
+func roundTrip(box: Box) -> i32 {
+    let copy = Box::new();
+    copy.Unpack(box.Pack());
+    return copy.Dim.Width;
+}
+```
+
+The nested type counts as packable when it declares `Pack` and `Unpack`, which `includes Packable` brings. Everything
+else is written and read directly, so the fields of a type can be a mix of both. A field of a type without those two
+methods fails to compile, with the error at the generated `Pack`.
+
+A class has no parameterless constructor, so the instance that receives the bytes is built with some values first and
+`Unpack` overwrites every field; a struct can be built with `SELF::new()` and its zeroed fields.
 
 ### Mixins that are not possible yet
 
