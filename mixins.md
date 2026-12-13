@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned` and `Copy` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, `$`-placeholders in name and type positions, member requirements in `requires`, `Serialize`, and the mixins that need strings or interfaces (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable` and `ToString` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, `$`-placeholders in name and type positions, member requirements in `requires`, `DebugPrint`, `Serialize` and the mixins that need generic type names (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -214,6 +214,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Versioned` | class, struct | the field `Version` |
 | `Copy` | class, struct | `Copy` |
 | `Disposable` | class, struct | `Dispose` and the interface `System.IDisposable` |
+| `ToString` | class, struct | `ToString`, as an `override` of the runtime's member |
 
 All of them build their result from the fields of the target, using `$fields`:
 
@@ -253,7 +254,7 @@ public class Message includes Identified, Versioned, EqualityBy(Id), Ordering(Id
 }
 ```
 
-The fields must have the operators the mixin uses. `Equality` needs `!=`, `EqualityBy` needs `==`, `Hashing` needs `+` and `*`, `Comparable` and `Ordering` need `<` and `>`, `Arithmetic` needs `+`, `-`, `*` and a unary `-`, `Aggregates` needs `+` and `!=`, `Ranging` needs `<` and `>`, `Increment` needs `+` and `-`, and `Tolerance` needs `-` and `>`. `i32` fields fit every mixin; a `string` field fits `Equality`, `EqualityBy` and `Copy`.
+The fields must have the operators the mixin uses. `Equality` needs `!=`, `EqualityBy` needs `==`, `Hashing` needs `+` and `*`, `Comparable` and `Ordering` need `<` and `>`, `Arithmetic` needs `+`, `-`, `*` and a unary `-`, `Aggregates` needs `+` and `!=`, `Ranging` needs `<` and `>`, `Increment` needs `+` and `-`, and `Tolerance` needs `-` and `>`. `i32` fields fit every mixin; a `string` field fits `Equality`, `EqualityBy`, `Copy` and `ToString`.
 
 `Copy` builds the new instance with `SELF::new(…)`, so the type needs a constructor that takes every field in declaration order. A type without a constructor gets exactly that constructor from the compiler; a type whose own constructor takes different parameters cannot use `Copy`.
 
@@ -268,18 +269,36 @@ public class File includes Disposable {
 `file.Dispose()` calls `Handle.Dispose()`, and the type is a `System.IDisposable` for the runtime as well. Every
 field has to be disposable itself, so a type with a number or a string field cannot include the mixin.
 
-`Serialize` is still planned. It needs properties and a conversion from a value to a string, and takes `ignore_fields: bool` to leave out the fields and use the properties only.
+`ToString` builds the text of an instance from the name of the type and its fields, and it declares the member with
+`override`, so it really replaces `Object.ToString` — a call through `object`, a join with `+` and an interpolation all
+reach it:
+
+```sc
+public struct Point includes ToString {
+    let X: i32;
+    let Y: i32;
+}
+
+func text(p: Point) -> string {
+    return "point: " + p;
+}
+```
+
+`text(Point::new(1, 2))` returns `"point: Point(1, 2)"`, and so does `Point::new(1, 2).ToString()`. A struct is boxed
+for a call through `object`, and the box still reaches the member of the type that declared it.
+
+`DebugPrint`, `Serialize` and `Deserialize` are still planned. They build on the same conversion, which is in place
+now, and `Serialize` additionally takes `ignore_fields: bool` to leave out the fields and use the properties only.
 
 ### Mixins that are not possible yet
 
-Two groups of mixins are designed but blocked by the language, so they are not in the base library:
+One group of mixins is designed but blocked by the language, so it is not in the base library:
 
 | Mixin | What it would generate | What blocks it |
 |---|---|---|
-| `ToString`, `DebugPrint`, `Serialize`, `Deserialize` | text built from the fields | there is no string support: `"a" + "b"`, `value.ToString()` and `string.Length` do not compile |
 | `Comparable`/`Equality` for the BCL interfaces | `System.IComparable`, `System.IEquatable<T>` | generic type names are parsed but never resolved, and a cast from `obj` does not exist |
 
-`Disposable` is no longer blocked: an interface with a member is emitted now, and a type that claims it gets its method mapped by the runtime. `Disposable` ships as a standard mixin and forwards `Dispose` to every field, so the fields have to be disposable themselves.
+`Disposable` and `ToString` are no longer blocked: an interface with a member is emitted now, and a value has text.
 
 ### Why the standard mixins do not implement the interfaces of the BCL yet
 

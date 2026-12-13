@@ -12,6 +12,7 @@
     * [Casting](the-basics/data-1/casting.md)
     * [Enumerations](the-basics/data-1/enums.md)
     * [Ranges/Aliases](the-basics/data-1/ranges.md)
+    * [Strings](the-basics/data-1/strings.md)
     * [Structs](the-basics/data-1/structs.md)
     * [Tuples](the-basics/data-1/tuples.md)
     * [Unit of Measure Types](the-basics/data-1/unit-types.md)
