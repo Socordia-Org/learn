@@ -9,7 +9,9 @@ The syntactic structure of a struct:
 <struct_declaration> ::= <modifier>? "struct" <name> "{" <struct_value>* "}"
 ```
 
-An automatic constructor will be generated for the struct to initialize all fields.
+An automatic constructor will be generated for the struct to initialize all fields. A struct also always has a
+parameterless constructor, so `Point::new()` builds the instance with zeroed fields even when the struct declares a
+constructor of its own.
 
 A simple example:
 ```sc
@@ -25,9 +27,11 @@ To create an instance of a struct you have to call the constructor.
 
 ```sc
 let p = Point::new(5, 8);
+let empty = Point::new();
 ```
 
-The code above creates a new instance of the struct `Point` and calls the constructor to initialize the field `X` with 5 and the field `Y` with 8.
+The first line creates a new instance of the struct `Point` and calls the constructor to initialize the field `X` with
+5 and the field `Y` with 8. The second one uses the parameterless constructor, which leaves every field at zero.
 
 To index an instance of a struct by one of its fields, use the `.`-operator.
 
