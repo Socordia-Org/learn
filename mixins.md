@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize` and `Packable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, member requirements in `requires`, `DebugPrint`, `Deserialize` and the mixins that need generic type names (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize` and `Packable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, member requirements in `requires`, `DebugPrint` and the mixins that need generic type names (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -252,8 +252,8 @@ text says `"number"` instead — both use the same mechanism.
 
 - An argument of `$code` must not contain a closing parenthesis. `$code(write, make(x))` is left alone, because the
   expander reads the argument up to the first `)`. Bind the value to a local first.
-- A declared type that no rule matches leaves `$code` in the generated source, and the compilation fails with a message
-  from the generated member. That is the hint that the mixin does not handle the type of that field.
+- A declared type that no rule matches is reported: `Mixin 'Serialize' has no 'text' rule for the type 'f64' of field
+  'Ratio' on 'F'.` The placeholder stands in as an empty text, so this message is the only one the build reports.
 - Rules match the type as it is written, not a resolved type. An alias such as `using Count as i32` is the text
   `Count`, so it needs a `$rule` of its own.
 
@@ -414,9 +414,28 @@ func text(p: Point) -> string {
 `text(Point::new(1, 2))` returns `"point: Point(1, 2)"`, and so does `Point::new(1, 2).ToString()`. A struct is boxed
 for a call through `object`, and the box still reaches the member of the type that declared it.
 
-`DebugPrint` and `Deserialize` are still planned; both build on the same conversion, which is in place now. A
-parameter `ignore_fields: bool` for `Serialize`, which would use the properties instead of the fields, needs a
-`$properties` marker that the expander does not have yet.
+`Serialize` and `Deserialize` are a pair that reads itself back:
+
+```sc
+public struct Point includes Serialize, Deserialize {
+    let X: i32;
+    let Y: i32;
+}
+
+func roundTrip(p: Point) -> string {
+    let copy = Point::new();
+
+    copy.Deserialize(p.Serialize());
+
+    return copy.Serialize();     // Point(X=1, Y=2)
+}
+```
+
+`Serialize` writes the name of the type and every field with its name; `Deserialize` reads the values in the order of
+the fields, so both mixins have to be included together. The text of a value ends at the next `, `, so a string field
+may hold neither `, ` nor `)`. A field of a float is left out: its text depends on the culture of the machine (`1,5` in
+German), which is no format. `DebugPrint` is still planned, and a parameter `ignore_fields: bool` for `Serialize` needs
+a `$properties` marker that the expander does not have yet.
 
 `Packable` writes the fields of an instance into bytes and reads them back into another instance:
 
