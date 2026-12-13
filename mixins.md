@@ -1,38 +1,177 @@
 # Mixins
 
-Mixins are versatile constructs in programming that allow for elegant extensions and modifications of classes and methods. They provide a way to dynamically add functionality without affecting the inheritance hierarchy.
+A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-Functions and Applications of Mixins
+> ⚠️ **Status: planned, not implemented.** The compiler does not know the keywords `mixin` and `includes` yet. This page documents the syntax and the expansion the implementation follows. The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
-Mixins can:
+## Using a mixin
 
-* Generate class member functions
-* Implement interfaces
-* Add metadata
-* Flexibly adjust the structure and behavior of classes
-
-## Practical Use of Mixins
-
-Integrating a mixin is done using the includes keyword. Consider the following example:
+A type lists its mixins in an `includes` clause, next to `implements` and `extends`:
 
 ```sc
-public class Point
-    includes Equality, Hashing
-{
+public class Point includes Equality, Hashing {
     public prop X: i32;
     public prop Y: i32;
 }
 ```
 
-This code creates a class that implements the IComparable interface, automatically generating equality and inequality operators, as well as overriding the GetHashCode method. Enhanced Mixin Functionality with Arguments Mixins can also be defined with arguments to further specify their behavior:
+The class now has the equality and inequality operators and a hash function, all generated from the two properties. Inheritance stays untouched: `Point` gets no base class from a mixin.
+
+A mixin can take arguments, which are written like call arguments:
 
 ```sc
-public class Point
-    includes Serialize(ignore_fields: true)
-{
+public class Point includes Serialize(ignore_fields: true) {
     public prop X: i32;
     public prop Y: i32;
 }
 ```
 
-In this case, Serialize and Deserialize functions are generated that only consider the properties of the class. By utilizing mixins, you can create more efficient code, enhance reusability, and flexibly extend class functionality.
+Arguments are read at compile time, so they decide what the mixin generates, not what it does at run time.
+
+A type that is already declared can be extended the same way, using the `implement` block:
+
+```sc
+implement Point includes Equality;
+```
+
+## Defining a mixin
+
+A mixin is declared with the `mixin` keyword. Its body holds ordinary declarations: annotations, `implements` names, fields, properties and functions. Functions that belong to the target type are written in an `implement SELF` block, the same block an extension method uses.
+
+```sc
+public mixin Equality for class, struct {
+    implements IEquatable;
+
+    implement SELF {
+        public operator ==(other: SELF) -> bool {
+            return true;
+        }
+
+        public operator !=(other: SELF) -> bool {
+            return !(this == other);
+        }
+    }
+}
+```
+
+The parts of a declaration, in order:
+
+| Part | Meaning |
+|---|---|
+| `mixin Name` | The name the `includes` clause uses. |
+| `(parameter: type = default, …)` | Optional. Compile-time arguments, like a macro takes. |
+| `for class, struct` | Optional. The kinds of type the mixin fits. Without it the mixin fits every kind. |
+| `requires IComparable` | Optional. What the target must already provide. |
+| `{ … }` | The declarations the mixin adds to the target. |
+
+### `SELF`
+
+`SELF` stands for the type the mixin is applied to, exactly as in an `implement` block over a type range. It can be used wherever a type name is expected: as a parameter type, a return type or the receiver of an operator.
+
+### `implements` and annotations
+
+An `implements` line in the mixin body adds the interface to the target, so the target has to implement it afterwards. An annotation in the body is attached to the target:
+
+```sc
+public mixin Serialize(ignore_fields: bool = false) for class, struct {
+    @Serializable
+
+    implement SELF {
+        public func Serialize() -> string {
+            return "";
+        }
+    }
+}
+```
+
+### Parameters
+
+A parameter is either a compile-time constant or one of the kinds a macro parameter can have:
+
+- `bool`, `string`, `i32`, … take a constant of that type.
+- `expr` takes any expression and pastes it into the generated code.
+- `name` takes a plain identifier.
+- `type` takes a type name.
+- `block` takes a block, written after the arguments.
+
+A parameter with a default may be left out. A mixin argument that does not match its parameter's kind is a compile error, the same check a macro call gets.
+
+### `for` and `requires`
+
+`for` limits the kinds of type a mixin can be applied to, so a mixin that generates fields cannot be put on an `enum` by accident. `requires` names what the target must already have: an interface it implements, or a member with a given signature. A mixin that needs `Compare` can demand it instead of assuming it.
+
+## Grammar
+
+```ebnf
+<mixin_parameter>    ::= <name> ":" <type> ("=" <constant>)?
+<mixin_parameters>   ::= <mixin_parameter> "," <mixin_parameters> | <mixin_parameter>
+<mixin_target>       ::= "class" | "struct" | "union" | "enum" | "interface"
+<mixin_target_list>  ::= <mixin_target> "," <mixin_target_list> | <mixin_target>
+<mixin_requirement>  ::= <typename_list> ";" | <signature> ";"
+<mixin_member>       ::= <annotation> | "implements" <typename_list> ";" | <implement_block>
+                       | <field> | <property> | <function>
+
+<mixin_declaration>  ::= <modifiers> "mixin" <name> ("(" <mixin_parameters> ")")?
+                         ("for" <mixin_target_list>)? ("requires" <mixin_requirement>)*
+                         "{" <mixin_member>* "}"
+
+<mixin_reference>    ::= <name> ("(" <arguments> ")")?
+<mixin_list>         ::= <mixin_reference> "," <mixin_list> | <mixin_reference>
+<includes_clause>    ::= "includes" <mixin_list>
+```
+
+The `includes` clause is allowed in the declaration of a class, struct, union, enum and interface, and in an `implement` block.
+
+## How a mixin is expanded
+
+The expansion runs after parsing and after macros, before the tree is lowered:
+
+1. **Collect.** Every `mixin` of the compilation is collected by name, including the mixins of the referenced libraries.
+2. **Resolve.** A name in an `includes` clause is looked up. An unknown name is an error.
+3. **Bind.** The arguments are evaluated at compile time and checked against the parameters.
+4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type and the `$`-placeholders of `expr` and `name` parameters filled in.
+5. **Add.** The `implement SELF` blocks become `implement <target>` blocks, the `implements` names are added to the target's interface list, and the annotations are attached to the target.
+
+After step 5 the generated members are ordinary declarations. They are checked, lowered, emitted and shown by the editor like members written by hand.
+
+Further rules:
+
+- Mixins are applied in the order they are written. A mixin that itself uses `includes` is expanded first, and a cycle is an error.
+- A member the type declares itself wins over a member a mixin would generate. This is how a type replaces a generated `Serialize` with its own.
+- Two mixins that generate the same signature are an error, so a conflict is never resolved silently.
+- A generated member keeps a reference to the mixin it came from, so the editor can show where the member comes from.
+
+## Diagnostics
+
+| Situation | Message |
+|---|---|
+| Unknown mixin | `Mixin 'Equality' is not known.` |
+| Wrong kind of type | `Mixin 'Equality' cannot be used on 'type X', it fits class and struct.` |
+| Missing requirement | `Mixin 'Equality' requires 'IComparable', which 'Point' does not implement.` |
+| Missing member requirement | `Mixin 'Equality' requires a member 'Compare', which 'Point' does not declare.` |
+| Conflict between mixins | `Mixin 'Hashing' and 'Equality' both declare 'GetHashCode'.` |
+| Cycle | `Mixin 'A' includes itself through 'B'.` |
+| Bad argument kind | `Argument 'true' for parameter 'count' must be an i32.` |
+
+## Mixins in the standard library
+
+These mixins ship with `Socordia.Base` and are planned to be written in Socordia source, in `Socordia.Base/Mixins`:
+
+| Mixin | Fits | Generates |
+|---|---|---|
+| `Equality` | class, struct | `==`, `!=`, `Equals` |
+| `Hashing` | class, struct | `GetHashCode` |
+| `Comparable` | class, struct | `CompareTo` for one and two arguments |
+| `Serialize` | class, struct | `Serialize`, `Deserialize`, optionally only the properties |
+
+`Serialize` takes `ignore_fields: bool` to leave out the fields and use the properties only.
+
+## Mixins from a library
+
+A mixin is source, not metadata, because the generated members depend on the target type. The declaration therefore travels the same way a macro does: the source of the library is stored in the assembly, and a program that references the library reads the mixin declarations from it. A mixin declared in a referenced library is used exactly like a local one.
+
+## Limits
+
+- There are no generic type parameters in the language yet, so a mixin cannot be generic either.
+- A mixin adds members to the type it is applied to. It cannot replace the type or change its base class.
+- `for` and `requires` are checked at compile time only; nothing about a mixin survives into the assembly except the members it generated.
