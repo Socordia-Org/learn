@@ -34,6 +34,14 @@ func main() {
 A constructor has no return type and is named after nothing — `constructor` is the whole name. Its parameters are
 the arguments of `Type::new`.
 
+```sc
+func main() {
+    let resource = Resource::new("file");
+}
+```
+
+`Resource::new(...)` resolves to the matching `.ctor`, so construction needs no registration of its own.
+
 ## Destructor
 
 The destructor releases what the instance holds. It is **not** a finalizer: it is an ordinary method named `dtor`
