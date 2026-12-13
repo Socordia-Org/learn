@@ -19,7 +19,7 @@ The syntax of a class:
 <property> ::= <modifiers> "prop" <name> "{" <get_block> | <get_and_set_block> "}"
 
 <class_members> ::= <field> | <property>
-<class_declaration> ::= <modifiers> "class" <name> (("implements" <inheritances>) | "extends" <typename>)? "{" <class_members> "}"
+<class_declaration> ::= <modifiers> "class" <name> ((":" <inheritances>) | ("implements" <inheritances>) | "extends" <typename>)? "{" <class_members> "}"
 ```
 
 A class instance can be created like a struct with the static `new` function. Here is a little sample of a class hierarchie:
@@ -79,6 +79,49 @@ implement u8..u64, string {
     }
 }
 ```
+
+### Indexers
+
+An indexer lets an instance be read with `[]`, like an array, and it is declared inside an `implement` block with the name `this`. The index parameters go into the parentheses, and the `get` accessor returns the element.
+
+```ebnf
+<indexer> ::= "func" "this" "(" <parameters> ")" "->" <typename> "{" <get_block> "}"
+```
+
+```sc
+class Box {
+    let x: i32;
+}
+
+implement Box {
+    func this(i: i32) -> i32 {
+        get { return i + 1; }
+    }
+}
+
+func read(b: Box) -> i32 {
+    return b[4];
+}
+```
+
+> 💡 An indexer is compiled to the method `get_Item`, the same name C# uses.
+
+An indexer can also be written. The `set` accessor receives the assigned value as `value`:
+
+```sc
+implement Box {
+    func this(i: i32) -> i32 {
+        get { return i + 1; }
+        set { let unused: i32 = value; }
+    }
+}
+
+func write(b: Box, v: i32) {
+    b[4] = v;
+}
+```
+
+The `set` accessor is compiled to the method `set_Item`, the name C# uses for writing an indexer.
 
 ## Exercices
 

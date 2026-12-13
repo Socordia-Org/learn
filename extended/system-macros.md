@@ -8,7 +8,7 @@ Marks a place in the code that is not finished yet. The call is replaced by the 
 
 ```
 func main() {
-    @todo("refactor later");
+    #todo("refactor later");
 }
 ```
 
@@ -18,7 +18,7 @@ Throws `message` when `condition` is false.
 
 ```
 func main() {
-    @assert(x > 0, "x must be positive");
+    #assert(x > 0, "x must be positive");
 }
 ```
 
@@ -28,7 +28,7 @@ Returns the value of `expr` unchanged. Use it to wrap an expression while you de
 
 ```
 func main() {
-    let v = @dbg(7);
+    let v = #dbg(7);
 }
 ```
 
@@ -38,7 +38,7 @@ Runs the block when `cond` is false.
 
 ```
 func main() {
-    @unless(ready) {
+    #unless(ready) {
         start();
     }
 }
@@ -60,7 +60,7 @@ Exchanges the values of two variables. It uses a temporary variable that the exp
 func main() {
     let x = 1;
     let y = 2;
-    @swap(x, y);
+    #swap(x, y);
 }
 ```
 
@@ -82,7 +82,7 @@ Runs the block when the enclosing block ends, after the statements that come aft
 
 ```
 func main() {
-    @defer { cleanup(); }
+    #defer { cleanup(); }
     work();
 }
 ```
@@ -95,7 +95,7 @@ Declares `name` with `value`, runs the block, and calls `name.Dispose()` in a `f
 
 ```
 func main() {
-    @use(file = open()) {
+    #use(file = open()) {
         read(file);
     }
 }
@@ -109,7 +109,7 @@ Returns the name of `x` as a string. For a qualified name, only the last part is
 
 ```
 func main() {
-    let s = @nameof(config.total);  // "total"
+    let s = #nameof(config.total);  // "total"
 }
 ```
 
@@ -119,8 +119,8 @@ Checks a condition at compile time. The condition must be the literal `true` or 
 
 ```
 func main() {
-    @static_assert(true, "always holds");
-    @static_assert(false, "this stops the build");
+    #static_assert(true, "always holds");
+    #static_assert(false, "this stops the build");
 }
 ```
 
@@ -132,7 +132,7 @@ Marks the function it appears in as deprecated. Every later call to that functio
 
 ```
 func old() {
-    @deprecated("use new instead");
+    #deprecated("use new instead");
 }
 
 func main() {
@@ -150,7 +150,7 @@ Adds a function `E_to_string(value: E): string` next to the enum `E`. The functi
 enum Color { Red, Green }
 
 func main() {
-    @enum_to_string(Color);
+    #enum_to_string(Color);
 }
 ```
 
@@ -162,7 +162,7 @@ Caches the results of the function it appears in. A later call with the same arg
 
 ```
 func square(n: i32): i32 {
-    @memoize();
+    #memoize();
     return n * n;
 }
 ```
@@ -171,7 +171,7 @@ func square(n: i32): i32 {
 
 ```
 func known(name: string): bool {
-    @memoize();
+    #memoize();
     return true;
 }
 ```
