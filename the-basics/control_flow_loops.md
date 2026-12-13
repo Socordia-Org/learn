@@ -52,12 +52,12 @@ Because the condition is checked after the body, the body runs at least once, ev
 
 ## For-Loop
 
-A for loop can be used to iterate over arrays/iterators. To repeat code for a given number of iterations you can use ranges.
+A for loop walks a range, which is the way to repeat code a given number of times.
 
 The definition of a for-loop:
 
 ```ebnf
-<for_loop> ::= "for" <name> "in" <iterable> "{" <body> "}"
+<for_loop> ::= "for" <name> (":" <type>)? "in" <range> <body-statement>
 ```
 
 A simple example to repeat code:
@@ -68,13 +68,46 @@ for x in 1..12 {
 }
 ```
 
-You can also use ranges to reverse the direction of the loop:
+Both bounds belong to the range, so `1..12` runs twelve times — `1` and `12` included. The order of the bounds gives the
+direction, so the same range written the other way round counts down:
 
 ```sc
 for x in 12..1 {
     print("index: " + x);
 }
 ```
+
+`12..1` also runs twelve times, from `12` down to `1`. When both bounds are equal the body runs once.
+
+The bounds are evaluated a single time, before the first iteration, so a call in a bound does not run again per step:
+
+```sc
+for x in 1..limit() {
+    print(x);
+}
+```
+
+`continue` skips the rest of the iteration and goes on with the next value of the loop variable, and `break` leaves the
+loop — both work the way they do in every other loop.
+
+```sc
+for x in 1..12 {
+    if (x > 5) { break; }
+    if (x == 3) { continue; }
+    print(x);
+}
+```
+
+The body is one statement, so the braces may be left out when it is a single line:
+
+```sc
+for x in 3..1 total = total + x;
+```
+
+The loop variable lives in the block that encloses the loop. A name that is already taken there is reported, so a loop
+never shares a variable with the code around it by accident.
+
+A range of units (`1<cm>..5<cm>`) is not supported yet; the bounds have to be integers.
 
 ## Break and Continue
 
@@ -135,7 +168,7 @@ func main() {
 
 A label must name a loop that encloses the jump. Using a label that does not exist is a compile error.
 
-> Note: `for` loops are not compiled yet, so the `for` syntax above is not available until array support is added.
+
 ## Exercices
 
 1. Write a program to calculate the factorial of a given number with a while loop.
