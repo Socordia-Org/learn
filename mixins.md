@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins `Equality`, `Hashing` and `Comparable` ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, `$`-placeholders in name and type positions, member requirements in `requires`, the `Serialize` mixin, and the interfaces the standard mixins will implement once the language has generics. The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins `Equality`, `Hashing`, `Comparable` and `Copy` ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, `$`-placeholders in name and type positions, member requirements in `requires`, `Serialize`, and the mixins that need strings or interfaces (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -121,6 +121,20 @@ public mixin Hashing for class, struct {
 
 For a type with the fields `X` and `Y` this generates two assignments, one for `X` and one for `Y`. `$fields` is what makes a single `Equals`, `CompareTo` or `GetHashCode` work for every type that includes the mixin.
 
+A separator between the repetitions turns the block into a list. It stands in parentheses after the marker, so `$fields(", ") { $field }` becomes `X, Y`, which a call or an array can take:
+
+```sc
+public mixin Copy for class, struct {
+    implement SELF {
+        func Copy() -> SELF {
+            return SELF::new($fields(", ") { $field });
+        }
+    }
+}
+```
+
+The fields a mixin sees are all the fields of the target, including the ones another mixin of the same `includes` clause declares. The order of the clause therefore does not matter: `includes Copy, Versioned` copies the `Version` field that `Versioned` brings, even though `Copy` is named first.
+
 ### `for` and `requires`
 
 `for` limits the kinds of type a mixin can be applied to, so a mixin that generates fields cannot be put on an `enum` by accident. `requires` names what the target must already have: an interface it implements, or a member with a given signature. A mixin that needs `Compare` can demand it instead of assuming it.
@@ -143,6 +157,8 @@ For a type with the fields `X` and `Y` this generates two assignments, one for `
 <mixin_reference>    ::= <name> ("(" <arguments> ")")?
 <mixin_list>         ::= <mixin_reference> "," <mixin_list> | <mixin_reference>
 <includes_clause>    ::= "includes" <mixin_list>
+
+<placeholder>        ::= "$" <name> ( "(" <string> ")" )? ( "{" <any_token>* "}" )?
 ```
 
 The `includes` clause belongs in the declaration of a class, struct, union, enum and interface, and in an `implement` block. Today `class` and `struct` read it; the other kinds follow.
@@ -187,31 +203,41 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Equality` | class, struct | `Equals`, `==`, `!=` |
 | `Hashing` | class, struct | `GetHashCode` |
 | `Comparable` | class, struct | `CompareTo` |
+| `Copy` | class, struct | `Copy` |
 
-All three build their result from the fields of the target, using `$fields`:
+All four build their result from the fields of the target, using `$fields`:
 
 ```sc
 import Socordia.Base.Mixins;
 
-public class Point includes Equality, Hashing, Comparable {
+public class Point includes Equality, Hashing, Comparable, Copy {
     let X: i32;
     let Y: i32;
 }
 ```
 
-`Point` now has `Equals(Point)`, `==`, `!=`, `CompareTo(Point)` and `GetHashCode()`. The fields must have the operators the mixin uses: `==` and `!=` for `Equality`, `<` and `>` for `Comparable`, `+` and `*` for `Hashing`. Numbers fit all three; a string field fits `Equality` only.
+`Point` now has `Equals(Point)`, `==`, `!=`, `CompareTo(Point)`, `GetHashCode()` and `Copy()`. The fields must have the operators the mixin uses: `==` and `!=` for `Equality`, `<` and `>` for `Comparable`, `+` and `*` for `Hashing`. Numbers fit all of them; a string field fits `Equality` only.
+
+`Copy` builds the new instance with `SELF::new(…)`, so the type needs a constructor that takes every field in declaration order. A type without a constructor gets exactly that constructor from the compiler; a type whose own constructor takes different parameters cannot use `Copy`.
 
 `Serialize` is still planned. It needs properties and a conversion from a value to a string, and takes `ignore_fields: bool` to leave out the fields and use the properties only.
 
+### Mixins that are not possible yet
+
+Three groups of mixins are designed but blocked by the language, so they are not in the base library:
+
+| Mixin | What it would generate | What blocks it |
+|---|---|---|
+| `ToString`, `DebugPrint`, `Serialize`, `Deserialize` | text built from the fields | there is no string support: `"a" + "b"`, `value.ToString()` and `string.Length` do not compile |
+| `Disposable` | `Dispose` for `System.IDisposable` | an interface with a member is not emitted: the type claims the interface and the assembly fails to load with "Method 'Dispose' … does not have an implementation" |
+| `Comparable`/`Equality` for the BCL interfaces | `System.IComparable`, `System.IEquatable<T>` | generic type names are parsed but never resolved, a cast from `obj` does not exist, and `override` does not make a method virtual |
+
 ### Why the standard mixins do not implement the interfaces of the BCL yet
 
-`Equals` and `CompareTo` have the shape `System.IEquatable<T>` and `System.IComparable<T>` expect, and `GetHashCode` the shape of `System.Object.GetHashCode`, but the mixins cannot declare those interfaces today:
+`Equals` and `CompareTo` have the shape `System.IEquatable<T>` and `System.IComparable<T>` expect, and `GetHashCode` the shape of `System.Object.GetHashCode`, but the mixins cannot declare those interfaces yet — see the table above. Two consequences are worth spelling out:
 
-- `IEquatable<T>` and `IComparable<T>` are generic, and the compiler parses a generic type name (`GenericTypeName`) but never resolves one, so an `implements System.IEquatable<SELF>` clause would add nothing.
-- The non-generic `System.IComparable` needs `CompareTo(other: obj)`, and a cast from `obj` to another type is not implemented.
-- A method cannot override a base method yet: `override` does not make the method virtual, so a generated `GetHashCode` does not replace `Object.GetHashCode` and a hash table still uses the default one.
-
-Until then a type that needs a real `IComparable` writes `CompareTo` itself, and the mixin only saves the field-by-field work.
+- `implements System.IEquatable<SELF>` would compile and add nothing, because a generic type name is never resolved. A type that needs a real `IComparable` writes `CompareTo` itself; the mixin only saves the field-by-field work.
+- A generated `GetHashCode` does not replace `Object.GetHashCode`, so a hash table still uses the default one until `override` emits a virtual method.
 
 ## Mixins from a library
 
