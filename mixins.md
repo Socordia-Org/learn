@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable` and `ToString` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, `$`-placeholders in name and type positions, member requirements in `requires`, `DebugPrint`, `Serialize` and the mixins that need generic type names (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString` and `Packable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, `$`-placeholders in name and type positions, member requirements in `requires`, `DebugPrint`, `Serialize` and the mixins that need generic type names (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -135,6 +135,23 @@ public mixin Copy for class, struct {
 
 The fields a mixin sees are all the fields of the target, including the ones another mixin of the same `includes` clause declares. The order of the clause therefore does not matter: `includes Copy, Versioned` copies the `Version` field that `Versioned` brings, even though `Copy` is named first.
 
+### `$fieldRead`
+
+A block that reads a field back from binary needs a different member of the reader for every type: `ReadInt32()` for an `i32`, `ReadString()` for a `string`. A mixin cannot branch on the type of a field, so `$fieldRead` stands for that member and is replaced by the one that fits the declared type of the field:
+
+```sc
+public mixin Packable for class, struct {
+    implement SELF {
+        func Unpack(data: u8[]) {
+            let reader = System.IO.BinaryReader::new(System.IO.MemoryStream::new(data));
+            $fields { $field = reader.$fieldRead; }
+        }
+    }
+}
+```
+
+The member is picked for `bool`, `u8`, `i8`, `i16`, `u16`, `i32`, `u32`, `i64`, `u64`, `f32`, `f64`, `char` and `string` — the types a `System.IO.BinaryWriter` writes itself. A field of any other type keeps the marker, so the compiler reports it instead of generating a call that would not compile.
+
 ### `for` and `requires`
 
 `for` limits the kinds of type a mixin can be applied to, so a mixin that generates fields cannot be put on an `enum` by accident. `requires` names what the target must already have: an interface it implements, or a member with a given signature. A mixin that needs `Compare` can demand it instead of assuming it.
@@ -215,6 +232,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Copy` | class, struct | `Copy` |
 | `Disposable` | class, struct | `Dispose` and the interface `System.IDisposable` |
 | `ToString` | class, struct | `ToString`, as an `override` of the runtime's member |
+| `Packable` | class, struct | `Pack`, which returns the fields as bytes, and `Unpack`, which reads them back |
 
 All of them build their result from the fields of the target, using `$fields`:
 
@@ -254,7 +272,7 @@ public class Message includes Identified, Versioned, EqualityBy(Id), Ordering(Id
 }
 ```
 
-The fields must have the operators the mixin uses. `Equality` needs `!=`, `EqualityBy` needs `==`, `Hashing` needs `+` and `*`, `Comparable` and `Ordering` need `<` and `>`, `Arithmetic` needs `+`, `-`, `*` and a unary `-`, `Aggregates` needs `+` and `!=`, `Ranging` needs `<` and `>`, `Increment` needs `+` and `-`, and `Tolerance` needs `-` and `>`. `i32` fields fit every mixin; a `string` field fits `Equality`, `EqualityBy`, `Copy` and `ToString`.
+The fields must have the operators the mixin uses. `Equality` needs `!=`, `EqualityBy` needs `==`, `Hashing` needs `+` and `*`, `Comparable` and `Ordering` need `<` and `>`, `Arithmetic` needs `+`, `-`, `*` and a unary `-`, `Aggregates` needs `+` and `!=`, `Ranging` needs `<` and `>`, `Increment` needs `+` and `-`, and `Tolerance` needs `-` and `>`. `i32` fields fit every mixin; a `string` field fits `Equality`, `EqualityBy`, `Copy` and `ToString`. `Packable` needs no operator, only a field type the runtime writes by itself.
 
 `Copy` builds the new instance with `SELF::new(…)`, so the type needs a constructor that takes every field in declaration order. A type without a constructor gets exactly that constructor from the compiler; a type whose own constructor takes different parameters cannot use `Copy`.
 
@@ -289,6 +307,32 @@ for a call through `object`, and the box still reaches the member of the type th
 
 `DebugPrint`, `Serialize` and `Deserialize` are still planned. They build on the same conversion, which is in place
 now, and `Serialize` additionally takes `ignore_fields: bool` to leave out the fields and use the properties only.
+
+`Packable` writes the fields of an instance into bytes and reads them back into another instance:
+
+```sc
+public struct Point includes Packable {
+    let X: i32;
+    let Y: i32;
+}
+
+func roundTrip(p: Point) -> i32 {
+    let copy = Point::new();
+    copy.Unpack(p.Pack());
+    return copy.X * 10 + copy.Y;
+}
+```
+
+`Pack` writes the fields in declaration order with a `System.IO.BinaryWriter` over a `System.IO.MemoryStream` and
+returns the bytes as `u8[]`, `Unpack` reads them with a `System.IO.BinaryReader` into the fields of the instance. The
+layout is the one of the runtime: four bytes for an `i32`, eight for an `f64`, the length in front of a `string`, one
+byte for a `bool`. Both halves walk the fields with `$fields`, and the reader member for each field comes from
+`$fieldRead`.
+
+The fields have to be of a type a `BinaryWriter` writes on its own: `bool`, `u8`, `i8`, `i16`, `u16`, `i32`, `u32`,
+`i64`, `u64`, `f32`, `f64`, `char` or `string`. A field of an own type is not packed; the type packs those fields
+itself, or the enclosing type writes its own `Pack` and `Unpack`. A class has no parameterless constructor, so the
+instance that receives the bytes is built with some values first and `Unpack` overwrites every field.
 
 ### Mixins that are not possible yet
 
