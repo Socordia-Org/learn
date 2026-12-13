@@ -277,7 +277,9 @@ Three groups of mixins are designed but blocked by the language, so they are not
 
 ## Mixins from a library
 
-A mixin is source, not metadata, because the generated members depend on the target type. The declaration therefore travels the same way a macro does: the source of the library is stored in the assembly, and a program that references the library reads the mixin declarations from it. A mixin declared in a referenced library is used exactly like a local one.
+A mixin is source, not metadata, because the generated members depend on the target type. The declaration therefore travels the same way a macro does: the source of the mixin is stored in the assembly, in the string of the assembly-level `MacroLibAttribute`, and a program that references the library reads the declarations from it. A mixin declared in a referenced library is used exactly like a local one — `public class Point includes Equality` works without compiling the library's sources again.
+
+Only macros and mixins are stored. The units, rules and types of the library are compiled into its metadata already, so they are not part of that source.
 
 ## Limits
 

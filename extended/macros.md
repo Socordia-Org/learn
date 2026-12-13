@@ -14,9 +14,19 @@ macro todo(message: string) {
 
 The quotation holds the code the macro produces. A parameter is used inside it as a placeholder, written with a `$` in front of the name (`$message`).
 
+A parameter may declare a default, then a call can leave it out:
+
+```
+macro assert(condition: bool, message: string = "assertion failed") {
+    <[ if (!$condition) { throw $message; } ]>;
+}
+```
+
+`#assert(x == y)` and `#assert(x == y, "x must equal y")` both expand, and only the second one uses its own message. The default is pasted in as the constant it holds, so it has to be a constant of the parameter's type.
+
 ## Calling a macro
 
-A call starts with `@` and lists the arguments in parentheses:
+A call starts with `#` and lists the arguments in parentheses:
 
 ```
 func main() {
@@ -30,7 +40,7 @@ The call is replaced by the code from the quotation, with each placeholder fille
 
 - An argument can be used more than once in the body. `$x + $x` with the argument `1` produces `1 + 1`. Each use gets its own copy of the argument.
 - A macro call inside a quotation is expanded again, one level deeper. A macro that calls itself is allowed, but the expansion depth is limited to 64. Going past this limit is a compile error.
-- A call with the wrong number of arguments, or a call to a macro that does not exist, is a compile error.
+- A call with the wrong number of arguments, or a call to a macro that does not exist, is a compile error. A parameter with a default may be left out; a missing argument without one is reported at the call.
 - A macro can take one block as its last argument. The parameter for it is named `body` and has the type `block`. Write the block after the call instead of inside the parentheses: `#unless(ready) { start(); }`. A block call needs no trailing semicolon.
 - A local variable declared in a template with a name starting with `__` gets a new name in every expansion, so it never clashes with the caller's variables.
 
