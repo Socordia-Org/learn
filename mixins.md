@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString` and `Packable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, `$`-placeholders in name and type positions, member requirements in `requires`, `DebugPrint`, `Serialize` and the mixins that need generic type names (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString` and `Packable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, member requirements in `requires`, `DebugPrint`, `Serialize` and the mixins that need generic type names (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -96,13 +96,41 @@ public mixin Serialize(ignore_fields: bool = false) for class, struct {
 A parameter is either a compile-time constant or one of the kinds a macro parameter can have:
 
 - `bool`, `string`, `i32`, … take a constant of that type.
-- `expr` takes any expression and pastes it into the generated code. In the body a parameter is written with a `$` in front of its name (`$factor`), as in a macro. A placeholder is accepted where an expression is expected; name and type positions follow.
+- `expr` takes any expression and pastes it into the generated code. In the body a parameter is written with a `$` in front of its name (`$factor`), as in a macro. A placeholder is accepted where an expression, a name or a type is expected (see below).
 - `name` takes a plain identifier.
 - `type` takes a type name.
 - `block` takes a block, written after the arguments.
 
 A parameter with a default may be left out. A mixin argument that does not match its parameter's kind is a compile error, the same check a macro call gets.
 
+### `$` where a name or a type is expected
+
+A parameter is filled in wherever a `$` marks it, so a mixin can generate a member without knowing what it is
+called:
+
+| Written | Where it works |
+|---|---|
+| `$factor` | An expression, as in a macro. |
+| `func $member()` | A member name: a function, a field, a property or a parameter. |
+| `-> $target`, `value: $target` | A type. |
+
+```sc
+public mixin Fielded(member: name) for class {
+    implement SELF {
+        let $member: i32;
+
+        func $member() -> i32 {
+            return $member + 1;
+        }
+    }
+}
+```
+
+`class Point includes Fielded(Count)` declares the field `Count` and the member `Count()`. The name is filled in before
+the declaration of the mixin is read, so the placeholder never reaches the compiler as a type or as a member.
+
+A field written inside `implement SELF` belongs to the **declaration** of the type, not to the `implement` block: a
+block carries members only, and the fields of a type are read from its declaration.
 ### `$fields`
 
 A mixin that reads the fields of its target has to write one line per field, and it does not know the fields when it is written. A `$fields { … }` block is therefore repeated once per field of the target, with `$field` replaced by the field name:
