@@ -260,13 +260,14 @@ The fields must have the operators the mixin uses. `Equality` needs `!=`, `Equal
 
 ### Mixins that are not possible yet
 
-Three groups of mixins are designed but blocked by the language, so they are not in the base library:
+Two groups of mixins are designed but blocked by the language, so they are not in the base library:
 
 | Mixin | What it would generate | What blocks it |
 |---|---|---|
 | `ToString`, `DebugPrint`, `Serialize`, `Deserialize` | text built from the fields | there is no string support: `"a" + "b"`, `value.ToString()` and `string.Length` do not compile |
-| `Disposable` | `Dispose` for `System.IDisposable` | an interface with a member is not emitted: the type claims the interface and the assembly fails to load with "Method 'Dispose' … does not have an implementation" |
 | `Comparable`/`Equality` for the BCL interfaces | `System.IComparable`, `System.IEquatable<T>` | generic type names are parsed but never resolved, and a cast from `obj` does not exist |
+
+`Disposable` is no longer blocked: an interface with a member is emitted now, and a type that claims it gets its method mapped by the runtime. It is simply not written yet — a `Dispose` that does nothing is of little use, so it waits for a type that has something to release.
 
 ### Why the standard mixins do not implement the interfaces of the BCL yet
 

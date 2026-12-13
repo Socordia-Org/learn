@@ -11,17 +11,41 @@ The syntax of an interface:
 Here a little example:
 
 ```sc
-public interface IComparable {
-    func Compare(left : obj, right : obj) -> bool;
+public interface IShape {
+    func Area() -> i32;
 }
 
-public class MyCustomObject implements IComparable {
-    
+public class Square implements IShape {
+    let Size: i32;
 }
 
-implement MyCustomObject {
-    public func Compare(left : obj, right : obj) -> bool {
-        return left == right;
+implement Square {
+    constructor(size: i32) {
+        Size = size;
+    }
+
+    func Area() -> i32 {
+        return Size * Size;
+    }
+}
+
+func areaOf(shape: IShape) -> i32 {
+    return shape.Area();
+}
+```
+
+A member of an interface is only a signature. The class supplies the method with the same name and the same
+parameters, and the runtime maps the two, so `shape.Area()` calls the method of the class the value really has.
+
+Every interface of the runtime works the same way, for example `System.IDisposable`:
+
+```sc
+public class File implements System.IDisposable {
+    let Handle: i32;
+}
+
+implement File {
+    func Dispose() {
     }
 }
 ```
