@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. Still missing: `includes` on `union` and `enum`, `$`-placeholders in name and type positions, member requirements in `requires`, and the standard mixins. The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins `Equality`, `Hashing` and `Comparable` ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, `$`-placeholders in name and type positions, member requirements in `requires`, the `Serialize` mixin, and the interfaces the standard mixins will implement once the language has generics. The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -10,19 +10,19 @@ A type lists its mixins in an `includes` clause, next to `implements` and `exten
 
 ```sc
 public class Point includes Equality, Hashing {
-    public prop X: i32;
-    public prop Y: i32;
+    let X: i32;
+    let Y: i32;
 }
 ```
 
-The class now has the equality and inequality operators and a hash function, all generated from the two properties. Inheritance stays untouched: `Point` gets no base class from a mixin.
+The class now has the equality and inequality operators and a hash function, all generated from the two fields. Inheritance stays untouched: `Point` gets no base class from a mixin.
 
 A mixin can take arguments, which are written like call arguments:
 
 ```sc
 public class Point includes Serialize(ignore_fields: true) {
-    public prop X: i32;
-    public prop Y: i32;
+    let X: i32;
+    let Y: i32;
 }
 ```
 
@@ -40,15 +40,22 @@ A mixin is declared with the `mixin` keyword. Its body holds ordinary declaratio
 
 ```sc
 public mixin Equality for class, struct {
-    implements IEquatable;
-
     implement SELF {
-        public operator ==(other: SELF) -> bool {
+        func Equals(other: SELF) -> bool {
+            $fields { if ($field != other.$field) { return false; } }
             return true;
         }
 
-        public operator !=(other: SELF) -> bool {
-            return !(this == other);
+        operator func equality(lhs: SELF, rhs: SELF) -> bool {
+            return lhs.Equals(rhs);
+        }
+
+        operator func inequality(lhs: SELF, rhs: SELF) -> bool {
+            if (lhs.Equals(rhs)) {
+                return false;
+            }
+
+            return true;
         }
     }
 }
@@ -77,7 +84,7 @@ public mixin Serialize(ignore_fields: bool = false) for class, struct {
     @Serializable
 
     implement SELF {
-        public func Serialize() -> string {
+        func Serialize() -> string {
             return "";
         }
     }
@@ -95,6 +102,24 @@ A parameter is either a compile-time constant or one of the kinds a macro parame
 - `block` takes a block, written after the arguments.
 
 A parameter with a default may be left out. A mixin argument that does not match its parameter's kind is a compile error, the same check a macro call gets.
+
+### `$fields`
+
+A mixin that reads the fields of its target has to write one line per field, and it does not know the fields when it is written. A `$fields { … }` block is therefore repeated once per field of the target, with `$field` replaced by the field name:
+
+```sc
+public mixin Hashing for class, struct {
+    implement SELF {
+        func GetHashCode() -> i32 {
+            let mut hash: i32 = 17;
+            $fields { hash = hash * 31 + $field; }
+            return hash;
+        }
+    }
+}
+```
+
+For a type with the fields `X` and `Y` this generates two assignments, one for `X` and one for `Y`. `$fields` is what makes a single `Equals`, `CompareTo` or `GetHashCode` work for every type that includes the mixin.
 
 ### `for` and `requires`
 
@@ -155,16 +180,38 @@ Further rules:
 
 ## Mixins in the standard library
 
-These mixins ship with `Socordia.Base` and are planned to be written in Socordia source, in `Socordia.Base/Mixins`:
+These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.Base/Mixins`:
 
 | Mixin | Fits | Generates |
 |---|---|---|
-| `Equality` | class, struct | `==`, `!=`, `Equals` |
+| `Equality` | class, struct | `Equals`, `==`, `!=` |
 | `Hashing` | class, struct | `GetHashCode` |
-| `Comparable` | class, struct | `CompareTo` for one and two arguments |
-| `Serialize` | class, struct | `Serialize`, `Deserialize`, optionally only the properties |
+| `Comparable` | class, struct | `CompareTo` |
 
-`Serialize` takes `ignore_fields: bool` to leave out the fields and use the properties only.
+All three build their result from the fields of the target, using `$fields`:
+
+```sc
+import Socordia.Base.Mixins;
+
+public class Point includes Equality, Hashing, Comparable {
+    let X: i32;
+    let Y: i32;
+}
+```
+
+`Point` now has `Equals(Point)`, `==`, `!=`, `CompareTo(Point)` and `GetHashCode()`. The fields must have the operators the mixin uses: `==` and `!=` for `Equality`, `<` and `>` for `Comparable`, `+` and `*` for `Hashing`. Numbers fit all three; a string field fits `Equality` only.
+
+`Serialize` is still planned. It needs properties and a conversion from a value to a string, and takes `ignore_fields: bool` to leave out the fields and use the properties only.
+
+### Why the standard mixins do not implement the interfaces of the BCL yet
+
+`Equals` and `CompareTo` have the shape `System.IEquatable<T>` and `System.IComparable<T>` expect, and `GetHashCode` the shape of `System.Object.GetHashCode`, but the mixins cannot declare those interfaces today:
+
+- `IEquatable<T>` and `IComparable<T>` are generic, and the compiler parses a generic type name (`GenericTypeName`) but never resolves one, so an `implements System.IEquatable<SELF>` clause would add nothing.
+- The non-generic `System.IComparable` needs `CompareTo(other: obj)`, and a cast from `obj` to another type is not implemented.
+- A method cannot override a base method yet: `override` does not make the method virtual, so a generated `GetHashCode` does not replace `Object.GetHashCode` and a hash table still uses the default one.
+
+Until then a type that needs a real `IComparable` writes `CompareTo` itself, and the mixin only saves the field-by-field work.
 
 ## Mixins from a library
 
