@@ -147,6 +147,47 @@ func boxIntoObject() -> string
 A reference of a derived type is stored where the base type is expected without any conversion, because it already is
 that base type. Reading a `System.IO.MemoryStream` where a `System.IO.Stream` parameter is expected works that way.
 
+## `as`
+
+`as` asks the runtime for a type, and what happens when the value does not have it depends on the sort of type:
+
+| target | behaviour |
+|---|---|
+| a class or an interface | the reference itself, or `none` when the runtime type does not fit |
+| a value type | the box is unpacked; a box of another type throws `InvalidCastException`, because a value type has no `none` |
+| `obj` | a value type is boxed on the way |
+
+```scs
+public struct Point
+{
+    let X: i32;
+}
+
+public class Box
+{
+    let Size: i32;
+}
+
+func unbox(value: obj) -> i32
+{
+    let point = value as Point;     // the box is unpacked
+
+    return point.X;
+}
+
+func downcast(value: obj) -> Box
+{
+    return value as Box;            // or none when it is another type
+}
+
+func boxed(value: Point) -> obj
+{
+    return value as obj;            // boxed
+}
+```
+
+`none as Box` stays `none`, and `none as Point` is an error, because a value type has no `none` to hold.
+
 ## What is not converted
 
 - **Narrowing numbers.** `i64` into an `i32`, `f64` into an `i32`, `i32` into a `u32`. The compiler reports a
@@ -158,8 +199,6 @@ that base type. Reading a `System.IO.MemoryStream` where a `System.IO.Stream` pa
   or a conversion rule between two units is needed instead.
 - **A custom implicit operator.** Declaring an `implicit` operator on a type is not read by the compiler yet, so a
   user-defined implicit conversion does not run.
-- **`as` between two value types.** `as` converts a unit of measure type to another unit; every other cast is reported
-  as `Cannot cast`.
 
 ## Known limitations
 

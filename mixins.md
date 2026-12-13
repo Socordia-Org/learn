@@ -455,16 +455,23 @@ One group of mixins is designed but blocked by the language, so it is not in the
 
 | Mixin | What it would generate | What blocks it |
 |---|---|---|
-| `Comparable`/`Equality` for the BCL interfaces | `System.IComparable`, `System.IEquatable<T>` | generic type names are parsed but never resolved, and a cast from `obj` does not exist |
+| `Comparable`/`Equality` for the generic BCL interfaces | `System.IEquatable<T>`, `System.IComparable<T>` | a generic type name is parsed but never resolved |
 
-`Disposable` and `ToString` are no longer blocked: an interface with a member is emitted now, and a value has text.
+`Disposable`, `ToString` and the non-generic `System.IComparable` are not blocked: an interface with a member is
+emitted, a value has text, and `other as Point` unpacks the argument.
 
 ### Why the standard mixins do not implement the interfaces of the BCL yet
 
-`Equals` and `CompareTo` have the shape `System.IEquatable<T>` and `System.IComparable<T>` expect, and `GetHashCode` the shape of `System.Object.GetHashCode`, but the mixins cannot declare those interfaces yet — see the table above. Two consequences are worth spelling out:
+`Equals` and `CompareTo` have the shape `System.IEquatable<T>` and `System.IComparable<T>` expect, and `GetHashCode`
+the shape of `System.Object.GetHashCode`, but the mixins cannot declare those interfaces yet — see the table above. Two
+consequences are worth spelling out:
 
-- `implements System.IEquatable<SELF>` would compile and add nothing, because a generic type name is never resolved. A type that needs a real `IComparable` writes `CompareTo` itself; the mixin only saves the field-by-field work.
-- `GetHashCode` is declared with `override`, so it really replaces `Object.GetHashCode` and a hash table calls it. `Equals(Point)` and `CompareTo(Point)` are new members, not overrides: `Object.Equals` takes an `object` and `IComparable.CompareTo` too, and a parameter of type `obj` cannot be used yet.
+- `implements System.IEquatable<SELF>` would compile and add nothing, because a generic type name is never resolved. A
+  type that needs one of the generic interfaces writes the member itself; the mixin only saves the field-by-field work.
+- The non-generic `System.IComparable` does work: `implements System.IComparable` plus
+  `func CompareTo(other: obj) -> i32` is emitted as a real interface member, and `let that = other as Sorted;` unpacks
+  the argument. `GetHashCode` is declared with `override`, so it really replaces `Object.GetHashCode` and a hash table
+  calls it. `Equals(Point)` stays a new member rather than an override of `Object.Equals`, which takes an `object`.
 
 ## Mixins from a library
 
