@@ -135,17 +135,20 @@ public mixin Copy for class, struct {
 
 The fields a mixin sees are all the fields of the target, including the ones another mixin of the same `includes` clause declares. The order of the clause therefore does not matter: `includes Copy, Versioned` copies the `Version` field that `Versioned` brings, even though `Copy` is named first.
 
+A block that has to differ per field type — writing an `i32` as four bytes and a `string` with its length, say — uses `$code` inside the repetition and declares the code for each type with `$rule`, which the next section describes.
+
 ### `$rule` and `$code`
 
-A mixin that does something different for a field of every type needs the code for each type. It declares that code
-itself with `$rule`, and `$code` stands for the rule that fits the field:
+A mixin that reads the fields of its target often has to do something different for a field of every type: an `i32`
+is written as four bytes, a `string` with its length in front, and an own type through its own `Pack`. The mixin cannot
+branch on a type, so it declares the code for each type itself with `$rule`, and `$code` asks for it.
 
 ```sc
 public mixin Summary for class, struct {
     implement SELF {
-        $rule(text, i32) { "number" }
+        $rule(text, i32)    { "number" }
         $rule(text, string) { "text" }
-        $rule(text, *) { "other" }
+        $rule(text, *)      { "other" }
 
         func Describe() -> string {
             return $fields(' + ", " + ') { $code(text, $field) };
@@ -154,13 +157,39 @@ public mixin Summary for class, struct {
 }
 ```
 
-A rule names the side it belongs to and the declared types it applies to. `$code(side, expression)` is replaced by the
-body of the matching rule, with `$value` replaced by that expression — so a rule says what to do with a value, not with
-a field in particular. `*[]` matches every array and `*` every other type. The first matching rule wins: an exact type
-name first, then `*[]`, then `*`.
+For a target with an `i32` and a `string` field, `Describe` returns `"number, text"`.
 
-The expander only selects and substitutes. What the rule bodies do is entirely the mixin's business, which is how
-`Packable` packs with a `System.IO.BinaryWriter` while its array rule repeats a `$code(write, …)` over the elements:
+#### Declaring a rule
+
+A rule starts with `$rule`, names the side it belongs to and the types it applies to, and carries the code in its
+block. It stands in the mixin body or in its `implement SELF` block; it is removed before the members are generated,
+so it never becomes a member of the target.
+
+| Part | Meaning |
+|---|---|
+| `$rule(side, …)` | The side. It is a free name: `write` and `read` are what `Packable` uses, a mixin can pick any name and is not tied to an I/O concept. |
+| `i32`, `string`, … | A declared type the rule applies to, written as the field declaration writes it. |
+| `*[]` | Every array. |
+| `*` | Every type that no exact name and no `*[]` matched. |
+| `{ … }` | The code the rule contributes. It may use `$value`, `$field`, `$fieldType` and `$elementType`. |
+
+The parser reads a `$`-placeholder at a member position as a skipped declaration, so the mixin stays parseable without
+the parser knowing what a rule is. The expander reads the rules from the source text of the mixin.
+
+#### Asking for a rule
+
+`$code(side, expression)` is replaced by the body of the rule that fits the **declared type of the field**. `$value` in
+the body stands for that expression, so a rule describes what to do with a *value*, not with one field in particular —
+the same rule serves a field and the element of an array.
+
+The match is fixed and takes the first hit:
+
+1. an exact type name (`i32`, `string`, `Point`),
+2. `*[]` when the field is an array,
+3. `*` for every other type.
+
+Inside the body of a `*[]` rule the element type becomes the declared type for a nested `$code`, so a field of type
+`Size[]` reaches the `*` rule of `Size` — that is how `Packable` packs an array of packable values:
 
 ```sc
 $rule(write, *[]) {
@@ -174,9 +203,29 @@ $rule(write, *[]) {
 }
 ```
 
-Inside a `$fields` block the placeholders `$field`, `$fieldType` and `$elementType` are the field name, its declared
-type as written, and the element type of an array. A `$code` inside the body of an array rule matches against the
-element type, so a nested rule applies to one element.
+#### Placeholders inside a rule
+
+| Placeholder | Value |
+|---|---|
+| `$value` | The expression that was passed to `$code`. |
+| `$field` | The name of the field. A rule can build local names from it (`__bytes_$field`), which keeps the locals of one field apart from those of the next field in the same member. |
+| `$fieldType` | The declared type of the field, as it is written. |
+| `$elementType` | The element type of an array field; for every other field the declared type itself. |
+
+#### What belongs where
+
+The expander only selects and substitutes; it does not know what a rule *means*. That is what keeps it free of any
+library knowledge: `Packable` writes with a `System.IO.BinaryWriter` because its rules say so, and a mixin that builds
+text says `"number"` instead — both use the same mechanism.
+
+#### Limits
+
+- An argument of `$code` must not contain a closing parenthesis. `$code(write, make(x))` is left alone, because the
+  expander reads the argument up to the first `)`. Bind the value to a local first.
+- A declared type that no rule matches leaves `$code` in the generated source, and the compilation fails with a message
+  from the generated member. That is the hint that the mixin does not handle the type of that field.
+- Rules match the type as it is written, not a resolved type. An alias such as `using Count as i32` is the text
+  `Count`, so it needs a `$rule` of its own.
 
 ### `for` and `requires`
 
@@ -191,7 +240,7 @@ element type, so a nested rule applies to one element.
 <mixin_target_list>  ::= <mixin_target> "," <mixin_target_list> | <mixin_target>
 <mixin_requirement>  ::= <typename_list> ";" | <signature> ";"
 <mixin_member>       ::= <annotation> | "implements" <typename_list> ";" | <implement_block>
-                       | <field> | <property> | <function>
+                       | <field> | <property> | <function> | <mixin_rule>
 
 <mixin_declaration>  ::= <modifiers> "mixin" <name> ("(" <mixin_parameters> ")")?
                          ("for" <mixin_target_list>)? ("requires" <mixin_requirement>)*
@@ -201,7 +250,11 @@ element type, so a nested rule applies to one element.
 <mixin_list>         ::= <mixin_reference> "," <mixin_list> | <mixin_reference>
 <includes_clause>    ::= "includes" <mixin_list>
 
-<placeholder>        ::= "$" <name> ( "(" <string> ")" )? ( "{" <any_token>* "}" )?
+<mixin_rule>         ::= "$rule" "(" <name> "," <typename_list> ")" "{" <any_token>* "}"
+<field_code>         ::= "$code" "(" <name> "," <expression> ")"
+
+<placeholder>        ::= "$fields" ("(" <string> ")")? "{" <any_token>* "}"
+                       | <mixin_rule> | <field_code> | "$" <name>
 ```
 
 The `includes` clause belongs in the declaration of a class, struct, union, enum and interface, and in an `implement` block. Today `class` and `struct` read it; the other kinds follow.
@@ -213,7 +266,7 @@ The expansion runs after parsing and before the macros, so the generated members
 1. **Collect.** Every `mixin` of the compilation is collected by name, including the mixins of the referenced libraries.
 2. **Resolve.** A name in an `includes` clause is looked up. An unknown name is an error.
 3. **Bind.** The arguments are evaluated at compile time and checked against the parameters.
-4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type and the `$`-placeholders of `expr` and `name` parameters filled in.
+4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, every `$fields` block repeated once per field, and every `$code` replaced by the rule of that field's declared type.
 5. **Add.** The `implement SELF` blocks become `implement <target>` blocks, the `implements` names are added to the target's interface list, and the annotations are attached to the target.
 
 After step 5 the generated members are ordinary declarations. They are checked, lowered, emitted and shown by the editor like members written by hand.
