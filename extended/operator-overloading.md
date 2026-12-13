@@ -87,14 +87,17 @@ An operator binds tighter the higher it appears in this table. Operators in the 
 | 10    | `+ -`                            | addition, subtraction                |
 | 11    | `* / %`                          | multiplication, division, percentage  |
 | 12    | `** ^`                           | exponent, exclusive or               |
-| 13    | `::`                             | member of a type                     |
-| 14    | `.`                              | member access                        |
+| 13    | `.`                              | member access                        |
+| 14    | `::`                             | member of a type                     |
 
 Unary operators bind tighter than every binary one, so `-a * b` is `(-a) * b`. From the tightest unary operator to
 the loosest: `$` and `&` receivers, then `!` and `-`, then the literal suffixes such as `u` or `i`.
 
 Because `&&` binds tighter than `||`, `a || b && c` is `a || (b && c)`. And because a comparison binds tighter than
 both, `a < b && c < d` is `(a < b) && (c < d)` and needs no parentheses of its own.
+
+`::` binds tighter than `.`, so `Type::new(...).Member()` reads as `(Type::new(...)).Member()`. A member is called on
+the new instance, not a type joined with a member of a call result.
 
 ## Exercices
 

@@ -39,3 +39,36 @@ To index an instance of a struct by one of its fields, use the `.`-operator.
 print(p.X);
 print(p.Y);
 ```
+
+### A struct is a value type
+
+The value lives where it is stored, not behind a reference. Two consequences follow, and both are the difference to a
+class:
+
+- `default(Point)` and `let p: Point = default;` give the zeroed value, never `none`.
+- A member that writes a field changes the value it was called on. A parameter is a copy, so a call on a parameter
+  changes only that copy.
+
+```sc
+public struct Counter {
+    let N: i32;
+}
+
+implement Counter {
+    constructor(n: i32) {
+        N = n;
+    }
+
+    func Bump() {
+        N = N + 1;
+    }
+}
+
+func count() -> i32 {
+    let mut counter = Counter::new(41);
+
+    counter.Bump();
+
+    return counter.N; // 42
+}
+```
