@@ -36,20 +36,19 @@ The struture:
 <do-while> ::= "do" <statements> "while" <condition> ";"
 ```
 
-A simple example:
+A simple example that counts up and always runs the body at least once:
 
 ```sc
 func main() {
-    let mut input : string = none;
+    let mut count = 0;
     do {
-        input = Console::ReadLine();
-
-        print("echoed $input");
-    } while input != "exit";
+        count = count + 1;
+        print(count);
+    } while count < 3;
 }
 ```
 
-This sample expects an userinput and write it back only if the user types not `exit`.
+Because the condition is checked after the body, the body runs at least once, even when the condition is false from the start.
 
 ## For-Loop
 
@@ -77,6 +76,66 @@ for x in 12..1 {
 }
 ```
 
+## Break and Continue
+
+`break` leaves the innermost loop immediately. `continue` skips the rest of the current iteration and starts the next one. Both only work inside a loop.
+
+```sc
+func main() {
+    let mut number = 0;
+
+    while number < 10 {
+        number = number + 1;
+
+        if number == 3 {
+            continue; //skip the print for 3
+        }
+
+        if number == 7 {
+            break; //stop the loop at 7
+        }
+
+        print(number);
+    }
+}
+```
+
+## Labeled Loops
+
+When loops are nested, `break` and `continue` act on the innermost loop by default. To choose a different loop, give it a label: a name followed by a colon, placed before the loop keyword. Then `break` or `continue` take that name.
+
+The structure:
+
+```ebnf
+<label> ::= <name> ":"
+<labeled_loop> ::= <label> "while" <condition> "{" <body> "}"
+<jump> ::= ("break" | "continue") [<name>] ";"
+```
+
+A simple example that leaves both loops when the inner one reaches 2:
+
+```sc
+func main() {
+    let mut i = 0;
+
+    outer: while i < 5 {
+        i = i + 1;
+
+        let mut j = 0;
+        while j < 5 {
+            j = j + 1;
+
+            if j == 2 {
+                continue outer; //next iteration of the outer loop
+            }
+        }
+    }
+}
+```
+
+A label must name a loop that encloses the jump. Using a label that does not exist is a compile error.
+
+> Note: `for` loops are not compiled yet, so the `for` syntax above is not available until array support is added.
 ## Exercices
 
 1. Write a program to calculate the factorial of a given number with a while loop.
