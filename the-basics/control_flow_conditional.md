@@ -58,3 +58,22 @@ func main() {
     }
 }
 ```
+
+Exactly one of the two bodies runs. The `then` body ends where the `else` body begins, so a `then` body that falls through skips the `else` body and continues after the `if`.
+
+## A condition known at compile time
+
+When the condition is already known, only the branch that runs is compiled and the other one is left out entirely, so it does not even have to be valid code:
+
+```sc
+func main() {
+    if (true) {
+        print("always");
+    }
+    else {
+        nothing_to_see_here();
+    }
+}
+```
+
+The same applies to a statement behind a `return`, `throw`, `break` or `continue` in the same block: it never runs, so it is not compiled. That is why a `return` inside an `if` does not disturb the code after the `if`, and why unreachable code does not need to type-check.
