@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize` and `Packable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, member requirements in `requires`, `DebugPrint` and the mixins that need generic type names (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint` and `Packable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, member requirements in `requires` and the mixins that need generic type names (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -73,7 +73,13 @@ The parts of a declaration, in order:
 
 ### `SELF`
 
-`SELF` stands for the type the mixin is applied to, exactly as in an `implement` block over a type range. It can be used wherever a type name is expected: as a parameter type, a return type or the receiver of an operator.
+`SELF` stands for the type the mixin is applied to, exactly as in an `implement` block over a type range. It can be used
+wherever a type name is expected: as a parameter type, a return type or the receiver of an operator.
+
+The placeholder is replaced before the declaration is read, so it works inside a string as well. That is how a generated
+text carries the name of the type: `ToString`, `Serialize` and `DebugPrint` write `"SELF("`, `"SELF("` and `"SELF { "`
+and the result reads `Point(1, 2)`, `Point(X=1, Y=2)` and `Point { X = 1, Y = 2 }`. A type is named by its own name
+there, never by the path it was written with: `implement Shop.Point includes ToString;` still yields `Point(...)`.
 
 ### `implements` and annotations
 
@@ -434,9 +440,26 @@ func roundTrip(p: Point) -> string {
 `Serialize` writes the name of the type and every field with its name; `Deserialize` reads the values in the order of
 the fields, so both mixins have to be included together. The text of a value ends at the next `, `, so a string field
 may hold neither `, ` nor `)`. A field of a float is left out: its text depends on the culture of the machine (`1,5` in
-German), which is no format. `DebugPrint` is still planned, and a parameter `ignore_fields: bool` for `Serialize` needs
+German), which is no format. A parameter `ignore_fields: bool` for `Serialize` needs
 a `$properties` marker that the expander does not have yet.
 
+`DebugPrint` writes the type and its fields the way a debugger shows them, in braces:
+
+```sc
+public struct Point includes DebugPrint {
+    let X: i32;
+    let Y: i32;
+}
+
+func dump() -> string {
+    return Point::new(1, 2).DebugPrint();     // Point { X = 1, Y = 2 }
+}
+```
+
+Unlike `Serialize` it is not meant to be read back, so it takes a float along even though the text of a float depends on
+the culture of the machine. A field of an own type is printed by its own `DebugPrint`, so a type shows its whole tree:
+`Box { Size = Size { W = 3, H = 4 }, Label = x }`. A field whose type has no `DebugPrint` is reported, and an array field
+is not covered — the text of a field is an expression, so it cannot be walked element by element.
 `Packable` writes the fields of an instance into bytes and reads them back into another instance:
 
 ```sc
