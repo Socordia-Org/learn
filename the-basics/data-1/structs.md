@@ -72,3 +72,25 @@ func count() -> i32 {
     return counter.N; // 42
 }
 ```
+
+A field or a property is written the same way: the compiler takes a pointer to the value, so the write reaches the value
+instead of a copy of it.
+
+```sc
+func reset(p: Point) -> i32 {
+    p.X = 0;            // the copy the function received
+
+    return p.X;         // 0
+}
+
+func clear() -> i32 {
+    let mut point = Point::new(5, 8);
+
+    point.X = 0;
+
+    return point.X;     // 0
+}
+```
+
+A property runs on the same pointer, so `point.Doubled` and `point.Shifted = 4` work on a local and on a parameter
+alike.
