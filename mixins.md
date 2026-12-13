@@ -150,7 +150,7 @@ public mixin Packable for class, struct {
 }
 ```
 
-A field of a type the runtime writes itself — `bool`, `u8`, `i8`, `i16`, `u16`, `i32`, `u32`, `i64`, `u64`, `f32`, `f64`, `char` or `string` — becomes a single call, `$field = reader.ReadInt32();` for an `i32` field for instance. Every other field type is treated as packable itself: `$fieldWrite` calls `$field.Pack()` and writes the number of bytes in front of them, `$fieldRead` cuts that many bytes out of the stream and hands them to `$field.Unpack(…)`.
+A field of a type the runtime writes itself — `bool`, `u8`, `i8`, `i16`, `u16`, `i32`, `u32`, `i64`, `u64`, `f32`, `f64`, `char` or `string` — becomes a single call, `$field = reader.ReadInt32();` for an `i32` field for instance. Every other field type is treated as packable itself: `$fieldWrite` calls `$field.Pack()` and writes the number of bytes in front of them, `$fieldRead` cuts that many bytes out of the stream and hands them to `$field.Unpack(…)`. An array field writes its element count and then every element, and reads the count back before it creates the array with `T[count]`.
 
 Because a value type is copied when it is passed, `$fieldRead` reads a nested value into a local first and writes it back into the field afterwards. A field whose type has no `Pack` and no `Unpack` fails to compile at the generated member, which is the hint that the type has to include `Packable` as well.
 
@@ -355,6 +355,19 @@ func roundTrip(box: Box) -> i32 {
 The nested type counts as packable when it declares `Pack` and `Unpack`, which `includes Packable` brings. Everything
 else is written and read directly, so the fields of a type can be a mix of both. A field of a type without those two
 methods fails to compile, with the error at the generated `Pack`.
+
+An array field writes its element count first and then every element, so it stays flat in the stream:
+
+```sc
+public struct Shelf includes Packable {
+    let Sizes: Size[];
+    let Ids: i32[];
+}
+```
+
+`Ids` becomes four bytes for the count followed by four bytes per element, `Sizes` a count followed by each nested
+`Size` with its own length in front. Reading goes the other way round: the count is read first and the array is created
+with `Size[count]`, which is the only way to get an array whose length comes from the data.
 
 A class has no parameterless constructor, so the instance that receives the bytes is built with some values first and
 `Unpack` overwrites every field; a struct can be built with `SELF::new()` and its zeroed fields.

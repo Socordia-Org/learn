@@ -16,6 +16,18 @@ Simple Example:
 let primes : i32[] = [2, 3, 5, 8, 11, 13];
 ```
 
+An array can also be created with a length that is only known while the program runs. The name of the type stands in
+front, the length in the brackets:
+
+```sc
+let mut values = i32[count];
+let mut points = Point[size];
+```
+
+`i32[count]` allocates an array of `count` elements of the type `i32`, each of them zeroed — `0` for a number, `none`
+for a reference, the zeroed value for a struct. The result is an array like any other, so `values[0] = 7` and
+`values.Length` work on it.
+
 A value of the array can be accessed though the index operator in square brackets. Every item has an index to indentify an element. An index starts at zero, so the first element is accessable at index 0, the second element is accessible at index 1 and so on. The index has to be within the bounds of the array. It cannot be negative or greater than or equal to the length of the array.
 
 ```sc
