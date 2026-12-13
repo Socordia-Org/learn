@@ -27,4 +27,5 @@
   * [Unions](extended/unions.md)
   * [OOP](extended/oop/README.md)
     * [Classes](extended/oop/classes.md)
+    * [Constructors, Destructors and Finalizers](extended/oop/constructors.md)
     * [Interfaces](extended/oop/interfaces.md)
