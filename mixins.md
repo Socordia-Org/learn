@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString` and `Packable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, member requirements in `requires`, `DebugPrint`, `Serialize` and the mixins that need generic type names (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize` and `Packable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, member requirements in `requires`, `DebugPrint`, `Deserialize` and the mixins that need generic type names (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -20,7 +20,7 @@ The class now has the equality and inequality operators and a hash function, all
 A mixin can take arguments, which are written like call arguments:
 
 ```sc
-public class Point includes Serialize(ignore_fields: true) {
+public class Point includes Tolerance(3) {
     let X: i32;
     let Y: i32;
 }
@@ -80,12 +80,14 @@ The parts of a declaration, in order:
 An `implements` line in the mixin body adds the interface to the target, so the target has to implement it afterwards. An annotation in the body is attached to the target:
 
 ```sc
-public mixin Serialize(ignore_fields: bool = false) for class, struct {
-    @Serializable
+public mixin Disposable for class, struct {
+    @System.Serializable
+
+    implements System.IDisposable;
 
     implement SELF {
-        func Serialize() -> string {
-            return "";
+        func Dispose() {
+            $fields { $field.Dispose(); }
         }
     }
 }
@@ -412,8 +414,9 @@ func text(p: Point) -> string {
 `text(Point::new(1, 2))` returns `"point: Point(1, 2)"`, and so does `Point::new(1, 2).ToString()`. A struct is boxed
 for a call through `object`, and the box still reaches the member of the type that declared it.
 
-`DebugPrint`, `Serialize` and `Deserialize` are still planned. They build on the same conversion, which is in place
-now, and `Serialize` additionally takes `ignore_fields: bool` to leave out the fields and use the properties only.
+`DebugPrint` and `Deserialize` are still planned; both build on the same conversion, which is in place now. A
+parameter `ignore_fields: bool` for `Serialize`, which would use the properties instead of the fields, needs a
+`$properties` marker that the expander does not have yet.
 
 `Packable` writes the fields of an instance into bytes and reads them back into another instance:
 
