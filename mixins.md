@@ -552,6 +552,16 @@ A mixin is source, not metadata, because the generated members depend on the tar
 
 Only macros and mixins are stored. The units, rules and types of the library are compiled into its metadata already, so they are not part of that source.
 
+The editor reads the same string, so `includes Equality` is known while you type and not reported as an unknown mixin. Hovering a member that a mixin generated shows its signature and where it came from:
+
+```text
+func Equals(other: Point): bool
+
+From mixin `Equality`
+```
+
+A jump to the definition needs a file to open. For a mixin declared in your own project — in the same document or in another one that is open — the jump lands on the member inside the mixin, and the name in `includes` lands on the mixin declaration. For a mixin of a library that is not the case: its source lives in the assembly, so there is nothing the editor could open and the jump stays empty. Hover still names the mixin.
+
 ## Limits
 
 - There are no generic type parameters in the language yet, so a mixin cannot be generic either.
