@@ -12,6 +12,26 @@ A condition always evaluates to `true` or `false`. Conditions can be combined wi
 | && and   | The logical and combines two conditions. It evaluates to true only if both conditions are true |
 | \|\| or  | The logical or operator evaluates to true if one of the operands are true                      |
 
+The word forms `and` and `or` are the same operators as `&&` and `||`, so pick whichever reads better.
+
+## Short-Circuit Evaluation
+
+`&&` and `||` evaluate the left side first and skip the right side when the left side already decides the result.
+A false left side of an `&&` never evaluates its right side, and a true left side of an `||` never does. That is what
+makes a guard work:
+
+```sc
+func isBigRatio(value : i32) -> bool {
+    // When value is 0 the comparison fails, so the division is never reached.
+    return value != 0 && 100 / value > 10;
+}
+```
+
+The left side of an `&&` therefore has to be the check that makes the right side safe, not the other way around.
+Note that `&&` binds tighter than `||`, so `a || b && c` reads `a || (b && c)`. Use parentheses when you mean the
+other grouping. The full order is listed under
+[operator precedence](../extended/operator-overloading.md#operator-precedence).
+
 ## If-Statements
 
 If-statements allow you to brnch the flow of control.

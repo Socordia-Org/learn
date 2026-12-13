@@ -68,6 +68,34 @@ func main() {
 }
 ```
 
+## Operator Precedence
+
+An operator binds tighter the higher it appears in this table. Operators in the same row are on one level, so
+`a + b + c` groups to the left.
+
+| level | operators                        | description                          |
+| ----- | -------------------------------- | ------------------------------------ |
+| 1     | `= += -= *= /= <->`              | assignment, shortcuts, swap          |
+| 2     | `\|>`                            | pipe                                 |
+| 3     | `\|\| or`                        | logical or, short-circuiting         |
+| 4     | `&& and`                         | logical and, short-circuiting        |
+| 5     | `& \|`                           | bitwise and, bitwise or              |
+| 6     | `== !=`                          | equality, inequality                 |
+| 7     | `< <= > >=`                      | comparisons                          |
+| 8     | `as`                             | casting                              |
+| 9     | `..`                             | range                                |
+| 10    | `+ -`                            | addition, subtraction                |
+| 11    | `* / %`                          | multiplication, division, percentage  |
+| 12    | `** ^`                           | exponent, exclusive or               |
+| 13    | `::`                             | member of a type                     |
+| 14    | `.`                              | member access                        |
+
+Unary operators bind tighter than every binary one, so `-a * b` is `(-a) * b`. From the tightest unary operator to
+the loosest: `$` and `&` receivers, then `!` and `-`, then the literal suffixes such as `u` or `i`.
+
+Because `&&` binds tighter than `||`, `a || b && c` is `a || (b && c)`. And because a comparison binds tighter than
+both, `a < b && c < d` is `(a < b) && (c < d)` and needs no parentheses of its own.
+
 ## Exercices
 
 1. Write a structure called `Vector2` and implement all neccessary operator that can be applied to a Vector
