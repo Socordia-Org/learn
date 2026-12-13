@@ -12,11 +12,11 @@ The syntax of a class:
 
 <function_body> ::= "{" <statements> "}"
 
-<get_block> ::= "get" <function_body>
-<set_block> ::= "set" <function_body>
+<get_block> ::= "get" (<function_body> | ";")
+<set_block> ::= "set" (<function_body> | ";")
 <get_and_set_block> ::= <get_block> <set_block>
 
-<property> ::= <modifiers> "prop" <name> ":" <typename> ("{" <get_block> | <get_and_set_block> "}" | "{" <set_block> "}")
+<property> ::= <modifiers> "prop" <name> ":" <typename> ("=>" <expression> ";" | "{" (<get_block> | <get_and_set_block> | <set_block>) "}")
 
 <class_members> ::= <field> | <property> | <function> | <constructor> | <destructor> | <finalizer>
 <class_declaration> ::= <modifiers> "class" <name> ((":" <inheritances>) | ("implements" <inheritances>) | "extends" <typename>)? "{" <class_members> "}"
@@ -55,10 +55,32 @@ implement Box {
 
 `box.Doubled` and `box.Value` read through the getter, `box.Value = 5` writes through the setter. In the assembly the accessors are the methods `get_Doubled`, `get_Value` and `set_Value`, so a property can be declared in a class, a struct and an `implement` block — and by a [mixin](/mixins.md), which is how `Aggregates` brings its `IsZero` property.
 
-Not supported yet:
+Three shorter forms are part of the same declaration:
 
-- An accessor without a body (`get;` and `set;`), which would need a field of its own behind the property.
-- A property row in the metadata: the accessors are emitted, but the property itself is not, because the Cilica API of the compiler has no way to declare one. A program written in Socordia reads the property through its getter, a consumer that asks the assembly for its properties (C#, reflection) sees only `get_X` and `set_X`.
+```sc
+implement Box {
+    // The body of the getter is the expression.
+    prop Answer: i32 => 42;
+
+    // An auto property: the accessors have no body, so the property keeps its value in a field of its own.
+    prop Stored: i32 {
+        get;
+        set;
+    }
+
+    // Both kinds can be mixed: this getter computes, this setter stores.
+    prop Half: i32 {
+        get {
+            return Raw / 2;
+        }
+        set;
+    }
+}
+```
+
+An accessor written with `;` gets a private field named `<Name>k__BackingField`, which the accessor body reads or writes. The field belongs to the property, so an auto property is read and written exactly like one with a written body. `prop Answer: i32 -> 42;` works as well: `->` is the arrow an expression-bodied function uses.
+
+Not supported yet: a property row in the metadata. The accessors are emitted, but the property itself is not, because the Cilica API of the compiler has no way to declare one. A program written in Socordia reads the property through its getter, a consumer that asks the assembly for its properties (C#, reflection) sees only `get_X`, `set_X` and the backing field.
 
 A class instance can be created like a struct with the static `new` function. Here is a little sample of a class hierarchie:
 
