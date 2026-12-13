@@ -1,11 +1,171 @@
 # Casting
 
-## Implicit Casts
+A value is often stored where a type other than its own is expected: a variable has a declared type, a parameter has
+one, a field has one. Socordia converts a number to a wider type on its own. Every other conversion is an error, because
+it would lose information or is not implemented yet.
 
-Sometimes you want to pass number values of a specific type that is smaller than the required type. Socordia allows you to use those values by an implicit cast. For example: you can use a i32 value if a variable has the type i64. This can be done so long as the two types are of the same kind, e.g. integer and integer; or float and float.
+## Implicit widening
 
-You can also write a custom operator overload to make your custom types implicitly castable.
+A narrower number fits a wider one without losing anything, so the compiler widens it without being asked:
 
-## Explicit Casts
+| from | to |
+| --- | --- |
+| `i8` | `i16`, `i32`, `i64`, `f32`, `f64` |
+| `i16` | `i32`, `i64`, `f32`, `f64` |
+| `i32` | `i64`, `f32`, `f64` |
+| `i64` | `f32`, `f64` |
+| `u8` | `f32`, `f64` |
+| `u16` | `f32`, `f64` |
+| `u32` | `f32`, `f64` |
+| `u64` | `f32`, `f64` |
+| `f32` | `f64` |
 
-You can always try to cast a value to another type with the `as` operator. If this is not successful it will return `none`.
+An unsigned integer reaches only the floats today, because the runtime backend cannot zero extend it into a wider
+integer (see the known limitations below).
+
+The value keeps its value and takes the type of the place it is stored in:
+
+```scs
+func widenInDeclaration() -> i64
+{
+    let value: i64 = 3;
+    return value;
+}
+```
+
+`3` is an `i32`, so it is widened to the `i64` the variable was declared with. The reverse direction is not implicit:
+`let small: i32 = value;` reports `Type mismatch: declared 'i32' but value is 'Int64'`, because an `i64` does not fit an
+`i32` without losing information.
+
+## Where a value is widened
+
+The conversion happens at every place a value is stored, and at every operator that takes two numbers:
+
+```scs
+public class Counter
+{
+    let Count: i64;
+}
+
+func twice(value: i64) -> i64
+{
+    return value + value;
+}
+
+func examples()
+{
+    let declared: i64 = 3;                  // the declared type
+    let mut assigned: i64 = 0;
+    assigned = 7;                           // the assignment
+    let called = twice(3);                  // the parameter of the call
+    let counter = Counter::new(2);          // the parameter of the constructor
+    counter.Count = 5;                      // the field
+    let values = i64[1];
+    values[0] = 9;                          // the element of an array
+}
+
+func returned() -> i64
+{
+    return 3;                               // the return type
+}
+```
+
+A property written through its setter is widened the same way, so a setter of an `i64` property accepts `s.Size = 5;`.
+
+## Widening inside an operator
+
+Two numbers of different types are widened to a common type before the operator runs, so `i64 + i32` adds two `i64` and
+the result keeps the wider type:
+
+```scs
+func mixedArithmetic() -> i64
+{
+    let base: i64 = 10;
+    return base + 1;
+}
+```
+
+The common type is the narrowest one both operands fit, which is the type C# picks as well:
+
+| left | right | result |
+| --- | --- | --- |
+| `i32` | `i64` | `i64` |
+| `i32` | `f32` | `f32` |
+| `i32` | `f64` | `f64` |
+| `i64` | `f64` | `f64` |
+| `f32` | `f64` | `f64` |
+
+Two integers never promote to a float, because that would lose precision without a word. A pair that has no common
+integer type — `u8` with `i16`, `u32` with `i32`, `u64` with `i64` — is reported instead:
+
+```text
+Cannot apply '+' to 'Byte' and 'Int16': they have no common type
+```
+
+A promotion that is not needed keeps the type of the value as it is: two `i32` are added as two `i32`, and the sum is
+an `i32` again.
+
+A comparison takes the same promotion, so a variable of any numeric type compares with a narrower literal:
+
+```scs
+func mixedComparison() -> bool
+{
+    let base: i64 = 5;
+    return base > 1;
+}
+```
+
+## Boxing into `obj`
+
+A value type reaches `obj` through a box, which the compiler emits as well. The value keeps its runtime type, so a
+member call through `obj` reaches the override of the type that was boxed:
+
+```scs
+func describe(value: obj) -> string
+{
+    return value.ToString();
+}
+
+func boxIntoParameter() -> string
+{
+    return describe(42);        // "42"
+}
+```
+
+An `obj` variable holds a boxed value the same way:
+
+```scs
+func boxIntoObject() -> string
+{
+    let boxed: obj = 42;
+    return boxed.ToString();    // "42"
+}
+```
+
+## A derived reference fits its base
+
+A reference of a derived type is stored where the base type is expected without any conversion, because it already is
+that base type. Reading a `System.IO.MemoryStream` where a `System.IO.Stream` parameter is expected works that way.
+
+## What is not converted
+
+- **Narrowing numbers.** `i64` into an `i32`, `f64` into an `i32`, `i32` into a `u32`. The compiler reports a
+  `Type mismatch` instead of guessing, and writing the conversion is not possible yet.
+- **An unsigned integer into a wider integer.** `u8`, `u16` and `u32` reach only the floats, so `let wide: i64 = small;`
+  with `small: u32` reports a `Type mismatch` for now.
+- **`char`.** It is not one of the numeric types, so it is not converted anywhere.
+- **A number and a unit.** A `f64` does not become a unit of measure type on its own; a unit literal such as `12<km/h>`
+  or a conversion rule between two units is needed instead.
+- **A custom implicit operator.** Declaring an `implicit` operator on a type is not read by the compiler yet, so a
+  user-defined implicit conversion does not run.
+- **`as` between two value types.** `as` converts a unit of measure type to another unit; every other cast is reported
+  as `Cannot cast`.
+
+## Known limitations
+
+- **Zero extension of an unsigned integer.** The runtime backend cannot widen a `u8`, `u16` or `u32` into a wider
+  integer, so those conversions are refused while compiling instead of being emitted. Signed integers, `u64` and the
+  floats convert as listed above.
+- **No explicit narrowing.** There is no cast that turns a wide number into a narrow one, so a value that does not fit
+  is an error with no way around it yet.
+
