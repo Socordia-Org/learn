@@ -82,6 +82,40 @@ An accessor written with `;` gets a private field named `<Name>k__BackingField`,
 
 Not supported yet: a property row in the metadata. The accessors are emitted, but the property itself is not, because the Cilica API of the compiler has no way to declare one. A program written in Socordia reads the property through its getter, a consumer that asks the assembly for its properties (C#, reflection) sees only `get_X`, `set_X` and the backing field.
 
+## Overriding a member of the base type
+
+`override` replaces a member that a base type already declares instead of adding one of its own. Without it a member
+only shares a name with the base one; a call through a reference of the base type reaches the base member:
+
+```sc
+public class Hashed {
+    let Value: i32;
+}
+
+implement Hashed {
+    constructor(value: i32) {
+        Value = value;
+    }
+
+    // `hash.GetHashCode()` uses the fields now, also when the instance is only known as an object.
+    override func GetHashCode() -> i32 {
+        return Value * 2;
+    }
+}
+```
+
+The compiled method is virtual, but it does not take a slot of its own — that is what the runtime reads as "replace
+the member of the base type". Two consequences:
+
+- The name and the signature have to match the base member. `override func GetHashCode() -> i32` replaces
+  `System.Object.GetHashCode`; `Equals(other: Hashed)` would declare a new member, because `Object.Equals` takes an
+  `object`.
+- The base type has to declare the member. When it does not, the runtime gives the method a new slot and nothing is
+  replaced — so a misspelled name is silently a new member, not an error.
+
+`override` on a `static` member is ignored, because a static member has no slot to reuse. The `finalizer` is the one
+member that is always an override: it is emitted as the runtime's `Finalize`, which the garbage collector calls.
+
 A class instance can be created like a struct with the static `new` function. Here is a little sample of a class hierarchie:
 
 ```sc

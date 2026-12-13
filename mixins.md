@@ -202,7 +202,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 |---|---|---|
 | `Equality` | class, struct | `Equals`, `==`, `!=` over all fields |
 | `EqualityBy(field)` | class, struct | `Equals`, `==`, `!=` over one field |
-| `Hashing` | class, struct | `GetHashCode` |
+| `Hashing` | class, struct | `GetHashCode`, as an `override` of the runtime's member |
 | `Comparable` | class, struct | `CompareTo` over all fields |
 | `Ordering(field)` | class, struct | `CompareTo` over one field |
 | `Tolerance(epsilon)` | class, struct | `Near` — every field within the tolerance |
@@ -266,14 +266,14 @@ Three groups of mixins are designed but blocked by the language, so they are not
 |---|---|---|
 | `ToString`, `DebugPrint`, `Serialize`, `Deserialize` | text built from the fields | there is no string support: `"a" + "b"`, `value.ToString()` and `string.Length` do not compile |
 | `Disposable` | `Dispose` for `System.IDisposable` | an interface with a member is not emitted: the type claims the interface and the assembly fails to load with "Method 'Dispose' … does not have an implementation" |
-| `Comparable`/`Equality` for the BCL interfaces | `System.IComparable`, `System.IEquatable<T>` | generic type names are parsed but never resolved, a cast from `obj` does not exist, and `override` does not make a method virtual |
+| `Comparable`/`Equality` for the BCL interfaces | `System.IComparable`, `System.IEquatable<T>` | generic type names are parsed but never resolved, and a cast from `obj` does not exist |
 
 ### Why the standard mixins do not implement the interfaces of the BCL yet
 
 `Equals` and `CompareTo` have the shape `System.IEquatable<T>` and `System.IComparable<T>` expect, and `GetHashCode` the shape of `System.Object.GetHashCode`, but the mixins cannot declare those interfaces yet — see the table above. Two consequences are worth spelling out:
 
 - `implements System.IEquatable<SELF>` would compile and add nothing, because a generic type name is never resolved. A type that needs a real `IComparable` writes `CompareTo` itself; the mixin only saves the field-by-field work.
-- A generated `GetHashCode` does not replace `Object.GetHashCode`, so a hash table still uses the default one until `override` emits a virtual method.
+- `GetHashCode` is declared with `override`, so it really replaces `Object.GetHashCode` and a hash table calls it. `Equals(Point)` and `CompareTo(Point)` are new members, not overrides: `Object.Equals` takes an `object` and `IComparable.CompareTo` too, and a parameter of type `obj` cannot be used yet.
 
 ## Mixins from a library
 
