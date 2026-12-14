@@ -314,6 +314,17 @@ Further rules:
 - Two mixins that generate the same signature are an error, so a conflict is never resolved silently.
 - A generated member keeps a reference to the mixin it came from, so the editor can show where the member comes from.
 
+### A mixin in a library
+
+A mixin declaration also becomes a type in the assembly, named after the mixin. The type is empty, because the
+generated members live in the types that include the mixin, and it is marked with `MixinAttribute` from
+`Socordia.Core.CompilerService`. The attribute carries the kinds of the `for` clause as `MixinKinds`, and `Any` when
+the declaration names none.
+
+The declaration's source still travels in the library's `MacroLibAttribute`, so the expansion can run in a compilation
+that only references the library. The type is what a tool reads: an `includes` clause offers the mixins of the
+referenced libraries from it, narrowed to the kinds that fit the type it belongs to.
+
 ## Diagnostics
 
 | Situation | Message |

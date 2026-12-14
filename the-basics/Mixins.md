@@ -35,3 +35,5 @@ public class Point
 
 In this case, Serialize and Deserialize functions are generated that only consider the properties of the class.
 By utilizing mixins, you can create more efficient code, enhance reusability, and flexibly extend class functionality.
+
+Behind `includes` the editor offers the mixins of the open files and of the referenced libraries, narrowed to the kinds a mixin fits: a `for class, struct` mixin does not appear on an `interface`.
