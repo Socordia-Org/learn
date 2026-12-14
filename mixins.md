@@ -173,7 +173,7 @@ public mixin Copy for class {
 }
 ```
 
-`Copy` is the copy constructor a C# record gets from the compiler: it takes the original and reads its fields, so a type with a constructor of its own is copied without passing values through that constructor. A constructor a mixin generates does not replace the field constructor the compiler adds — only one written in the source does — so a type that includes `Copy` stays constructible both ways.
+`Copy` is the copy constructor gets from the compiler: it takes the original and reads its fields, so a type with a constructor of its own is copied without passing values through that constructor. A constructor a mixin generates does not replace the field constructor the compiler adds — only one written in the source does — so a type that includes `Copy` stays constructible both ways.
 
 The fields a mixin sees are all the fields of the target, including the ones another mixin of the same `includes` clause declares. The order of the clause therefore does not matter: `includes Copy, Versioned` copies the `Version` field that `Versioned` brings, even though `Copy` is named first.
 
