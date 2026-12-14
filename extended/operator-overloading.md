@@ -27,11 +27,12 @@ Operator Overloading gives you the ability to write prettier code. Instead of wr
 
 ## Operator call syntax
 
-If a type has special member functions they will be treated as operators:
+An operator of a declared type is called with the symbol it is declared under: `myPoint + other` calls `op_Addition`,
+`-p` calls `op_UnaryNegation`. Both operands stand in the declaration — like C#, an operator is a static function and
+takes what it is applied to.
 
-| function | operator | sample              |
-| Add      | +        | myList + "appendix" |
-| Remove   | -        | myList - "appendix" |
+`==` and `!=` are two declarations. A type that overloads `==` has to declare `equality`; without `inequality`, `a != b`
+is a compiler error rather than the negation of `==`.
 
 You can also overload the `implicit` operator to make your type implicit castable. The argument is the value to cast from and the return value is the result.
 
