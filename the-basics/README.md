@@ -28,3 +28,5 @@ func main() {
 A star imports the namespaces below the path as well, so `System.Text.*` also reaches
 `System.Text.RegularExpressions` and every other namespace that starts with `System.Text.`. The namespace itself comes
 in either way; the star is what adds the ones below it.
+
+While the path is typed, the editor suggests the next segment of the known namespaces and, behind a path, the star.
