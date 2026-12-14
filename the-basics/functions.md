@@ -8,7 +8,8 @@ The syntactic structure of a function:
 
 ```ebnf
 <parameter> ::= <name> ":" <typename> ("=" <expression>)?
-<parameter_list> ::= <parameter> || <parameter> "," <parameter_list>
+<params_parameter> ::= "..." (<name> ":" <typename> | <typename>)
+<parameter_list> ::= <parameter> ("," <parameter>)* ("," <params_parameter>)?
 <function_definition> ::= <modifier>? "func" <name> "(" <parameter_list>* ")" (":" <typename>)? "{" <body> "}"
 ```
 
@@ -105,6 +106,30 @@ func printNumber(num: f32) {
 }
 
 ```
+
+## Params parameter
+
+A parameter written with three dots collects the arguments a call passes beyond the fixed ones. It is declared as an
+array of its element type, so the body reads it like any other array:
+
+```sc
+func first(...values: i32) -> i32 {
+    return values[0];
+}
+
+func withPrefix(prefix: i32, ...values: i32) -> i32 {
+    return prefix + values[0];
+}
+
+func main() {
+    let a = first(7, 8, 9);         // 7
+    let b = withPrefix(100, 5);     // 105
+    let c = first();                // an empty array; reading it would fail
+}
+```
+
+Only the last parameter of a signature may be a params parameter. The name is optional — `func ignore(...i32)` is the
+same parameter without a name, and the body cannot read it then.
 
 ## Delegate
 
