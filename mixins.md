@@ -348,6 +348,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Disposable` | class, struct | `Dispose` and the interface `System.IDisposable` |
 | `ToString` | class, struct | `ToString`, as an `override` of the runtime's member |
 | `Packable` | class, struct | `Pack`, which returns the fields as bytes, and `Unpack`, which reads them back |
+| `Deconstruct` | class, struct | `Deconstruct` with one `out` parameter per field |
 
 All of them build their result from the fields of the target, using `$fields`:
 
@@ -359,6 +360,29 @@ public class Point includes Equality, Hashing, Comparable, Copy {
 ```
 
 `Point` now has `Equals(Point)`, `==`, `!=`, `CompareTo(Point)`, `GetHashCode()` and `Copy()`.
+
+`Deconstruct` hands the fields of an instance to variables of the caller, in declaration order — the counterpart of
+C#'s deconstruction:
+
+```sc
+public struct Point includes Deconstruct {
+    let X: i32;
+    let Y: i32;
+}
+
+func take(point: Point) -> i32 {
+    let mut x = 0;
+    let mut y = 0;
+
+    point.Deconstruct(x, y);
+
+    return x * 10 + y;
+}
+```
+
+A `Point` gets `func Deconstruct(out __X: i32, out __Y: i32)`. The parameters carry the field names with `__` in
+front, because a parameter hides a field of the same name inside the method and the language has no `this.` to reach
+past it. A caller passes them in order; the names are only what an editor shows.
 
 No `import` is needed for these mixins. `Socordia.Base.Mixins` is imported into every compilation like `Socordia.Base`, `Socordia.Base.Units` and `Socordia.Base.Macros`, and the mixins themselves travel with the referenced library, so a project that references `Socordia.Base` includes them by name. Only a project that does not reference the library has to bring the mixin source itself.
 
