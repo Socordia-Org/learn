@@ -72,3 +72,41 @@ The type that carries a unit gets an ASCII name anyway, so other languages can n
 
 A superscript belongs to a unit name. An ordinary declaration — a variable, a function, a field, a parameter — may not
 carry one; `let x² = 1;` is an error.
+### Prefix units
+
+A unit name may carry a decimal prefix. `kW`, `cm`, `mg` and `GHz` need no declaration of their own:
+
+```sc
+unit_group power of f64 { W; } prefixed
+
+unit W of f64;
+
+func toWatts(): unit W {
+    let kilowatts: unit kW = 2<kW>;
+    let watts: unit W = kilowatts;
+    return watts; // 2000 W
+}
+```
+
+The compiler splits the name into the prefix and the rest unit, and builds the type and both conversion rules from
+the factor of the prefix. The type is named with the prefix written out: `kW` is `KiloWatt`, `cm` is `CentiMetre` and
+`mW` is `MilliWatt`. That is what keeps `mW` (MilliWatt) and `MW` (MegaWatt) apart.
+
+The prefixes are `k` (10³), `M` (10⁶), `G` (10⁹), `T` (10¹²), `m` (10⁻³), `c` (10⁻²), `d` (10⁻¹) and `n` (10⁻⁹). There
+is no `µ` and no binary prefix; `KiB` and `MiB` are written out in the standard library.
+
+Two rules keep the split safe:
+
+- **Only inside a family.** The rest of the name has to be a member of a `unit_group` with `prefixed`. A name such as
+  `min` therefore stays the unit of time, and not Milli + `in`.
+- **A declaration wins.** If the unit is declared, the declared type is used and no unit is built. Two families that
+  would build the same type (`kW` and `kwatt` both read as `KiloWatt`) are a compiler error, not a silent choice.
+
+A prefixed unit converts against the unit the prefix is put on, so it reaches the base unit of the family through that
+unit's own rules. `kWh` is `k` + `Wh`, and `Wh` is 3600 J, so `1<kWh>` is 3 600 000 J.
+
+In the standard library the families of `Socordia.Base.Units` are already `prefixed`, so `2<kW>`, `12<cm>` or
+`500<mg>` work in any program that references it, without an `import`.
+
+> **Limit:** a prefix on a squared or cubed unit scales the whole unit, not its side. `cm²` is declared in the library
+> as 10⁻⁴ m²; a name the library does not declare, such as `nm³`, would read as 10⁻⁹ m³.
