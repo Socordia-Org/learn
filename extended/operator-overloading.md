@@ -84,7 +84,7 @@ An operator binds tighter the higher it appears in this table. Operators in the 
 | 6     | `== !=`                          | equality, inequality                 |
 | 7     | `< <= > >=`                      | comparisons                          |
 | 8     | `as`                             | casting                              |
-| 9     | `..`                             | range                                |
+| 9     | `..` `..<`                       | range, exclusive range               |
 | 10    | `+ -`                            | addition, subtraction                |
 | 11    | `* / %`                          | multiplication, division, percentage  |
 | 12    | `** ^`                           | exponent, exclusive or               |
