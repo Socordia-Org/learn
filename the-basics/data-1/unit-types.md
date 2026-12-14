@@ -128,3 +128,15 @@ In the standard library the families of `Socordia.Base.Units` are already `prefi
 
 > **Limit:** a prefix on a squared or cubed unit scales the whole unit, not its side. `cm²` is declared in the library
 > as 10⁻⁴ m²; a name the library does not declare, such as `nm³`, would read as 10⁻⁹ m³.
+
+### Pixel
+
+`px` is declared as a unit of its own (`12<px>` works), but it has no rule to a length: how large a pixel is
+depends on the device, and the library will not assume a density. A program that converts between pixels and
+centimetres writes the rule with its own density:
+
+```sc
+rules for px {
+    to cm(x: unit px): unit cm { return x / 960 * 2.54; } // 960 px per inch
+}
+```
