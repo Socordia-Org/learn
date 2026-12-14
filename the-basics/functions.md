@@ -72,6 +72,9 @@ func greet(name: string = "Oh no it's nameless :c") -> none {
 greet(); // this will be "Morning, Oh no it's nameless :c!"
 ```
 
+The default is stored on the declaration and the call site takes it from there, so a library can provide it to a
+program that references it.
+
 Generic arguments will be defined with the `where` keyword after the arguments:
 
 ```sc
@@ -80,15 +83,18 @@ private static func myCoolFunction<T>(smth: T) where T: GameObject :T {
 }
 ```
 
-When you want to skip a default variable of a function, do it this way:
+A default can only be left out at the end of the argument list: the arguments are assigned in order, so
+`greet("Peter")` fills `name` and lets the default of `thisIsUseless` apply:
 
 ```sc
-func greet(name : string, thisIsUseless: bool = false) {
-    println("Morning, " + name + "!"); 
+func greet(name: string, thisIsUseless: bool = false) -> string {
+    return "Morning, " + name;
 }
 
-greet(name = "Peter"); // we skip the bool "thisIsUseless" and jump directly to the name argument
+greet("Peter"); // the bool keeps its default
 ```
+
+Named arguments (`greet(name = "Peter")`) are not part of the language yet.
 
 Optional arguments have to be after mandatory arguments.
 
