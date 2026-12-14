@@ -1,97 +1,67 @@
 # Unions
 
-### Unions
-
-An union can be used to hold a value with different types. Unions can be used to avoid casting.
-
-The syntactic structure of an union:
+A union holds a value of one of several types, so a function can accept a closed set of types without the caller
+casting. Socordia uses the same declaration form as C#:
 
 ```ebnf
-<memory_offset> ::= <int_number>
-<union_value> ::= "let" <name> "=" <memory_offset> ";"
-<union_declaration> ::= <modifier>? "union" <name> "{" <union_value>* "}"
+<union_declaration> ::= <modifier>* "union" <name> "(" <type> ("," <type>)* ")" ";"
 ```
 
-A color union is a good example:
+```sc
+class Circle {
+    let radius: i32;
+}
+
+class Square {
+    let side: i32;
+}
+
+union Shape(Circle, Square);
+```
+
+`Shape` does not declare cases of its own: `Circle` and `Square` stay the types they are, and the union only says that
+a value of either type fits into it. That is the difference to a class hierarchy — nothing is derived, nothing is
+generated below `Circle` or `Square`.
+
+## What the compiler emits
+
+Following the .NET union pattern, a union declaration becomes a struct that stores its content as a single object
+reference:
+
+```csharp
+[Union] public struct Shape
+{
+    public Shape(Circle value) => Value = value;
+    public Shape(Square value) => Value = value;
+
+    public object? Value { get; }
+}
+```
+
+Concretely that means:
+
+- one public constructor per case type, so a value is built with `Shape::new(circle)`,
+- a `Value` getter that reaches the content, typed `object`,
+- `ToString` and `GetHashCode`, which pass the call on to the content,
+- the `System.Runtime.CompilerServices.UnionAttribute` that marks the type as a union.
+
+A value type among the case types is boxed when it enters the union, because the content is stored as a reference.
+
+> 💡 `Value` is emitted as its getter `get_Value`; Socordia does not write property metadata yet, so a C# consumer sees
+> a method, not a property. See [implemented.md](https://github.com/Socordia-Org/Socordia/blob/main/docs/implemented.md).
+
+> 💡 A zero-initialized union has no content, and `ToString`/`GetHashCode` pass the call to that missing content. Give a
+> union a value through one of its constructors before reading it.
+
+## Unions of memory
+
+An earlier form declared the members of a union in braces and let them overlap in memory:
 
 ```sc
-
 public union Color {
-    let mut R: u8 = 0;
-    let mut G: u8 = 1;
-    let mut B: u8 = 2;
-    let mut A: u8 = 3;
-
     let value: u32 = 0;
-}
-
-```
-
-The `value` field can be used to convert all color values (RGBA) to a u32 integer without casting. An union allocates memory for the most sized variable type. In this example the whole union will allocate 4 bytes because the biggest type used in the union is u32.
-
-### Discriminated Unions
-
-A discrimated union (DU) is a typed union. It can be used to create a hierarchical type structure easily. And Du's are generating a default constructor and a `ToString` method. You will see that discrimated unions are saving a lot of lines of code.
-
-The structure of DU's:
-
-```ebnf
-<du_prop> ::= "mutable"? <name> ":" <type>
-<du_prop_list> ::= <du_prop> "," <du_prop_list> | <du_prop>
-<du_type_def> ::= "|" <name> "(" <du_prop_list> ")"
-<du_definition> ::= "type" <name> "=" <du_type_def>* ";"
-```
-
-For example we will create a simple DU for an abstract syntax tree:
-
-```sc
-public type Expression = | Literal(Value : obj)
-                  | Group(Inner : Expression)
-                  | Binary(Lhs : Expression, Operator : string, Rhs : Expression);
-```
-
-The normal equivalent class structure would be:
-
-```sc
-public abstract class Expression {
-
-}
-
-public class Literal {
-    let Value : obj;
-}
-
-implement Literal {
-    public constructor(value : obj) {
-       Value = value;
-    }
-}
-
-public class Group {
-    let Inner: Expression;
-}
-
-implement Group {
-    public constructor(inner : Expression) {
-       Inner = inner;
-    }
-}
-
-public class Binary {
-    let Lhs: Expression;
-    let Rhs: Expression;
-}
-
-implement Binary {
-    public constructor(lhs : Expression) {
-       Lhs = lhs;
-       Rhs = rhs;
-    }
+    let mut R: u8 = 0;
 }
 ```
 
-### Exercices
-
-1. What is the difference between a union and a discriminated union?
-2. What is the profit of using unions?
-3. What could be an usage screnario of using a discriminated union?
+That form is not implemented — the parser expects the type list above.
