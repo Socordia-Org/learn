@@ -8,7 +8,14 @@ A type declares its lifecycle members in an `implement` block, next to its other
 <finalizer>   ::= <modifiers> "finalizer" <function_body>
 ```
 
-The three are deliberately different things.
+A constructor can also be written as part of the type declaration itself, the way C# does it:
+
+```ebnf
+<primary_parameter> ::= "mut"? <name> ":" <typename>
+<primary_constructor> ::= "(" (<primary_parameter> ("," <primary_parameter>)*)? ")"
+```
+
+The three members below are deliberately different things.
 
 ## Constructor
 
@@ -41,6 +48,37 @@ func main() {
 ```
 
 `Resource::new(...)` resolves to the matching `.ctor`, so construction needs no registration of its own.
+
+## Primary constructor
+
+When the constructor only stores its arguments, it can be written behind the type's name, the way C# does it:
+
+```sc
+public class Resource(name: string);
+
+public struct Size(width: i32, height: i32);
+```
+
+The compiler generates what you would otherwise write by hand: a read-only property per parameter, a private field
+`<name>k__BackingField` that holds its value, and a `.ctor` that stores the arguments in parameter order. The type
+needs no body at all then — a semicolon ends it. `Resource::new("file")` builds the instance, and `resource.name`
+reads the value.
+
+A parameter marked `mut` generates a writable property instead:
+
+```sc
+public class Counter(mut count: i32);
+
+func bump(c: Counter) {
+    c.count = c.count + 1;
+}
+```
+
+> 💡 A parameter that has the same name as a field of the type is an error: inside the constructor the parameter
+> hides the field, and there is no `this.` to reach past it. Rename one of the two.
+
+A type may have either a primary constructor or a declared one; chaining a declared constructor to the primary one
+(`: this(...)`) does not exist yet.
 
 ## Destructor
 

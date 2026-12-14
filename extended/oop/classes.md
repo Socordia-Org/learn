@@ -19,8 +19,21 @@ The syntax of a class:
 <property> ::= <modifiers> "prop" <name> ":" <typename> ("=>" <expression> ";" | "{" (<get_block> | <get_and_set_block> | <set_block>) "}")
 
 <class_members> ::= <field> | <property> | <function> | <constructor> | <destructor> | <finalizer>
-<class_declaration> ::= <modifiers> "class" <name> ((":" <inheritances>) | ("implements" <inheritances>) | "extends" <typename>)? "{" <class_members> "}"
+<class_body> ::= "{" <class_members> "}"
+<class_declaration> ::= <modifiers> "class" <name> ("(" <parameters> ")")? ((":" <inheritances>) | ("implements" <inheritances>) | "extends" <typename>)? (<class_body> | ";")
 ```
+
+A type without members needs no braces. The semicolon ends it, the same way it ends a declaration without a body
+elsewhere:
+
+```sc
+public class Person(name: string, age: i32);
+
+public class Marker;
+```
+
+The parameters in that declaration are a primary constructor; [Constructors, Destructors and Finalizers](/extended/oop/constructors.md)
+describes what the compiler generates from them.
 
 A property carries the type of its value and one or two accessors. The getter returns the value, the setter receives it as `value`:
 

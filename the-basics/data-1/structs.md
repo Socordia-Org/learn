@@ -6,8 +6,18 @@ A struct is something like a wrapper for different values. It is a value type an
 The syntactic structure of a struct:
 ```ebnf
 <struct_value> ::= "let" <name> ":" <typename> ";"
-<struct_declaration> ::= <modifier>? "struct" <name> "{" <struct_value>* "}"
+<struct_declaration> ::= <modifier>? "struct" <name> (<primary_constructor>)? (("{" <struct_value>* "}") | ";")
 ```
+
+A struct may carry a primary constructor, and a struct without members ends with a semicolon:
+
+```sc
+public struct Size(width: i32, height: i32);
+
+public struct Marker;
+```
+
+The parameters become read-only properties, like a [primary constructor](/extended/oop/constructors.md) of a class.
 
 An automatic constructor will be generated for the struct to initialize all fields. A struct also always has a
 parameterless constructor, so `Point::new()` builds the instance with zeroed fields even when the struct declares a
