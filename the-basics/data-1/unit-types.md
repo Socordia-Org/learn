@@ -53,3 +53,21 @@ The compiler gives each composite unit a name built from its parts: `/` becomes 
 A composite unit is a unit of its own. It is not automatically equal to its parts, so `km/h` needs conversion rules to become `km` or `h`.
 
 > **Status:** Parsing and naming of composite units work. Using a composite unit in a literal does not compile yet, because the code generation for unit literals is still missing.
+### Squared and cubed units
+
+A unit name may carry the superscripts `²` and `³`, so an area and a volume read the way they are written:
+
+```sc
+unit m of f64;
+unit m² of f64;
+unit m³ of f64;
+
+func doubled(area: unit m²): unit m² { return area + area; }
+func tripled(volume: unit m³): unit m³ { return volume + volume + volume; }
+```
+
+The superscript belongs to the name: `m²` and the plain `m2` would be two different units. It has to follow a letter —
+a name does not start with `²`.
+
+The type that carries a unit gets an ASCII name, so that other languages can still name it: the superscripts become
+digits, so `m²` is the type `M2` and `m³` is `M3`.
