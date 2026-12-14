@@ -60,14 +60,15 @@ A unit name may carry the superscripts `²` and `³`, so an area and a volume re
 ```sc
 unit m of f64;
 unit m² of f64;
-unit m³ of f64;
 
-func doubled(area: unit m²): unit m² { return area + area; }
-func tripled(volume: unit m³): unit m³ { return volume + volume + volume; }
+func doubled(area: unit m2): unit m² { return area + area; }
 ```
 
-The superscript belongs to the name: `m²` and the plain `m2` would be two different units. It has to follow a letter —
-a name does not start with `²`.
+The superscript is only a convenience for reading. `m²` and `m2` are the **same** unit: the name is stored with the
+digits, so one declaration serves both spellings, and declaring both is a duplicate. The superscript has to follow a
+letter — a name does not start with `²`.
 
-The type that carries a unit gets an ASCII name, so that other languages can still name it: the superscripts become
-digits, so `m²` is the type `M2` and `m³` is `M3`.
+The type that carries a unit gets an ASCII name anyway, so other languages can name it: `m²` is the type `M2`.
+
+A superscript belongs to a unit name. An ordinary declaration — a variable, a function, a field, a parameter — may not
+carry one; `let x² = 1;` is an error.
