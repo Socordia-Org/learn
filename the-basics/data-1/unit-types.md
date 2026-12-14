@@ -48,26 +48,26 @@ let speed : unit km/h = 12<km/h>;
 let work : unit kg*m = 3<kg*m>;
 ```
 
-The compiler gives each composite unit a name built from its parts: `/` becomes `_Per_` and `*` becomes `_Times_`. So `km/h` is named `Km_Per_H` and `kg*m` is named `Kg_Times_M`. You don't need to write these names yourself.
+The compiler gives each composite unit a name built from its parts: `/` becomes `_Per_` and `*` becomes `_Times_`. So `km/h` is named `Km_Per_H` and `kg*m` is named `Kg_Times_M`. You don't need to write these names yourself. The one exception is a product of one unit with itself: it adds the power and is named like the superscript form, so `m*m` is `m²` (`M2`).
 
 A composite unit is a unit of its own. It is not automatically equal to its parts, so `km/h` needs conversion rules to become `km` or `h`.
 
-Multiplying two units builds the composite unit from their names, so a product made from variables is the same type as the written form:
+Multiplying two units builds their composite unit, so a product made from variables is the same type as the written form. Units of the same name add their powers, which is the unit the superscript names:
 
 ```sc
 unit m of f64;
 unit s of f64;
 
-func area(a: unit m, b: unit m): unit m*m {
-    return a * b; // unit m*m, named M_Times_M
+func area(a: unit m, b: unit m): unit m² {
+    return a * b; // unit m², named M2
 }
 
-func timeDistance(d: unit m, t: unit s): unit m*s {
+func speed(d: unit m, t: unit s): unit m*s {
     return d * t; // unit m*s, named M_Times_S
 }
 ```
 
-The raw values are multiplied and the result carries the composite unit. Nothing is simplified: `m * m` is `M_Times_M`, not `m²`, and `m * cm` is `M_Times_Cm` rather than a converted metre. A composite unit has no conversion rules unless you write a `rules for` block for it, so `1<m*m> + 1<cm²>` is an error.
+`m * m` is `m²` (`M2`), `m² * m` is `m³` (`M3`), and the written forms `unit m*m`, `unit m²` and `12<m*m>` all name that one type. Different units are not converted first: `m * cm` is `M_Times_Cm`, not a metre. A product only has conversion rules if the unit is declared, so in a program that references the standard library `cm * cm` is the declared `cm²` and converts to `m²`, while `1<m*cm> + 1<cm²>` stays an error.
 
 Dividing two units is not implemented yet: `a / b` still reports that there is no operator for the two units. The written form `unit km/h` and the literal `12<km/h>` work, because they name a composite unit of their own.
 
