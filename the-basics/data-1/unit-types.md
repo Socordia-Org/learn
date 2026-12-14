@@ -52,7 +52,25 @@ The compiler gives each composite unit a name built from its parts: `/` becomes 
 
 A composite unit is a unit of its own. It is not automatically equal to its parts, so `km/h` needs conversion rules to become `km` or `h`.
 
-> **Status:** Parsing and naming of composite units work. Using a composite unit in a literal does not compile yet, because the code generation for unit literals is still missing.
+Multiplying two units builds the composite unit from their names, so a product made from variables is the same type as the written form:
+
+```sc
+unit m of f64;
+unit s of f64;
+
+func area(a: unit m, b: unit m): unit m*m {
+    return a * b; // unit m*m, named M_Times_M
+}
+
+func timeDistance(d: unit m, t: unit s): unit m*s {
+    return d * t; // unit m*s, named M_Times_S
+}
+```
+
+The raw values are multiplied and the result carries the composite unit. Nothing is simplified: `m * m` is `M_Times_M`, not `m²`, and `m * cm` is `M_Times_Cm` rather than a converted metre. A composite unit has no conversion rules unless you write a `rules for` block for it, so `1<m*m> + 1<cm²>` is an error.
+
+Dividing two units is not implemented yet: `a / b` still reports that there is no operator for the two units. The written form `unit km/h` and the literal `12<km/h>` work, because they name a composite unit of their own.
+
 ### Squared and cubed units
 
 A unit name may carry the superscripts `²` and `³`, so an area and a volume read the way they are written:
