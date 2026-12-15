@@ -33,7 +33,5 @@ additional-js = ["mermaid.min.js", "mermaid-init.js"]
 enable = true
 level = 1
 
-[output.pdf]
-
 [output.epub]
 no-section-label = true

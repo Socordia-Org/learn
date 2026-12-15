@@ -31,7 +31,7 @@ jobs:
           fail: true
           args: >-
             --no-progress --include-fragments=full
-            --exclude 'downloads/socordia\.(pdf|epub)$'
+            --exclude 'downloads/socordia\.epub$'
             'src/**/*.md' README.md CONTRIBUTING.md
       - name: Install mdBook
         run: |
@@ -48,12 +48,9 @@ jobs:
             https://github.com/badboy/mdbook-mermaid/releases/download/v0.17.1/mdbook-mermaid-v0.17.1-x86_64-unknown-linux-gnu.tar.gz \
             | tar -xz -C "$RUNNER_TEMP"
           curl --fail --location --silent --show-error \
-            -o "$RUNNER_TEMP/mdbook-pdf" \
-            https://github.com/HollowMan6/mdbook-pdf/releases/download/v0.1.13/mdbook-pdf-v0.1.13-x86_64-unknown-linux-gnu
-          curl --fail --location --silent --show-error \
             -o "$RUNNER_TEMP/mdbook-epub" \
             https://github.com/Michael-F-Bryan/mdbook-epub/releases/download/v0.5.4/mdbook-epub-linux-amd64
-          chmod +x "$RUNNER_TEMP/mdbook-pdf" "$RUNNER_TEMP/mdbook-epub"
+          chmod +x "$RUNNER_TEMP/mdbook-epub"
       - name: Install Mermaid assets
         run: mdbook-mermaid install .
       - name: Build book
@@ -61,7 +58,6 @@ jobs:
       - name: Add downloads to site
         run: |
           mkdir -p book/html/downloads
-          cp book/pdf/output.pdf book/html/downloads/socordia.pdf
           cp book/epub/Socordia.epub book/html/downloads/socordia.epub
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

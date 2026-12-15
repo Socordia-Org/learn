@@ -5,11 +5,9 @@ Install mdBook 0.5.4 and these plugins:
 
 - [mdbook-quiz](https://github.com/cognitive-engineering-lab/mdbook-quiz) 0.5.0
 - [mdbook-mermaid](https://github.com/badboy/mdbook-mermaid) 0.17.1
-- [mdbook-pdf](https://github.com/HollowMan6/mdbook-pdf) 0.1.13
 - [mdbook-epub](https://github.com/Michael-F-Bryan/mdbook-epub) 0.5.4
 
-The PDF backend also requires Chrome, Chromium or Microsoft Edge. Install
-Node.js 22 or later for the TextMate highlighter, then run:
+Install Node.js 22 or later for the TextMate highlighter, then run:
 
 ```sh
 npm ci
@@ -17,15 +15,14 @@ mdbook-mermaid install .
 mdbook serve --open
 ```
 
-The Mermaid installer supplies the JavaScript assets required by HTML and PDF.
+The Mermaid installer supplies the JavaScript assets required by HTML.
 After upgrading the plugin, remove the generated `mermaid.min.js` and
 `mermaid-init.js` files and run the installer again. Use fenced `mermaid` blocks
 for diagrams; EPUB retains their source rather than rendering the diagrams.
 
-Run `mdbook build` to generate HTML in `book/html/`, a PDF in
-`book/pdf/output.pdf` and an EPUB in `book/epub/Socordia.epub`. The Pages
-workflow copies the PDF and EPUB into the HTML site's `downloads/` directory.
-For local download links, copy those two files there as `socordia.pdf` and
+Run `mdbook build` to generate HTML in `book/html/` and an EPUB in
+`book/epub/Socordia.epub`. The Pages workflow copies the EPUB into the HTML
+site's `downloads/` directory. For the local download link, copy it there as
 `socordia.epub` after building.
 
 Add new chapters to
@@ -39,20 +36,20 @@ To run the same check locally after installing Lychee, use:
 
 ```sh
 lychee --no-progress --include-fragments=full \
-  --exclude 'downloads/socordia\.(pdf|epub)$' \
+  --exclude 'downloads/socordia\.epub$' \
   'src/**/*.md' README.md CONTRIBUTING.md
 ```
 
-The two download links are excluded because their files are generated during
-the build and copied into the site afterwards.
+The EPUB download link is excluded because its file is generated during the
+build and copied into the site afterwards.
 
 Quiz definitions live in `quizzes/` and are referenced relative to their chapter.
 Keep each question's `id` unique and stable. The interactive quizzes require
-JavaScript; the original exercises remain available as text for PDF and EPUB
-readers and for open-ended programming tasks.
+JavaScript; the original exercises remain available as text for EPUB readers
+and for open-ended programming tasks.
 
-The `textmate` preprocessor uses Shiki to highlight fenced code blocks in HTML
-and PDF. The preprocessor loads the official Socordia VS Code grammar directly
+The `textmate` preprocessor uses Shiki to highlight fenced code blocks in HTML.
+The preprocessor loads the official Socordia VS Code grammar directly
 from GitHub, so builds always use the latest upstream grammar. The `sc` and
 `scs` fence labels are aliases. To add a language, place its TextMate JSON
 grammar in `grammars/` or configure an HTTP(S) URL in `book.toml`, then add a
