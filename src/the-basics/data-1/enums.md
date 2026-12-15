@@ -7,7 +7,7 @@ The structure of an enumeration:
 ```ebnf
 <enum_value> ::= <number>
 <enum_member> ::= <name> ("=" <enum_value>)?
-<enum_declaration> ::= <modifiers> "enum" <name> "{" <enum_member> "}"
+<enum_declaration> ::= <modifiers> "enum" <name> "{" (<enum_member> ("," <enum_member>)* ","?)? "}"
 ```
 
 A simple example:
