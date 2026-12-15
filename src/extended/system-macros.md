@@ -178,6 +178,33 @@ func known(name: string) -> bool {
 
 This keeps a cache of type `Dictionary<string, bool>`.
 
+## `concatId(a, b)`
+
+Joins two identifiers into a new identifier: `#concatId(a, b)` becomes `ab`. Both arguments must be identifiers.
+
+```sc
+func main() {
+    let ab = 5;
+    let value = #concatId(a, b);  // refers to ab
+}
+```
+
+## `generateId()`
+
+Produces a fresh identifier for every call, such as `id$1`, `id$2`. The `$` cannot be written in source, so the generated name never clashes with user names.
+
+## `unroll(name, range) { ... }`
+
+Pastes the block once for every value of the range or literal list, replacing `name` with that value in each copy.
+
+```sc
+func main() {
+    #unroll(it, 1..3) { print("It also has: " + it); }
+}
+```
+
+This becomes three print statements with `1`, `2` and `3`. Ranges may be inclusive (`1..3`), exclusive (`1..<3`), or descending (`3..1`); a literal list such as `[10, 20]` also works.
+
 ## Not yet available
 
 `match_node` is still open. It matches on AST nodes, which needs pattern matching. Pattern matching is roadmap Phase 10, and the old `match` parser is commented out in the code, so the macro cannot be built on it yet.
