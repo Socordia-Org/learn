@@ -32,15 +32,17 @@ test('keeps fenced code inside a blockquote and escapes HTML', () => {
   assert.ok(!result.includes('```'));
 });
 
-test('highlights every System Macros code example', async () => {
-  const source = await readFile('src/extended/system-macros.md', 'utf8');
-  const codeBlocks = fromMarkdown(source).children.filter(node => node.type === 'code');
-  assert.ok(codeBlocks.length > 0);
-  assert.ok(codeBlocks.every(node => node.lang === 'sc'));
-  const result = highlightMarkdown(source, highlighter);
-  assert.equal((result.match(/class="shiki /g) ?? []).length, codeBlocks.length);
-  assert.match(result, /<span style="[^"]+">func<\/span>/);
-});
+for (const page of ['macros', 'system-macros']) {
+  test(`highlights every code example on ${page}`, async () => {
+    const source = await readFile(`src/extended/${page}.md`, 'utf8');
+    const codeBlocks = fromMarkdown(source).children.filter(node => node.type === 'code');
+    assert.ok(codeBlocks.length > 0);
+    assert.ok(codeBlocks.every(node => node.lang === 'sc'));
+    const result = highlightMarkdown(source, highlighter);
+    assert.equal((result.match(/class="shiki /g) ?? []).length, codeBlocks.length);
+    assert.match(result, /<span style="[^"]+">func<\/span>/);
+  });
+}
 
 test('highlights BNF and EBNF nonterminals, operators and quoted terminals', () => {
   const grammar = '<do-while> ::= "while" <condition>?';

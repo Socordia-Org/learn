@@ -6,7 +6,7 @@ Macros let you write a short, named piece of code once and reuse it at many call
 
 A macro is declared with the `macro` keyword. Its parameters are typed, as in a function, and its body is a single quotation `<[ ... ]>`:
 
-```
+```sc
 macro todo(message: string) {
     <[ $message; ]>;
 }
@@ -16,7 +16,7 @@ The quotation holds the code the macro produces. A parameter is used inside it a
 
 A parameter may declare a default, then a call can leave it out:
 
-```
+```sc
 macro assert(condition: bool, message: string = "assertion failed") {
     <[ if (!$condition) { throw $message; } ]>;
 }
@@ -28,7 +28,7 @@ macro assert(condition: bool, message: string = "assertion failed") {
 
 A call starts with `#` and lists the arguments in parentheses:
 
-```
+```sc
 func main() {
     #todo("refactor later");
 }
