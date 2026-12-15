@@ -8,7 +8,7 @@ The syntax of a class:
 
 ```ebnf
 <inheritances> ::= <name> "," <inheritances> | <name>
-<field> ::= <modifiers> <variable_declaration>
+<field> ::= <modifiers> "let" "mut"? <name> (":" <typename> ("=" <expression>)? | "=" <expression>) ";"
 
 <function_body> ::= "{" <statements> "}"
 
@@ -19,7 +19,7 @@ The syntax of a class:
 <property> ::= <modifiers> "prop" <name> ":" <typename> ("=>" <expression> ";" | "{" (<get_block> | <get_and_set_block> | <set_block>) "}")
 
 <class_members> ::= <field> | <property> | <function> | <constructor> | <destructor> | <finalizer>
-<class_body> ::= "{" <class_members> "}"
+<class_body> ::= "{" <class_members>* "}"
 <class_declaration> ::= <modifiers> "class" <name> ("(" <parameters> ")")? ((":" <inheritances>) | "extends" <typename>)? (<class_body> | ";")
 ```
 
