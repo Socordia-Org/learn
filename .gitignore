@@ -2,3 +2,5 @@ book
 mdbook-quiz/
 mdbook.exe
 node_modules/
+/mermaid.min.js
+/mermaid-init.js

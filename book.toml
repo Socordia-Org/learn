@@ -8,6 +8,9 @@ create-missing = false
 
 [preprocessor.quiz]
 
+[preprocessor.mermaid]
+command = "mdbook-mermaid"
+
 [preprocessor.textmate]
 command = "node scripts/mdbook-textmate.mjs"
 renderers = ["html"]
@@ -24,6 +27,7 @@ edit-url-template = "https://github.com/Socordia-Org/learn/edit/main/{path}"
 site-url = "/learn/"
 no-section-label = true
 additional-css = ["theme/textmate.css"]
+additional-js = ["mermaid.min.js", "mermaid-init.js"]
 
 [output.html.fold]
 enable = true

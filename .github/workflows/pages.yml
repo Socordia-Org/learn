@@ -36,12 +36,17 @@ jobs:
             https://github.com/cognitive-engineering-lab/mdbook-quiz/releases/download/v0.5.0/mdbook-quiz_x86_64-unknown-linux-gnu_bare.tar.gz \
             | tar -xz -C "$RUNNER_TEMP"
           curl --fail --location --silent --show-error \
+            https://github.com/badboy/mdbook-mermaid/releases/download/v0.17.1/mdbook-mermaid-v0.17.1-x86_64-unknown-linux-gnu.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP"
+          curl --fail --location --silent --show-error \
             -o "$RUNNER_TEMP/mdbook-pdf" \
             https://github.com/HollowMan6/mdbook-pdf/releases/download/v0.1.13/mdbook-pdf-v0.1.13-x86_64-unknown-linux-gnu
           curl --fail --location --silent --show-error \
             -o "$RUNNER_TEMP/mdbook-epub" \
             https://github.com/Michael-F-Bryan/mdbook-epub/releases/download/v0.5.4/mdbook-epub-linux-amd64
           chmod +x "$RUNNER_TEMP/mdbook-pdf" "$RUNNER_TEMP/mdbook-epub"
+      - name: Install Mermaid assets
+        run: mdbook-mermaid install .
       - name: Build book
         run: mdbook build
       - name: Add downloads to site

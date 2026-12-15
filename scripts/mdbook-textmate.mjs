@@ -45,6 +45,19 @@ export function highlightMarkdown(content, { highlighter, names }) {
   return content;
 }
 
+export function highlightBook(book, highlighter) {
+  function processItems(items) {
+    for (const item of items) {
+      if (item.Chapter) {
+        item.Chapter.content = highlightMarkdown(item.Chapter.content, highlighter);
+        processItems(item.Chapter.sub_items);
+      }
+    }
+  }
+  processItems(book.items);
+  return book;
+}
+
 async function main() {
   if (process.argv[2] === 'supports') {
     process.exitCode = process.argv[3] === 'html' ? 0 : 1;
@@ -55,16 +68,7 @@ async function main() {
   const [context, book] = JSON.parse(input);
   const languages = context.config.preprocessor.textmate.languages;
   const highlighter = await createTextmateHighlighter(context.root, languages);
-  function processItems(items) {
-    for (const item of items) {
-      if (item.Chapter) {
-        item.Chapter.content = highlightMarkdown(item.Chapter.content, highlighter);
-        processItems(item.Chapter.sub_items);
-      }
-    }
-  }
-  processItems(book.sections);
-  process.stdout.write(JSON.stringify(book));
+  process.stdout.write(JSON.stringify(highlightBook(book, highlighter)));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

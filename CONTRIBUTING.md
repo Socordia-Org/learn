@@ -4,6 +4,7 @@ The documentation is built with [mdBook](https://rust-lang.github.io/mdBook/).
 Install mdBook 0.5.4 and these plugins:
 
 - [mdbook-quiz](https://github.com/cognitive-engineering-lab/mdbook-quiz) 0.5.0
+- [mdbook-mermaid](https://github.com/badboy/mdbook-mermaid) 0.17.1
 - [mdbook-pdf](https://github.com/HollowMan6/mdbook-pdf) 0.1.13
 - [mdbook-epub](https://github.com/Michael-F-Bryan/mdbook-epub) 0.5.4
 
@@ -12,8 +13,14 @@ Node.js 22 or later for the TextMate highlighter, then run:
 
 ```sh
 npm ci
+mdbook-mermaid install .
 mdbook serve --open
 ```
+
+The Mermaid installer supplies the JavaScript assets required by HTML and PDF.
+After upgrading the plugin, remove the generated `mermaid.min.js` and
+`mermaid-init.js` files and run the installer again. Use fenced `mermaid` blocks
+for diagrams; EPUB retains their source rather than rendering the diagrams.
 
 Run `mdbook build` to generate HTML in `book/html/`, a PDF in
 `book/pdf/output.pdf` and an EPUB in `book/epub/Socordia.epub`. The Pages
