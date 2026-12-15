@@ -1,0 +1,17 @@
+[book]
+title = "Socordia"
+description = "The Socordia programming language documentation"
+language = "en"
+
+[build]
+create-missing = false
+
+[output.html]
+git-repository-url = "https://github.com/Socordia-Org/learn"
+edit-url-template = "https://github.com/Socordia-Org/learn/edit/main/{path}"
+site-url = "/learn/"
+no-section-label = true
+
+[output.html.fold]
+enable = true
+level = 1

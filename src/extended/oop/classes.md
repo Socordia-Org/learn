@@ -2,7 +2,7 @@
 
 A class is like a template for objects and classes can inherit from each other to represent a hierarchical structure. Classes can also have an implement block to append functions. These functions are called `member functions`. If a function is not in an implement block it is called `free function`. All Properties/Fields/Methods are inherited from the base class. An `abstract` function has to be implemented by the inherentor but a `virtual` function can be overriden by the inherentor. To use a class it has to be fully implemented, that means that all abstract members have to be defined.
 
-> 💡 You can only inherit from one base class but you can implement as many interfaces as you want. See [Interfaces](/extended/oop/interfaces.md).
+> 💡 You can only inherit from one base class but you can implement as many interfaces as you want. See [Interfaces](interfaces.md).
 
 The syntax of a class:
 
@@ -32,7 +32,7 @@ public class Person(name: string, age: i32);
 public class Marker;
 ```
 
-The parameters in that declaration are a primary constructor; [Constructors, Destructors and Finalizers](/extended/oop/constructors.md)
+The parameters in that declaration are a primary constructor; [Constructors, Destructors and Finalizers](constructors.md)
 describes what the compiler generates from them.
 
 A property carries the type of its value and one or two accessors. The getter returns the value, the setter receives it as `value`:
@@ -66,7 +66,7 @@ implement Box {
 }
 ```
 
-`box.Doubled` and `box.Value` read through the getter, `box.Value = 5` writes through the setter. In the assembly the accessors are the methods `get_Doubled`, `get_Value` and `set_Value`, so a property can be declared in a class, a struct and an `implement` block — and by a [mixin](/mixins.md), which is how `Aggregates` brings its `IsZero` property.
+`box.Doubled` and `box.Value` read through the getter, `box.Value = 5` writes through the setter. In the assembly the accessors are the methods `get_Doubled`, `get_Value` and `set_Value`, so a property can be declared in a class, a struct and an `implement` block — and by a [mixin](../../mixins.md), which is how `Aggregates` brings its `IsZero` property.
 
 Three shorter forms are part of the same declaration:
 
@@ -235,4 +235,4 @@ The `set` accessor is compiled to the method `set_Item`, the name C# uses for wr
 1. What is the difference between a class and a struct?
 2. Create a class hierarchie for any car brand you know. With the property `color` and one virtual function `GetDescription`.
 3. Create some instances of your classes and call the `GetDescription` member function. Does this print what you expect?
-4. Rewrite the class hierarchie from the sample above with [Discrimated Unions](/extended/unions.md)
+4. Rewrite the class hierarchie from the sample above with [Discrimated Unions](../unions.md)
