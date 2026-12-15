@@ -154,14 +154,14 @@ func main() {
 }
 ```
 
-This generates `Color_to_string(value: Color): string`.
+This generates `Color_to_string(value: Color) -> string`.
 
 ## `memoize()`
 
 Caches the results of the function it appears in. A later call with the same argument returns the cached value without running the body again.
 
 ```sc
-func square(n: i32): i32 {
+func square(n: i32) -> i32 {
     #memoize();
     return n * n;
 }
@@ -170,7 +170,7 @@ func square(n: i32): i32 {
 `memoize` supports a function with exactly one parameter and a result, both of a simple type such as `i32`, `string` or `bool`. Generic types such as `List<i32>` are not supported yet. The function must be pure, meaning its result depends only on its argument, because the cache is not cleared.
 
 ```sc
-func known(name: string): bool {
+func known(name: string) -> bool {
     #memoize();
     return true;
 }

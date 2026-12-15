@@ -605,6 +605,6 @@ A jump to the definition needs a file to open. For a mixin declared in your own 
 
 ## Limits
 
-- There are no generic type parameters in the language yet, so a mixin cannot be generic either.
+- A mixin cannot declare generic type parameters.
 - A mixin adds members to the type it is applied to. It cannot replace the type or change its base class.
 - `for` and `requires` are checked at compile time only; nothing about a mixin survives into the assembly except the members it generated.

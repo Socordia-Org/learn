@@ -12,11 +12,11 @@ Annotate a free function with `@ModuleInitializer`:
 
 ```sc
 @ModuleInitializer
-func registerUnits(): none {
+func registerUnits() -> none {
     System.Console::WriteLine("the module is loaded");
 }
 
-func main(): none {
+func main() -> none {
     System.Console::WriteLine("main");
 }
 ```
@@ -30,7 +30,7 @@ The rules follow from the call site — the runtime calls the function with no a
 |---|---|
 | It has to be a free function. | A member of a type runs on an instance, and there is none yet. |
 | It takes no parameters. | Nothing would pass a value. |
-| It returns nothing (`: none`, or no return type). | Nothing would receive a value. |
+| It returns nothing (`-> none`, or no return type). | Nothing would receive a value. |
 | It needs a body. | An `extern` function has none to run. |
 
 `@ModuleInitializer` is an annotation, the Socordia name for what other languages call an attribute; the compiler

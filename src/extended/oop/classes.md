@@ -91,7 +91,7 @@ implement Box {
 }
 ```
 
-An accessor written with `;` gets a private field named `<Name>k__BackingField`, which the accessor body reads or writes. The field belongs to the property, so an auto property is read and written exactly like one with a written body. `prop Answer: i32 -> 42;` works as well: `->` is the arrow an expression-bodied function uses.
+An accessor written with `;` gets a private field named `<Name>k__BackingField`, which the accessor body reads or writes. The field belongs to the property, so an auto property is read and written exactly like one with a written body. `prop Answer: i32 -> 42;` works as well.
 
 Not supported yet: a property row in the metadata. The accessors are emitted, but the property itself is not, because the Cilica API of the compiler has no way to declare one. A program written in Socordia reads the property through its getter, a consumer that asks the assembly for its properties (C#, reflection) sees only `get_X`, `set_X` and the backing field.
 

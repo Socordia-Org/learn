@@ -9,8 +9,12 @@ The syntactic structure of a function:
 ```ebnf
 <parameter> ::= <name> ":" <typename> ("=" <expression>)?
 <params_parameter> ::= "..." (<name> ":" <typename> | <typename>)
-<parameter_list> ::= <parameter> ("," <parameter>)* ("," <params_parameter>)?
-<function_definition> ::= <modifier>? "func" <name> "(" <parameter_list>* ")" (":" <typename>)? "{" <body> "}"
+<parameter_list> ::= <parameter> ("," <parameter>)* ("," <params_parameter>)? | <params_parameter>
+<type_parameters> ::= "<" <name> ("," <name>)* ">"
+<type_constraint> ::= <name> ":" <typename>
+<function_definition> ::= <modifier>* "func" <name> <type_parameters>? "(" <parameter_list>? ")"
+                          ("->" <typename>)? ("where" <type_constraint> ("," <type_constraint>)*)?
+                          ("{" <body> "}" | "=>" <expression> ";")
 ```
 
 A quick example:
@@ -31,10 +35,10 @@ func greet(name: string) {
 greet("Bob");
 ```
 
-To give a return type, you put an colon before the block of code. If you don't provide a return type it will be automaticly deduces. If the function has multiple return statements in branches the compiler tries to find the nearest common type except for System.ValueType and System.Object.
+To give a return type, you put `->` before the type. If you don't provide a return type it will be automaticly deduces. If the function has multiple return statements in branches the compiler tries to find the nearest common type except for System.ValueType and System.Object.
 
 ```sc
-func getMyLovedNumber(): i32 {
+func getMyLovedNumber() -> i32 {
     return 2;
 }
 
@@ -75,10 +79,10 @@ greet(); // this will be "Morning, Oh no it's nameless :c!"
 The default is stored on the declaration and the call site takes it from there, so a library can provide it to a
 program that references it.
 
-Generic arguments will be defined with the `where` keyword after the arguments:
+Generic parameters follow the function name; their constraints follow the return type after `where`:
 
 ```sc
-private static func myCoolFunction<T>(smth: T) where T: GameObject :T {
+private static func myCoolFunction<T>(smth: T) -> T where T: GameObject {
     // code...
 }
 ```

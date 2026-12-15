@@ -20,7 +20,7 @@ func main() {
     print(toMinutes(duration)); // convert the duration to minutes and print with the unit type 
 }
 
-func toMinutes(value: unit seconds): unit minutes => value / 60;
+func toMinutes(value: unit seconds) -> unit minutes => value / 60;
 ```
 
 ### Unit groups
@@ -36,7 +36,7 @@ unit g of f64;
 unit lb of f64;
 unit oz of f64;
 
-func weigh(): mass { let two: mass = 2<kg>; return two; }
+func weigh() -> mass { let two: mass = 2<kg>; return two; }
 ```
 
 The group name is not a type of its own: a `mass` value is a `kg` value, so it converts like any other unit. A group
@@ -78,11 +78,11 @@ Multiplying two units builds their composite unit, so a product made from variab
 unit m of f64;
 unit s of f64;
 
-func area(a: unit m, b: unit m): unit m² {
+func area(a: unit m, b: unit m) -> unit m² {
     return a * b; // unit m², named M2
 }
 
-func speed(d: unit m, t: unit s): unit m*s {
+func speed(d: unit m, t: unit s) -> unit m*s {
     return d * t; // unit m*s, named M_Times_S
 }
 ```
@@ -99,7 +99,7 @@ A unit name may carry the superscripts `²` and `³`, so an area and a volume re
 unit m of f64;
 unit m² of f64;
 
-func doubled(area: unit m2): unit m² { return area + area; }
+func doubled(area: unit m2) -> unit m² { return area + area; }
 ```
 
 The superscript is only a convenience for reading. `m²` and `m2` are the **same** unit: the name is stored with the
@@ -119,7 +119,7 @@ unit_group power of f64 { W; } prefixed
 
 unit W of f64;
 
-func toWatts(): unit W {
+func toWatts() -> unit W {
     let kilowatts: unit kW = 2<kW>;
     let watts: unit W = kilowatts;
     return watts; // 2000 W
