@@ -27,3 +27,5 @@ Exercises
 1. Declare an enum for representing the gender of a person and write a `Person` class with a gender field.
 2. What can enums be used for?
 3. Which values can hold an enum?
+
+{{#quiz ../../../quizzes/enums.toml}}

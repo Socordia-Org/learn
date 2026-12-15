@@ -1,0 +1,10 @@
+[[questions]]
+id = "loops-factorial"
+type = "MultipleChoice"
+prompt.prompt = "Can a factorial calculation also be implemented with a for loop?"
+prompt.distractors = [
+  "No, factorials require a while loop.",
+  "No, a for loop cannot update an accumulator."
+]
+answer.answer = "Yes, a for loop can multiply the numbers into an accumulator."
+context = "Both for and while loops can repeat the multiplication needed for a factorial."

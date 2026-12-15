@@ -173,3 +173,5 @@ A label must name a loop that encloses the jump. Using a label that does not exi
 
 1. Write a program to calculate the factorial of a given number with a while loop.
 2. Would it be possible to solve this problem with a for loop?
+
+{{#quiz ../../quizzes/loops.toml}}

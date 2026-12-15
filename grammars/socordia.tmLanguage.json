@@ -1,0 +1,42 @@
+{
+  "name": "Socordia",
+  "scopeName": "source.socordia",
+  "patterns": [
+    { "name": "comment.line.double-slash.socordia", "match": "//.*$" },
+    {
+      "name": "comment.block.socordia",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "string.quoted.double.socordia",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [{ "name": "constant.character.escape.socordia", "match": "\\\\." }]
+    },
+    {
+      "name": "keyword.control.socordia",
+      "match": "\\b(if|else|switch|case|default|when|while|for|in|break|continue|return|match)\\b"
+    },
+    {
+      "name": "storage.modifier.socordia",
+      "match": "\\b(public|private|internal|static|abstract|virtual|override|mut|operator)\\b"
+    },
+    {
+      "name": "storage.type.socordia",
+      "match": "\\b(func|function|let|class|struct|interface|enum|type|union|implement|mixin|macro|constructor)\\b"
+    },
+    {
+      "name": "constant.language.socordia",
+      "match": "\\b(true|false|none|self|SELF)\\b"
+    },
+    {
+      "name": "support.type.primitive.socordia",
+      "match": "\\b(bool|string|char|i8|i16|i32|i64|u8|u16|u32|u64|f32|f64)\\b"
+    },
+    {
+      "name": "constant.numeric.socordia",
+      "match": "\\b[0-9]+(?:\\.[0-9]+)?\\b"
+    }
+  ]
+}

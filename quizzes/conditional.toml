@@ -1,0 +1,11 @@
+[[questions]]
+id = "conditional-switch"
+type = "MultipleChoice"
+prompt.prompt = "Why might you use a switch statement instead of a chain of if statements?"
+prompt.distractors = [
+  "A switch can only test boolean values.",
+  "A switch always evaluates every branch.",
+  "A switch is required whenever a condition uses a variable."
+]
+answer.answer = "It can group multiple cases for the same value in one construct."
+context = "A switch groups cases, conditions and a default branch around the switched value."

@@ -1,0 +1,19 @@
+[[questions]]
+id = "enums-purpose"
+type = "MultipleChoice"
+prompt.prompt = "What can an enumeration be used for?"
+prompt.distractors = [
+  "To allocate an array of arbitrary length.",
+  "To declare a method body.",
+  "To create an object instance."
+]
+answer.answer = "To give names to a set of numeric values."
+context = "An enum gives names to related numeric values."
+
+[[questions]]
+id = "enums-values"
+type = "MultipleChoice"
+prompt.prompt = "What kind of values do the enum members in this chapter represent?"
+prompt.distractors = ["Method bodies.", "Class instances.", "Arrays of characters."]
+answer.answer = "Numbers."
+context = "Values may be written explicitly or assigned automatically."

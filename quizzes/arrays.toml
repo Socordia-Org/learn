@@ -1,0 +1,7 @@
+[[questions]]
+id = "arrays-first-index"
+type = "MultipleChoice"
+prompt.prompt = "Which index accesses the first value in an array of prime numbers?"
+prompt.distractors = ["1", "-1", "The length of the array."]
+answer.answer = "0"
+context = "Array indices start at zero."

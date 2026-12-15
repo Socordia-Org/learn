@@ -236,3 +236,5 @@ The `set` accessor is compiled to the method `set_Item`, the name C# uses for wr
 2. Create a class hierarchie for any car brand you know. With the property `color` and one virtual function `GetDescription`.
 3. Create some instances of your classes and call the `GetDescription` member function. Does this print what you expect?
 4. Rewrite the class hierarchie from the sample above with [Discrimated Unions](../unions.md)
+
+{{#quiz ../../../quizzes/classes.toml}}

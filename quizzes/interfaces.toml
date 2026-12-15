@@ -1,0 +1,18 @@
+[[questions]]
+id = "interfaces-multiple"
+type = "MultipleChoice"
+prompt.prompt = "Can a class implement more than one interface?"
+prompt.distractors = ["No, a class can implement only one interface."]
+answer.answer = "Yes, a class can implement multiple interfaces."
+context = "Interfaces describe contracts that a class can implement."
+
+[[questions]]
+id = "interfaces-instance"
+type = "MultipleChoice"
+prompt.prompt = "Can an interface be instantiated directly?"
+prompt.distractors = [
+  "Yes, an interface creates its own implementation.",
+  "Yes, but only when it has multiple methods."
+]
+answer.answer = "No; instantiate a concrete type that implements the interface."
+context = "An interface describes a contract; an implementing type supplies the methods."

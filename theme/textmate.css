@@ -1,0 +1,9 @@
+.coal .shiki,
+.navy .shiki,
+.ayu .shiki,
+.coal .shiki span,
+.navy .shiki span,
+.ayu .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}

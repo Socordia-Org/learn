@@ -106,3 +106,5 @@ the new instance, not a type joined with a member of a call result.
 2. Which operators cannot be overloaded?
 3. Why you don't want to overload the memory operators on a `Vector2` struct?
 4. What should operators definitly not do and why?
+
+{{#quiz ../../quizzes/operator-overloading.toml}}

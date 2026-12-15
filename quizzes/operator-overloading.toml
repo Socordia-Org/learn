@@ -1,0 +1,23 @@
+[[questions]]
+id = "operators-side-effects"
+type = "MultipleChoice"
+prompt.prompt = "What should overloaded operators avoid?"
+prompt.distractors = [
+  "Returning a value.",
+  "Taking operands.",
+  "Being declared in an implement block."
+]
+answer.answer = "Side effects that make an operator surprising to use."
+context = "Operators should behave predictably; unexpected side effects make expressions harder to understand."
+
+[[questions]]
+id = "operators-equality"
+type = "MultipleChoice"
+prompt.prompt = "What happens if a type overloads equality but not inequality?"
+prompt.distractors = [
+  "Inequality is automatically the negation of equality.",
+  "Equality cannot be used either.",
+  "Inequality always returns false."
+]
+answer.answer = "Using inequality for that type is a compiler error."
+context = "Equality and inequality are separate operator declarations."

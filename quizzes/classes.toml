@@ -1,0 +1,11 @@
+[[questions]]
+id = "classes-structs"
+type = "MultipleChoice"
+prompt.prompt = "What is a key difference between a class and a struct?"
+prompt.distractors = [
+  "A struct is always a reference type.",
+  "A class cannot have methods.",
+  "A struct cannot have fields."
+]
+answer.answer = "A struct is a value type, while a class is a reference type."
+context = "Struct values are stored directly; class instances are accessed through references."

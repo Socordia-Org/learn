@@ -6,12 +6,30 @@ language = "en"
 [build]
 create-missing = false
 
+[preprocessor.quiz]
+
+[preprocessor.textmate]
+command = "node scripts/mdbook-textmate.mjs"
+renderers = ["html"]
+after = ["quiz"]
+
+[[preprocessor.textmate.languages]]
+name = "socordia"
+path = "grammars/socordia.tmLanguage.json"
+aliases = ["sc", "scs"]
+
 [output.html]
 git-repository-url = "https://github.com/Socordia-Org/learn"
 edit-url-template = "https://github.com/Socordia-Org/learn/edit/main/{path}"
 site-url = "/learn/"
 no-section-label = true
+additional-css = ["theme/textmate.css"]
 
 [output.html.fold]
 enable = true
 level = 1
+
+[output.pdf]
+
+[output.epub]
+no-section-label = true

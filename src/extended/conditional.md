@@ -60,3 +60,5 @@ switch element {
 ### Exercices
 
 1. Why you would use an switch-statement instead of an if-statement?
+
+{{#quiz ../../quizzes/conditional.toml}}
