@@ -6,7 +6,7 @@ The base library ships a set of macros that are available without declaring them
 
 Marks a place in the code that is not finished yet. The call is replaced by the expression `message`.
 
-```
+```sc
 func main() {
     #todo("refactor later");
 }
@@ -16,7 +16,7 @@ func main() {
 
 Throws `message` when `condition` is false.
 
-```
+```sc
 func main() {
     #assert(x > 0, "x must be positive");
 }
@@ -26,7 +26,7 @@ func main() {
 
 Returns the value of `expr` unchanged. Use it to wrap an expression while you debug, so the value is still used where it was.
 
-```
+```sc
 func main() {
     let v = #dbg(7);
 }
@@ -36,7 +36,7 @@ func main() {
 
 Runs the block when `cond` is false.
 
-```
+```sc
 func main() {
     #unless(ready) {
         start();
@@ -56,7 +56,7 @@ Keeps the block only in a debug build. In a release build the block is removed a
 
 Exchanges the values of two variables. It uses a temporary variable that the expansion gives a fresh name.
 
-```
+```sc
 func main() {
     let x = 1;
     let y = 2;
@@ -80,7 +80,7 @@ Runs the block while it holds the lock on `obj`, using `System.Threading.Monitor
 
 Runs the block when the enclosing block ends, after the statements that come after the `defer`. Several `defer` blocks in one block run in reverse order. An early `return` skips them.
 
-```
+```sc
 func main() {
     #defer { cleanup(); }
     work();
@@ -93,7 +93,7 @@ Here `work()` runs first, then `cleanup()`.
 
 Declares `name` with `value`, runs the block, and calls `name.Dispose()` in a `finally` block. The block can use `name`.
 
-```
+```sc
 func main() {
     #use(file = open()) {
         read(file);
@@ -107,7 +107,7 @@ func main() {
 
 Returns the name of `x` as a string. For a qualified name, only the last part is used.
 
-```
+```sc
 func main() {
     let s = #nameof(config.total);  // "total"
 }
@@ -117,7 +117,7 @@ func main() {
 
 Checks a condition at compile time. The condition must be the literal `true` or `false`. If it is `false`, the compiler reports `msg` as an error and the build fails. If it is `true`, the call produces no code.
 
-```
+```sc
 func main() {
     #static_assert(true, "always holds");
     #static_assert(false, "this stops the build");
@@ -130,7 +130,7 @@ Only literal values are checked. A condition that depends on a variable is an er
 
 Marks the function it appears in as deprecated. Every later call to that function gets a warning that includes `msg`. The call still compiles, so the build does not fail.
 
-```
+```sc
 func old() {
     #deprecated("use new instead");
 }
@@ -146,7 +146,7 @@ The warning is only reported for calls made in the same compilation.
 
 Adds a function `E_to_string(value: E): string` next to the enum `E`. The function returns the name of the member that `value` holds. The call must be inside a function body, and `E` must be an enum declared in the same compilation.
 
-```
+```sc
 enum Color { Red, Green }
 
 func main() {
@@ -160,7 +160,7 @@ This generates `Color_to_string(value: Color): string`.
 
 Caches the results of the function it appears in. A later call with the same argument returns the cached value without running the body again.
 
-```
+```sc
 func square(n: i32): i32 {
     #memoize();
     return n * n;
@@ -169,7 +169,7 @@ func square(n: i32): i32 {
 
 `memoize` supports a function with exactly one parameter and a result, both of a simple type such as `i32`, `string` or `bool`. Generic types such as `List<i32>` are not supported yet. The function must be pure, meaning its result depends only on its argument, because the cache is not cleared.
 
-```
+```sc
 func known(name: string): bool {
     #memoize();
     return true;

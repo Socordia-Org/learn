@@ -21,6 +21,11 @@ name = "socordia"
 path = "https://raw.githubusercontent.com/Socordia-Org/VSCode-Extension/main/Source/syntaxes/sc.tmLanguage.json"
 aliases = ["sc", "scs"]
 
+[[preprocessor.textmate.languages]]
+name = "ebnf"
+path = "grammars/ebnf.tmLanguage.json"
+aliases = ["bnf"]
+
 [output.html]
 git-repository-url = "https://github.com/Socordia-Org/learn"
 edit-url-template = "https://github.com/Socordia-Org/learn/edit/main/{path}"

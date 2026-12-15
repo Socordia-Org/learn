@@ -51,7 +51,8 @@ and for open-ended programming tasks.
 The `textmate` preprocessor uses Shiki to highlight fenced code blocks in HTML.
 The preprocessor loads the official Socordia VS Code grammar directly
 from GitHub, so builds always use the latest upstream grammar. The `sc` and
-`scs` fence labels are aliases. To add a language, place its TextMate JSON
+`scs` fence labels are aliases. Grammar examples use `ebnf` or its `bnf`
+alias. To add a language, place its TextMate JSON
 grammar in `grammars/` or configure an HTTP(S) URL in `book.toml`, then add a
 `[[preprocessor.textmate.languages]]` entry with a name, path and optional
 aliases. Run `npm test` to check the integration. EPUB retains the original code
