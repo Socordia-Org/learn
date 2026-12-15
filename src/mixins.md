@@ -15,6 +15,8 @@ public class Point includes Equality, Hashing {
 }
 ```
 
+After `includes`, the editor suggests mixins from open files and referenced libraries, filtered by the kind of target type.
+
 The class now has the equality and inequality operators and a hash function, all generated from the two fields. Inheritance stays untouched: `Point` gets no base class from a mixin.
 
 A mixin can take arguments, which are written like call arguments:
