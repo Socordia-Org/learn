@@ -10,7 +10,7 @@ func main() {
 }
 ```
 
-A program has to have an entry point method called `main`.
+A program has to have an entry point method called `main`. A library needs no `main`: set `<OutputType>Library</OutputType>` in the project or pass `--library` (or `--output-type Library`) to the compiler.
 
 ## Imports
 

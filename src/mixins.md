@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint` and `Packable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, member requirements in `requires`, and `where` constraints on generic mixin type parameters (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Collection` and `Iterator` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, member requirements in `requires`, and `where` constraints on generic mixin type parameters (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -371,6 +371,8 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `ToString` | class, struct | `ToString`, as an `override` of the runtime's member |
 | `Packable` | class, struct | `Pack`, which returns the fields as bytes, and `Unpack`, which reads them back |
 | `Deconstruct` | class, struct | `Deconstruct` with one `out` parameter per field |
+| `Collection<T>(field)` | class, struct | `Count`, `IsEmpty`, `At`, `Put`, `First`, `Last` over the array field |
+| `Iterator<T>(field)` | class, struct | cursor field, constructor `new(values: T[])`, `Reset`, `HasNext`, `Next` over the array field |
 
 All of them build their result from the fields of the target, using `$fields`:
 
@@ -422,6 +424,31 @@ func isEmpty(counter: Counter) -> bool {
 ```
 
 The property is generated into the target as `get_IsZero`, like a property written by hand. A class, struct or `implement` block that includes the mixin has it either way.
+
+`Collection<T>(field)` and `Iterator<T>(field)` wrap an array field whose name is passed as a compile-time argument. The type argument is the element type of the array:
+
+```sc
+public class Bag includes Collection<i32>(Items), Iterator<i32>(Items) {
+    let Items: i32[];
+}
+
+func exclaim() -> i32 {
+    let bag = Bag::new([4, 5, 6]);
+    bag.Put(0, 7);
+    let first = bag.First();              // 7
+    let cursor = Bag::new([1, 2, 3]);
+    let mut total = 0;
+    while (cursor.HasNext()) {
+        total = total + cursor.Next();    // 6
+    }
+    return first * 10 + total;
+}
+```
+
+`Collection` adds `Count`, `IsEmpty`, `At(index)`, `Put(index, value)`, `First` and `Last`; the array keeps its
+storage and its `Length`. `Iterator` adds the cursor field `__cursor`, a constructor `new(values: T[])` that stores
+the array and starts at zero, and `Reset`, `HasNext`, `Next` for a `while`-loop walk. Both mixins can be combined; the
+constructor from `Iterator` and the field constructor stay both usable.
 
 Two pairs are alternatives, because both members have the same signature: `Equality` and `EqualityBy(field)` both declare `Equals`, and `Comparable` and `Ordering(field)` both declare `CompareTo`. A type takes one of each pair, and two of them at once is a conflict, which the compiler reports.
 
