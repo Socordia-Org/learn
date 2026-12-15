@@ -7,7 +7,7 @@ A class is like a template for objects and classes can inherit from each other t
 The syntax of a class:
 
 ```ebnf
-<inheritances> ::= <name> "," <inheritances> | <name>
+<inheritances> ::= <typename> "," <inheritances> | <typename>
 <field> ::= <modifiers> "let" "mut"? <name> (":" <typename> ("=" <expression>)? | "=" <expression>) ";"
 
 <function_body> ::= "{" <statements> "}"
@@ -20,7 +20,7 @@ The syntax of a class:
 
 <class_members> ::= <field> | <property> | <function> | <constructor> | <destructor> | <finalizer>
 <class_body> ::= "{" <class_members>* "}"
-<class_declaration> ::= <modifiers> "class" <name> ("(" <parameters> ")")? ((":" <inheritances>) | "extends" <typename>)? (<class_body> | ";")
+<class_declaration> ::= <modifiers> "class" <name> ("(" <parameters> ")")? (":" <inheritances>)? <includes_clause>? (<class_body> | ";")
 ```
 
 A type without members needs no braces. The semicolon ends it, the same way it ends a declaration without a body
@@ -136,19 +136,19 @@ public abstract class Animal {
 
 }
 
-public class Mammal extends Animal {
+public class Mammal : Animal {
 
 }
 
-public class Bird extends Animal {
+public class Bird : Animal {
 
 }
 
-public class Dog extends Mammal {
+public class Dog : Mammal {
 
 }
 
-public class Kiwi extends Bird {
+public class Kiwi : Bird {
 
 }
 
@@ -173,7 +173,7 @@ The `implement` block seperates data from functionality. So if you want to add f
 The structure of an implement block:
 ```ebnf
 <typeOrTypeRange> ::= <typename> | <typename> ".." <typeOrTypeRange> | <typename> "," <typeOrTypeTange>
-<implement> ::= "implement" <typeOrTypeRange> <functionBlock>
+<implement> ::= "implement" <typeOrTypeRange> (<functionBlock> | <includes_clause> (<functionBlock> | ";"))
 ```
 
 The implement block can also be used to save code. If you use a typerange instead a typename all functions will be expanded to all types of the range. To use the expanded type in the function you can use the `SELF` type.

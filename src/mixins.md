@@ -6,7 +6,7 @@ A mixin adds members, interfaces and metadata to a type without putting that typ
 
 ## Using a mixin
 
-A type lists its mixins in an `includes` clause, next to its interface list (`:`) and `extends`:
+A type lists its mixins in an `includes` clause, after its base class and interfaces (`:`):
 
 ```sc
 public class Point includes Equality, Hashing {
