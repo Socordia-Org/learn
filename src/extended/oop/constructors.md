@@ -74,8 +74,9 @@ func bump(c: Counter) {
 }
 ```
 
-> 💡 A parameter that has the same name as a field of the type is an error: inside the constructor the parameter
-> hides the field, and there is no `this.` to reach past it. Rename one of the two.
+> 💡 In a primary constructor, a parameter that has the same name as a field of the type is an error: the generated
+> constructor cannot assign the field past the parameter. A declared constructor can reach the field with `self.`,
+> as in `constructor(Value: i32) { self.Value = Value; }`.
 
 A type may have either a primary constructor or a declared one; chaining a declared constructor to the primary one
 (`: this(...)`) does not exist yet.

@@ -167,6 +167,34 @@ func main() {
 As from the example above you can see that we create an immutable instance of `Dog` and set it to the variable `animal`. We can check if an instance is of a specific type with the `is` operator which returns a boolean.
 So, if the instance created is of type `Dog` we print a specific message to the console otherwise we print an error message.
 
+## Accessing the current instance with `self`
+
+Inside an instance member of a class or struct, `self` is the instance the member was called on — the equivalent of
+C#'s `this`. Fields and members are already in scope by their bare names, so `self` is mainly useful to reach a field
+when a parameter hides its name, or to pass or return the instance itself:
+
+```sc
+public class Account {
+    let Value: i32;
+}
+
+implement Account {
+    constructor(value: i32) {
+        self.Value = value;
+    }
+
+    func Add(Value: i32) -> Account {
+        self.Value = self.Value + Value;
+        return self;
+    }
+}
+```
+
+`self.Field`, `self.Property` and `self.Method(...)` reach fields, property accessors and methods of the instance
+(including inherited ones) just like any receiver. `self` works in instance members of classes and structs; in a
+static member it is a compiler error, and `self` cannot be assigned. The lowercase `self` is the instance — the
+uppercase `SELF` is the type placeholder of an expandable `implement` block.
+
 ## Accessing the base class with `super`
 
 Inside an instance member of a class, `super` reaches the members of the base class. A call through `super` goes

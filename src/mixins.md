@@ -405,8 +405,8 @@ func take(point: Point) -> i32 {
 ```
 
 A `Point` gets `func Deconstruct(out __X: i32, out __Y: i32)`. The parameters carry the field names with `__` in
-front, because a parameter hides a field of the same name inside the method and the language has no `this.` to reach
-past it. A caller passes them in order; the names are only what an editor shows.
+front, so the generated names never collide with the fields they fill; the body can keep the short field name. A
+caller passes them in order; the names are only what an editor shows.
 
 No `import` is needed for these mixins. `Socordia.Base.Mixins` is imported into every compilation like `Socordia.Base`, `Socordia.Base.Units` and `Socordia.Base.Macros`, and the mixins themselves travel with the referenced library, so a project that references `Socordia.Base` includes them by name. Only a project that does not reference the library has to bring the mixin source itself.
 
