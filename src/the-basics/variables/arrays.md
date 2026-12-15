@@ -5,7 +5,7 @@ An array can hold multiple values of a specific type. The memory must be preallo
 The structure of a variable of array type:
 
 ```ebnf
-<array_type> ::= <typename> "[" ","+ "]"
+<array_type> ::= <typename> "[" ","* "]"
 <expression_list> ::= <expression> "," <expression_list> | <expression>
 <array_expression> ::= "[" <expression_list> "]"
 ```
