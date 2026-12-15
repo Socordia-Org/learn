@@ -33,6 +33,19 @@ Add new chapters to
 and on GitHub Pages. The build fails if a chapter listed in `SUMMARY.md` is
 missing.
 
+The Documentation workflow uses [Lychee](https://github.com/lycheeverse/lychee)
+0.24.2 to check local links, anchors and external links in the Markdown sources.
+To run the same check locally after installing Lychee, use:
+
+```sh
+lychee --no-progress --include-fragments=full \
+  --exclude 'downloads/socordia\.(pdf|epub)$' \
+  'src/**/*.md' README.md CONTRIBUTING.md
+```
+
+The two download links are excluded because their files are generated during
+the build and copied into the site afterwards.
+
 Quiz definitions live in `quizzes/` and are referenced relative to their chapter.
 Keep each question's `id` unique and stable. The interactive quizzes require
 JavaScript; the original exercises remain available as text for PDF and EPUB
