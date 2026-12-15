@@ -31,7 +31,7 @@ You can also specify the type by a literal type specifier:
 let pi = 3.1451d;
 ```
 
-A list of all basic primitive datatypes can be found [here](../../primitive-datatypes.md).
+A list of all basic primitive datatypes can be found [here](../primitive-datatypes.md).
 
 ## Assignments
 

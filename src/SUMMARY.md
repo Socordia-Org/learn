@@ -18,7 +18,7 @@
     * [Unit of Measure Types](the-basics/data-1/unit-types.md)
 * [Mixins](mixins.md)
 * [Accessibility](the-basics/accessibility.md)
-* [Primitive Datatypes](primitive-datatypes.md)
+* [Primitive Datatypes](the-basics/primitive-datatypes.md)
 * [Extended](extended/README.md)
   * [Conditional](extended/conditional.md)
   * [Inline IL](extended/inline-il.md)
