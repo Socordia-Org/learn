@@ -15,7 +15,7 @@ public interface IShape {
     func Area() -> i32;
 }
 
-public class Square implements IShape {
+public class Square : IShape {
     let Size: i32;
 }
 
@@ -40,7 +40,7 @@ parameters, and the runtime maps the two, so `shape.Area()` calls the method of 
 Every interface of the runtime works the same way, for example `System.IDisposable`:
 
 ```sc
-public class File implements System.IDisposable {
+public class File : System.IDisposable {
     let Handle: i32;
 }
 

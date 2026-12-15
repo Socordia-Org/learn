@@ -20,7 +20,7 @@ The syntax of a class:
 
 <class_members> ::= <field> | <property> | <function> | <constructor> | <destructor> | <finalizer>
 <class_body> ::= "{" <class_members> "}"
-<class_declaration> ::= <modifiers> "class" <name> ("(" <parameters> ")")? ((":" <inheritances>) | ("implements" <inheritances>) | "extends" <typename>)? (<class_body> | ";")
+<class_declaration> ::= <modifiers> "class" <name> ("(" <parameters> ")")? ((":" <inheritances>) | "extends" <typename>)? (<class_body> | ";")
 ```
 
 A type without members needs no braces. The semicolon ends it, the same way it ends a declaration without a body
