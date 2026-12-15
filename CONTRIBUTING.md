@@ -32,12 +32,13 @@ JavaScript; the original exercises remain available as text for PDF and EPUB
 readers and for open-ended programming tasks.
 
 The `textmate` preprocessor uses Shiki to highlight fenced code blocks in HTML
-and PDF. The initial Socordia grammar in `grammars/socordia.tmLanguage.json`
-covers common language constructs, and the `sc` and `scs` fence labels are its
-aliases. To add a language, place its TextMate JSON grammar in `grammars/` and
-add another `[[preprocessor.textmate.languages]]` entry in `book.toml` with a
-name, path and optional aliases. Run `npm test` to check the integration. EPUB
-retains the original code blocks.
+and PDF. The preprocessor loads the official Socordia VS Code grammar directly
+from GitHub, so builds always use the latest upstream grammar. The `sc` and
+`scs` fence labels are aliases. To add a language, place its TextMate JSON
+grammar in `grammars/` or configure an HTTP(S) URL in `book.toml`, then add a
+`[[preprocessor.textmate.languages]]` entry with a name, path and optional
+aliases. Run `npm test` to check the integration. EPUB retains the original code
+blocks.
 
 The Documentation workflow builds and deploys every push, from any branch, to
 the same GitHub Pages site. It can also be started manually. In the repository

@@ -5,11 +5,19 @@ import { fromMarkdown } from 'mdast-util-from-markdown';
 import { createHighlighter } from 'shiki';
 
 export async function createTextmateHighlighter(root, languages) {
-  const registrations = await Promise.all(languages.map(async ({ name, path, aliases = [] }) => ({
-    ...JSON.parse(await readFile(resolve(root, path), 'utf8')),
-    name,
-    aliases
-  })));
+  const registrations = await Promise.all(languages.map(async ({ name, path, aliases = [] }) => {
+    let grammar;
+    if (/^https?:\/\//i.test(path)) {
+      const response = await fetch(path);
+      if (!response.ok) {
+        throw new Error(`Failed to load TextMate grammar ${path}: ${response.status} ${response.statusText}`);
+      }
+      grammar = await response.json();
+    } else {
+      grammar = JSON.parse(await readFile(resolve(root, path), 'utf8'));
+    }
+    return { ...grammar, name, aliases };
+  }));
   const highlighter = await createHighlighter({
     langs: registrations,
     themes: ['github-light', 'github-dark']

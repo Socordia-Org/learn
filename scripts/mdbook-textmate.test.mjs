@@ -4,7 +4,7 @@ import { createTextmateHighlighter, highlightMarkdown } from './mdbook-textmate.
 
 const highlighter = await createTextmateHighlighter(process.cwd(), [{
   name: 'socordia',
-  path: 'grammars/socordia.tmLanguage.json',
+  path: 'https://raw.githubusercontent.com/Socordia-Org/VSCode-Extension/main/Source/syntaxes/sc.tmLanguage.json',
   aliases: ['sc', 'scs']
 }]);
 
