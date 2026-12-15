@@ -167,6 +167,50 @@ func main() {
 As from the example above you can see that we create an immutable instance of `Dog` and set it to the variable `animal`. We can check if an instance is of a specific type with the `is` operator which returns a boolean.
 So, if the instance created is of type `Dog` we print a specific message to the console otherwise we print an error message.
 
+## Accessing the base class with `super`
+
+Inside an instance member of a class, `super` reaches the members of the base class. A call through `super` goes
+directly to the base implementation and therefore bypasses the override of the current class — the same behavior as
+C#'s `base`:
+
+```sc
+public class Counter {
+    let Value: i32;
+}
+
+implement Counter {
+    constructor(value: i32) {
+        Value = value;
+    }
+
+    virtual func Describe() -> string {
+        return "base:" + Value;
+    }
+}
+
+class LoudCounter : Counter {
+}
+
+implement LoudCounter {
+    override func Describe() -> string {
+        return "loud(" + super.Describe() + ")";
+    }
+
+    func Bump() -> i32 {
+        super.Value = super.Value + 1;
+        return super.Value;
+    }
+}
+```
+
+`super.Describe()` calls `Counter.Describe` even though `LoudCounter` overrides it. Fields and properties are reached
+the same way: `super.Field` reads a base field, `super.Property` calls the base getter, and `super.Field = value` or
+`super.Property = value` writes through the base field or setter. A class without an explicit base class inherits
+`System.Object`, so its members are available through `super` as well.
+
+`super` is only available in instance members of a class. Using it in a static member or in a struct is a compiler
+error.
+
 ## The implement construct
 The `implement` block seperates data from functionality. So if you want to add functions to a type you can use the implement block. This language feature can also be used to extend existing types from other assemblys. This are called `extension functions`.
 
