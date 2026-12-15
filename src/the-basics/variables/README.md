@@ -7,7 +7,7 @@ A variable can hold a value. Variables are by default immutable to prevent from 
 The syntatic structure of a variable definition:
 
 ```ebnf
-<name> ::= [a-zA-Z_][a-zA-Z0-9_]+
+<name> ::= [a-zA-Z_][a-zA-Z0-9_]*
 <expression> ::= <literal> | ...
 <variable_declaration> ::= "let" "mut"? <name> (":" <typename>)? = <expression> ";"
 <destructuring_declaration> ::= "let" "mut"? "(" <name> ("," <name>)+ ")" "=" <expression> ";"
