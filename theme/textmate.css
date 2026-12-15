@@ -1,3 +1,7 @@
+.shiki > code.hljs {
+  background-color: transparent;
+}
+
 .coal .shiki,
 .navy .shiki,
 .ayu .shiki,
