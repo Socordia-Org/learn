@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint` and `Packable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, member requirements in `requires` and the mixins that need generic type names (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint` and `Packable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, member requirements in `requires`, and `where` constraints on generic mixin type parameters (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -286,11 +286,14 @@ text says `"number"` instead — both use the same mechanism.
 <mixin_member>       ::= <annotation> | "implements" <typename_list> ";" | <implement_block>
                        | <field> | <property> | <function> | <mixin_rule>
 
-<mixin_declaration>  ::= <modifiers> "mixin" <name> ("(" <mixin_parameters> ")")?
+<mixin_type_parameters> ::= "<" <name> ("," <name>)* ">"
+
+<mixin_declaration>  ::= <modifiers> "mixin" <name> <mixin_type_parameters>?
+                         ("(" <mixin_parameters> ")")?
                          ("for" <mixin_target_list>)? ("requires" <mixin_requirement>)*
                          "{" <mixin_member>* "}"
 
-<mixin_reference>    ::= <name> ("(" <arguments> ")")?
+<mixin_reference>    ::= <name> ("<" <typename_list> ">")? ("(" <arguments> ")")?
 <mixin_list>         ::= <mixin_reference> "," <mixin_list> | <mixin_reference>
 <includes_clause>    ::= "includes" <mixin_list>
 
@@ -565,29 +568,46 @@ with `Size[count]`, which is the only way to get an array whose length comes fro
 A class has no parameterless constructor, so the instance that receives the bytes is built with some values first and
 `Unpack` overwrites every field; a struct can be built with `SELF::new()` and its zeroed fields.
 
-### Mixins that are not possible yet
+### Standard mixins and BCL interfaces
 
-One group of mixins is designed but blocked by the language, so it is not in the base library:
+`Equality` and `Comparable` add `System.IEquatable<SELF>` and `System.IComparable<SELF>` to their target themselves; the
+mixin template keeps the namespace and type arguments of generic interface names. A type can therefore simply write:
 
-| Mixin | What it would generate | What blocks it |
-|---|---|---|
-| `Comparable`/`Equality` for the generic BCL interfaces | `System.IEquatable<T>`, `System.IComparable<T>` | a generic type name is parsed but never resolved |
+```sc
+public class Point includes Equality {
+    let X: i32;
+    let Y: i32;
+}
+```
 
-`Disposable`, `ToString` and the non-generic `System.IComparable` are not blocked: an interface with a member is
-emitted, a value has text, and `other as Point` unpacks the argument.
+Generic interfaces can also be declared and implemented directly (see [Generics](the-basics/data-1/generics.md)).
+`Disposable`, `ToString` and the non-generic `System.IComparable` work the same way: an interface with a member is
+emitted, a value has text, and `other as Point` unpacks the argument. `GetHashCode` is declared with `override`, so it
+replaces `Object.GetHashCode`.
 
-### Why the standard mixins do not implement the interfaces of the BCL yet
+### Generic mixins
 
-`Equals` and `CompareTo` have the shape `System.IEquatable<T>` and `System.IComparable<T>` expect, and `GetHashCode`
-the shape of `System.Object.GetHashCode`, but the mixins cannot declare those interfaces yet — see the table above. Two
-consequences are worth spelling out:
+A mixin can declare type parameters after its name and a target type supplies them after `:`/`includes`:
 
-- `implements System.IEquatable<SELF>` would compile and add nothing, because a generic type name is never resolved. A
-  type that needs one of the generic interfaces writes the member itself; the mixin only saves the field-by-field work.
-- The non-generic `System.IComparable` does work: `implements System.IComparable` plus
-  `func CompareTo(other: obj) -> i32` is emitted as a real interface member, and `let that = other as Sorted;` unpacks
-  the argument. `GetHashCode` is declared with `override`, so it really replaces `Object.GetHashCode` and a hash table
-  calls it. `Equals(Point)` stays a new member rather than an override of `Object.Equals`, which takes an `object`.
+```sc
+mixin Producer<T> for class {
+    implement SELF {
+        func Produce(value: T) -> T {
+            return value;
+        }
+    }
+}
+
+class IntProducer includes Producer<i32> {
+}
+```
+
+The type arguments are substituted throughout the generated members, fields, requirements and interfaces, so
+`Producer<System.Collections.Generic.List<string>>` works as well as primitives or several parameters
+(`mixin Pairer<T, U>` with `includes Pairer<i32, string>`).
+
+Still not possible: `where` constraints on generic mixin type parameters and the `$properties` placeholder for
+`Serialize(ignore_fields: bool)`.
 
 ## Mixins from a library
 

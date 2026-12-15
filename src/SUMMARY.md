@@ -11,6 +11,7 @@
   * [Data](the-basics/data-1/README.md)
     * [Casting](the-basics/data-1/casting.md)
     * [Enumerations](the-basics/data-1/enums.md)
+    * [Generics](the-basics/data-1/generics.md)
     * [Ranges/Aliases](the-basics/data-1/ranges.md)
     * [Strings](the-basics/data-1/strings.md)
     * [Structs](the-basics/data-1/structs.md)

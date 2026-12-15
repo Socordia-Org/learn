@@ -55,7 +55,7 @@ A value type among the case types is boxed when it enters the union, because the
 
 ## Unions of memory
 
-An earlier form declared the members of a union in braces and let them overlap in memory:
+A memory union declares its fields in braces and lets them overlap in memory:
 
 ```sc
 public union Color {
@@ -64,4 +64,19 @@ public union Color {
 }
 ```
 
-That form is not implemented — the parser expects the type list above.
+The number after `=` is the field's offset (`FieldOffset`), not an initializer. Both fields above sit at offset `0`;
+without `= n` a field also defaults to offset `0`. The compiler emits a value type with explicit layout
+(`LayoutKind.Explicit`), so writing `R` changes the low byte of `value`. Different offsets place fields apart in the
+same struct:
+
+```sc
+public union Sprite {
+    let Full: i32 = 0;
+    let mut Left: u16 = 0;
+    let mut Right: u16 = 2;
+}
+```
+
+A memory union is constructible like a struct: `Color::new()` creates the zero-initialized value, and the generated
+field constructor takes one value per field. It is a plain explicit-layout struct — unlike the type union above it gets
+no `[Union]` attribute or `Value` accessor.

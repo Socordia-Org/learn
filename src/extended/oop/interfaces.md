@@ -50,6 +50,51 @@ implement File {
 }
 ```
 
+## Generic interfaces
+
+An interface can declare type parameters and use them in its member signatures:
+
+```scs
+public interface IBox<T>
+{
+    func Get() -> T;
+}
+```
+
+A class implements it with concrete type arguments or its own (`public class TypedBox<T> : IBox<T>`), and `where`
+clauses constrain the parameters like on a class or struct. See
+[Generics](../../the-basics/data-1/generics.md#generic-interfaces) for examples.
+
+An interface of the runtime can also have type arguments, such as `System.IEquatable<T>`. A type names the concrete
+interface after `:` and supplies a member with the substituted signature:
+
+```scs
+public class Point : System.IEquatable<Point> {
+    let X: i32;
+    let Y: i32;
+}
+
+implement Point {
+    constructor(x: i32, y: i32) {
+        X = x;
+        Y = y;
+    }
+
+    func Equals(other: Point) -> bool {
+        if (X != other.X) { return false; }
+        if (Y != other.Y) { return false; }
+        return true;
+    }
+}
+
+func equal(left: System.IEquatable<Point>, right: Point) -> bool {
+    return left.Equals(right);
+}
+```
+
+A generic type of the runtime can also be widened to one of its generic interfaces; `List<string>` is usable as
+`IEnumerable<string>`. See [Generics](../../the-basics/data-1/generics.md) for the full usage syntax and current limits.
+
 ## Exercices
 
 1. Can you implement more than one interfaces?

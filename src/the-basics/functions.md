@@ -79,13 +79,21 @@ greet(); // this will be "Morning, Oh no it's nameless :c!"
 The default is stored on the declaration and the call site takes it from there, so a library can provide it to a
 program that references it.
 
-Generic parameters follow the function name; their constraints follow the return type after `where`:
+A function can declare its own type parameters after its name and constrain them after the return type:
 
 ```sc
 private static func myCoolFunction<T>(smth: T) -> T where T: GameObject {
     // code...
 }
 ```
+
+A generic function is called with explicit type arguments (`identity<i32>(7)`) or with the arguments inferred from the
+call's arguments (`identity(8)`). A method in an `implement` or class/struct body can be generic the same way, and
+generic methods of .NET types such as `System.HashCode::Combine<i32, i32>(1, 2)` or `System.Array::Empty<i32>()` can be
+called (explicitly or with inferred type arguments where possible).
+
+Generic **types** of the runtime such as `List<string>` can be used in a function's parameters, return type and body; see
+[Generics](data-1/generics.md).
 
 A default can only be left out at the end of the argument list: the arguments are assigned in order, so
 `greet("Peter")` fills `name` and lets the default of `thisIsUseless` apply:
