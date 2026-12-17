@@ -194,6 +194,9 @@ The function assigned to a delegate must have the same parameter types and retur
 the variable is checked against the delegate's signature: a wrong number of arguments, or an argument of another type,
 is a compile error.
 
+Assigning a function whose signature differs is a compile error that names both signatures, for example
+"Function 'text' does not match delegate 'Transform': the delegate takes (i32) -> i32, but 'text' takes (string) -> string".
+
 ## Lambdas
 
 A lambda is an anonymous function written `(parameters) => expression`. It is a value of a delegate type, such as
