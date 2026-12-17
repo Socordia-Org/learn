@@ -1,0 +1,51 @@
+# Diagnostics
+
+Each diagnostic has an ID, such as `SOC005`. The ID is what an `.editorconfig` file uses to set its severity:
+
+```ini
+socordia_diagnostic.SOC005.severity = error
+```
+
+The default is the level a diagnostic has when no `.editorconfig` sets it. `none` hides the diagnostic, `suggestion`
+and `info` show it as a hint, `warning` and `error` show it as a problem.
+
+## Usage
+
+| ID | Title | Category | Default | Description |
+| --- | --- | --- | --- | --- |
+| SOC001 | Type is not imported | | error | A type is used from a module that is not imported. |
+| SOC002 | Duplicate import | | warning | The same import appears more than once. |
+| SOC003 | Unused import | | warning | An import whose name is never used in the document. |
+| SOC004 | Missing return type | | warning | A function has no return type while its body returns a value. |
+| SOC005 | Unused local | | warning | A local variable is declared but never read. |
+| SOC006 | Unreachable code | | warning | Statements follow a `return` in the same block and can never run. |
+| SOC007 | Missing doc comment | | none | A function or a type has no documentation comment. |
+| SOC008 | Mixed operators | | warning | An additive operator is combined with a multiplicative one without parentheses. |
+| SOC009 | Unused parameter | Usage | warning | A parameter is declared but never used. Prefix the name with `_` to mark it as intentional. |
+| SOC010 | Empty block | Style | warning | An `if` body has no statements. |
+| SOC011 | Shadowed local | Style | warning | A local has the same name as a variable of an enclosing function. |
+| SOC012 | Magic number | Style | info | A numeric literal other than 0 and 1 appears inside an expression. |
+| SOC013 | Module name does not match the file | Naming | warning | A module name does not match the document's file name. |
+| SOC015 | Unused function | Usage | info | A function is never called in the document and is not public. |
+| SOC016 | Imports are not sorted | Style | suggestion | Neighbouring import lines are not in alphabetical order. |
+| SOC017 | Extra blank lines | Style | none | More than one empty line in a row. |
+| SOC018 | Trailing whitespace | Style | suggestion | A line ends with spaces or tabs. |
+| SOC019 | Name does not follow the naming rule | Naming | suggestion | A declared name does not follow the naming rule of its kind. |
+| SOC020 | Interface is not implemented | | error | A class or struct names an interface but has no method for one of its members. |
+| SOC021 | Abstract member is not implemented | | error | A class inherits an abstract member without overriding it. |
+| SOC022 | Base member can be overridden | Style | suggestion | A class inherits an overridable member and has no override of its own. |
+| SOC023 | Implement block in the same file as its type | Structure | warning | An implement block is not in the same file as the declaration of its type. |
+| SOC024 | Async function without await | Usage | warning | An async function never awaits. |
+| SOC025 | Unused type | Usage | suggestion | A type that no document of the project uses. |
+| SOC026 | Unused property | Usage | suggestion | A property that no document of the project reads or writes. |
+| SOC027 | Constant condition | Usage | warning | The condition of an `if` or `while` is the literal `true` or `false`. |
+| SOC028 | Await outside an async function | Usage | error | An `await` appears in a function that is not `async`. |
+| SOC029 | Doc comment does not match the function | | warning | The `param` entries of a doc comment no longer match the parameters. |
+| SOC030 | Duplicate member | Structure | error | Two members of a type have the same name. |
+
+Diagnostics without a category are not grouped, so they are set one by one.
+
+## Choosing which to configure
+
+A diagnostic with the default `none` is off until an `.editorconfig` turns it on. Style rules such as `SOC018` are
+usually handled by the formatter, so they are often left at their default.

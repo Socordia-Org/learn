@@ -18,6 +18,7 @@
     * [Tuples](the-basics/data-1/tuples.md)
     * [Unit of Measure Types](the-basics/data-1/unit-types.md)
 * [Mixins](mixins.md)
+* [Diagnostics](diagnostics.md)
 * [Accessibility](the-basics/accessibility.md)
 * [Primitive Datatypes](the-basics/primitive-datatypes.md)
 * [Extended](extended/README.md)
