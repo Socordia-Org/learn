@@ -69,6 +69,53 @@ func width(value: i32) -> i32 {
 
 `width(7)` returns `3`, because `"v=7"` has three characters.
 
+### Interpolated strings
+
+A string literal can embed values with `$name` or with `${expression}`. A string without `$` followed by a name or `{` is
+a plain string:
+
+```sc
+func greet(name: string) -> string {
+    return "hello $name";
+}
+
+func sum(a: i32, b: i32) -> string {
+    return "sum: ${a + b}";
+}
+```
+
+`greet("Ada")` returns `"hello Ada"`, and `sum(2, 3)` returns `"sum: 5"`. The expression in `${...}` can be any expression,
+and quotes or braces inside it do not end the string.
+
+A hole can name a width and a format, as in C#. The width comes after a comma and a negative width pads on the right.
+The format comes after a colon:
+
+```sc
+func cell(name: string) -> string {
+    return "[${name,6}]";
+}
+
+func hex(value: i32) -> string {
+    return "${value:X}";
+}
+```
+
+`cell("ab")` returns `"[    ab]"`. `hex(42)` returns `"2A"`. Formats are the ones of the value's type, so `F2` on a
+number follows the culture of the machine.
+
+A dollar sign that is not followed by a name or `{` is text. To write a dollar sign before a name, escape it with `\$`:
+
+```sc
+func costs() -> string {
+    return "costs \$5";
+}
+```
+
+`costs()` returns `"costs $5"`.
+
+Interpolation builds the text with the handler of the runtime, which formats each value as it is appended. This is the
+same as `+` for the result, but without the intermediate strings.
+
 ### Values in text
 
 `value.ToString()` returns the text of a single value, which is the same text `+` would use:
