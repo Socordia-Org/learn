@@ -151,11 +151,47 @@ same parameter without a name, and the body cannot read it then.
 
 ## Delegate
 
-A delegate declaration is a type safe function pointer.
+A delegate declaration is a type safe function pointer. It names a signature, and every function or lambda with that
+signature can be stored in a variable of the delegate type:
 
 ```ebnf
 <delegateDecl> .= <modifiers> "delegate" <signature> ";"
 ```
+
+```sc
+public delegate Transform(value: i32) -> i32;
+
+func double(value: i32) -> i32 {
+    return value * 2;
+}
+
+func direct() -> i32 {
+    let t: Transform = double;
+    return t(21);
+}
+```
+
+`direct()` returns `42`. Calling the variable invokes the function it holds, as calling a function does.
+
+A delegate can also be passed as a parameter. The callee calls it like any other delegate:
+
+```sc
+func applyTo(t: Transform, value: i32) -> i32 {
+    return t(value);
+}
+
+func passed() -> i32 {
+    return applyTo(double, 4);
+}
+```
+
+`passed()` returns `8`.
+
+A delegate without a return type is declared without `->`, as in `public delegate Notify(message: string);`.
+Its `Invoke` method returns nothing.
+
+The function assigned to a delegate must have the same parameter types and return type as the delegate. Parameter
+count and type are not yet checked at the call, and a function that does not match is reported as not found.
 
 ## Lambdas
 
