@@ -190,8 +190,9 @@ func passed() -> i32 {
 A delegate without a return type is declared without `->`, as in `public delegate Notify(message: string);`.
 Its `Invoke` method returns nothing.
 
-The function assigned to a delegate must have the same parameter types and return type as the delegate. Parameter
-count and type are not yet checked at the call, and a function that does not match is reported as not found.
+The function assigned to a delegate must have the same parameter types and return type as the delegate. A call through
+the variable is checked against the delegate's signature: a wrong number of arguments, or an argument of another type,
+is a compile error.
 
 ## Lambdas
 
