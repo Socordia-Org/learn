@@ -17,6 +17,30 @@ Operator Overloading gives you the ability to write prettier code. Instead of wr
 | Other      | ?         | unpacking      |
 | Other      | default   | default        |
 
+`default` takes no operand. It is declared without parameters and gives the value `default(T)` returns for its type:
+
+```sc
+public struct Money
+{
+    let Value: i32;
+}
+
+implement Money
+{
+    operator func default() -> Money
+    {
+        return Money::new(7);
+    }
+}
+
+func probe() -> i32 {
+    let m: Money = default(Money);
+    return m.Value;
+}
+```
+
+`probe()` returns `7`. Without the declaration, `default(Money)` is the zeroed value, which is `0` here.
+
 ### Binary
 
 | Kind       | Operators | Names                               |
