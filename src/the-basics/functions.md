@@ -156,3 +156,60 @@ A delegate declaration is a type safe function pointer.
 ```ebnf
 <delegateDecl> .= <modifiers> "delegate" <signature> ";"
 ```
+
+## Lambdas
+
+A lambda is an anonymous function written `(parameters) => expression`. It is a value of a delegate type, such as
+`Func<...>` or `Action<...>`:
+
+```sc
+func typed() -> i32 {
+    let add: Func<i32, i32, i32> = (a: i32, b: i32) => a + b;
+    return add(2, 3);
+}
+```
+
+`add(2, 3)` returns `5`. Calling a variable of a delegate type invokes the delegate, as calling a function does.
+
+A lambda that has no target type takes its delegate type from its body. The parameters must be written with their types.
+A body with a value gives `Func<...>`, and a body without one gives `Action<...>`:
+
+```sc
+func inferred() -> i32 {
+    let add = (a: i32, b: i32) => a + b;
+    return add(2, 3);
+}
+```
+
+`inferred()` returns `5`, because `add` is a `Func<i32, i32, i32>`.
+
+A lambda reads the local variables of the function it is written in. The value is copied when the lambda is created, so a
+later change of the variable is not seen by the lambda:
+
+```sc
+func captured() -> i32 {
+    let offset: i32 = 10;
+    let add = (x: i32) => x + offset;
+    return add(5);
+}
+```
+
+`captured()` returns `15`.
+
+A call can be made on the value a call returned. The arguments invoke the delegate that the first call gave back:
+
+```sc
+public func make_adder() -> Func<i32, i32, i32> {
+    return (a: i32, b: i32) => a + b;
+}
+
+func returned() -> i32 {
+    return make_adder()(2, 3);
+}
+```
+
+`returned()` returns `5`.
+
+Not yet supported: a block body (`() { ... }`), assigning to a variable of the enclosing function from inside a lambda,
+and seeing a later change of a captured variable. A `static` prefix that forbids captures is planned, see the lambda
+proposal.
