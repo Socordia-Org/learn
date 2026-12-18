@@ -93,6 +93,43 @@ func main() {
 }
 ```
 
+## Pipeline
+
+`value |> f(args)` passes `value` as the first argument of `f`. A chain of calls then reads in the order its steps run,
+instead of from the inside out.
+
+```sc
+func trim(s : string) -> string {
+    return s;
+}
+
+func parse(s : string, scale : i32) -> i32 {
+    return s.Length * scale;
+}
+
+func main() {
+    let input = "  abc  ";
+
+    // The same as parse(trim(input), 10)
+    let result = input |> trim() |> parse(10);
+    print(result);
+}
+```
+
+The pipe is rewritten to a plain call before the code is checked, so `input |> trim() |> parse(10)` is the call
+`parse(trim(input), 10)`. If the value on the left does not fit the first parameter, the error is the one of that call.
+The right side has to be a function call.
+
+The formatter lays a pipeline out with each step on a line of its own, and the steps after the first sit one level
+deeper. To keep the chain on one line, set `socordia_pipe_style = inline` in `.editorconfig`. A pipe inside the
+arguments of a call stays on that line.
+
+```sc
+let result = input
+    |> trim()
+    |> parse(10);
+```
+
 ## Operator Precedence
 
 An operator binds tighter the higher it appears in this table. Operators in the same row are on one level, so
