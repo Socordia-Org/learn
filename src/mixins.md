@@ -373,6 +373,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Deconstruct` | class, struct | `Deconstruct` with one `out` parameter per field |
 | `Collection<T>(field)` | class, struct | `Count`, `IsEmpty`, `At`, `Put`, `First`, `Last` over the array field |
 | `Iterator<T>(field)` | class, struct | cursor field, constructor `new(values: T[])`, `Reset`, `HasNext`, `Next` over the array field |
+| `Builder` | class, struct | `With<Field>(value)` per field, setting it and returning the same instance, and `Build` |
 
 All of them build their result from the fields of the target, using `$fields`:
 
@@ -384,6 +385,20 @@ public class Point includes Equality, Hashing, Comparable, Copy {
 ```
 
 `Point` now has `Equals(Point)`, `==`, `!=`, `CompareTo(Point)`, `GetHashCode()` and `Copy()`.
+
+`Builder` adds a fluent setter for every field and a final `Build`:
+
+```sc
+public class Person includes Builder {
+    let Name: string;
+    let Age: i32;
+}
+
+let person = Person::new("", 0).WithName("Ada").WithAge(36).Build();
+```
+
+`WithName` and `WithAge` set the field and return the same instance, so the calls chain; `Build` returns that
+instance.
 
 `Deconstruct` hands the fields of an instance to variables of the caller, in declaration order — the counterpart of
 C#'s deconstruction:
