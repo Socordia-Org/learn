@@ -181,6 +181,24 @@ The fields a mixin sees are all the fields of the target, including the ones ano
 
 A block that has to differ per field type — writing an `i32` as four bytes and a `string` with its length, say — uses `$code` inside the repetition and declares the code for each type with `$rule`, which the next section describes.
 
+### `$properties`
+
+The counterpart of `$fields` for properties is `$properties`. A `$properties { … }` block is repeated once per property of the target, with `$property` replaced by the property name and `$propertyType` by its declared type:
+
+```sc
+public mixin Resettable for class, struct {
+    implement SELF {
+        func Reset() {
+            $properties { self.$property = 0; }
+        }
+    }
+}
+```
+
+For a type with the properties `X` and `Y` this generates two assignments, one for `X` and one for `Y`. Like `$fields`, the block accepts a separator, so `$properties(", ") { $property }` becomes `X, Y`, and the expression form `$properties(' + ", " + ') { $property }` joins the values with `+` between the repetitions.
+
+`$properties` sees the properties of the target and the ones another mixin of the same `includes` clause declares. `$elementType` is the element type of an array property; for every other property it is the declared type itself.
+
 ### `$rule` and `$code`
 
 A mixin that reads the fields of its target often has to do something different for a field of every type: an `i32`
@@ -215,16 +233,17 @@ so it never becomes a member of the target.
 | `i32`, `string`, … | A declared type the rule applies to, written as the field declaration writes it. |
 | `*[]` | Every array. |
 | `*` | Every type that no exact name and no `*[]` matched. |
-| `{ … }` | The code the rule contributes. It may use `$value`, `$field`, `$fieldType` and `$elementType`. |
+| `{ … }` | The code the rule contributes. It may use `$value`, `$field`, `$fieldType`, `$property`, `$propertyType` and `$elementType`. |
 
 The parser reads a `$`-placeholder at a member position as a skipped declaration, so the mixin stays parseable without
 the parser knowing what a rule is. The expander reads the rules from the source text of the mixin.
 
 #### Asking for a rule
 
-`$code(side, expression)` is replaced by the body of the rule that fits the **declared type of the field**. `$value` in
-the body stands for that expression, so a rule describes what to do with a *value*, not with one field in particular —
-the same rule serves a field and the element of an array.
+`$code(side, expression)` is replaced by the body of the rule that fits the **declared type of the member** the loop
+repeats for — a field or a property. `$value` in the body stands for that expression, so a rule describes what to do
+with a *value*, not with one member in particular — the same rule serves a field, a property and the element of an
+array.
 
 The match is fixed and takes the first hit:
 
@@ -254,7 +273,9 @@ $rule(write, *[]) {
 | `$value` | The expression that was passed to `$code`. |
 | `$field` | The name of the field. A rule can build local names from it (`__bytes_$field`), which keeps the locals of one field apart from those of the next field in the same member. |
 | `$fieldType` | The declared type of the field, as it is written. |
-| `$elementType` | The element type of an array field; for every other field the declared type itself. |
+| `$property` | The name of the property. A rule can build local names from it the same way as from `$field`. |
+| `$propertyType` | The declared type of the property, as it is written. |
+| `$elementType` | The element type of an array field or property; for every other member the declared type itself. |
 
 #### What belongs where
 
@@ -301,6 +322,7 @@ text says `"number"` instead — both use the same mechanism.
 <field_code>         ::= "$code" "(" <name> "," <expression> ")"
 
 <placeholder>        ::= "$fields" ("(" <string> ")")? "{" <any_token>* "}"
+                       | "$properties" ("(" <string> ")")? "{" <any_token>* "}"
                        | <mixin_rule> | <field_code> | "$" <name>
 ```
 
@@ -313,7 +335,7 @@ The expansion runs after parsing and before the macros, so the generated members
 1. **Collect.** Every `mixin` of the compilation is collected by name, including the mixins of the referenced libraries.
 2. **Resolve.** A name in an `includes` clause is looked up. An unknown name is an error.
 3. **Bind.** The arguments are evaluated at compile time and checked against the parameters.
-4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, every `$fields` block repeated once per field, and every `$code` replaced by the rule of that field's declared type.
+4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, every `$fields` block repeated once per field, every `$properties` block repeated once per property, and every `$code` replaced by the rule of that member's declared type.
 5. **Add.** The `implement SELF` blocks become `implement <target>` blocks, the `implements` names are added to the target's interface list, and the annotations are attached to the target.
 
 After step 5 the generated members are ordinary declarations. They are checked, lowered, emitted and shown by the editor like members written by hand.
@@ -528,8 +550,8 @@ func roundTrip(p: Point) -> string {
 `Serialize` writes the name of the type and every field with its name; `Deserialize` reads the values in the order of
 the fields, so both mixins have to be included together. The text of a value ends at the next `, `, so a string field
 may hold neither `, ` nor `)`. A field of a float is left out: its text depends on the culture of the machine (`1,5` in
-German), which is no format. A parameter `ignore_fields: bool` for `Serialize` needs
-a `$properties` marker that the expander does not have yet.
+German), which is no format. A parameter `ignore_fields: bool` for `Serialize` is not implemented yet; the
+`$properties` placeholder it needs is available.
 
 `DebugPrint` writes the type and its fields the way a debugger shows them, in braces:
 
@@ -668,7 +690,7 @@ The constraints are checked against the type arguments of `includes`: `class`, `
 constraint that names another type parameter is substituted with its argument (for example `where T : U`). A
 library mixin carries its `where` clauses in the template, so they are checked when another project includes it.
 
-Still not possible: the `$properties` placeholder for `Serialize(ignore_fields: bool)`.
+Still missing: the `ignore_fields: bool` parameter of `Serialize`.
 
 ## Mixins from a library
 
