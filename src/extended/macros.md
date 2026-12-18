@@ -18,7 +18,7 @@ A parameter may declare a default, then a call can leave it out:
 
 ```sc
 macro assert(condition: bool, message: string = "assertion failed") {
-    <[ if (!$condition) { throw $message; } ]>;
+    <[ if (!$condition) { throw System.Exception::new($message); } ]>;
 }
 ```
 

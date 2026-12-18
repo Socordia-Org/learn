@@ -14,7 +14,7 @@ func main() {
 
 ## `assert(condition, message)`
 
-Throws `message` when `condition` is false.
+Throws a `System.Exception` with `message` when `condition` is false.
 
 ```sc
 func main() {
