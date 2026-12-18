@@ -633,8 +633,27 @@ The type arguments are substituted throughout the generated members, fields, req
 `Producer<System.Collections.Generic.List<string>>` works as well as primitives or several parameters
 (`mixin Pairer<T, U>` with `includes Pairer<i32, string>`).
 
-Still not possible: `where` constraints on generic mixin type parameters and the `$properties` placeholder for
-`Serialize(ignore_fields: bool)`.
+Type parameters can carry `where` constraints, as those of a generic class:
+
+```sc
+interface IMarker { func Mark() -> i32; }
+
+mixin Tagged<T> for class where T : IMarker {
+    implement SELF {
+        func MarkOf(value: T) -> i32 { return value.Mark(); }
+    }
+}
+
+class TaggedHolder includes Tagged<Tagged> {
+}
+```
+
+The constraints are checked against the type arguments of `includes`: `class`, `struct`, `unmanaged`, `notnull`,
+`default`, `new()`, a base class, an interface or another type parameter, combined and in several clauses. A
+constraint that names another type parameter is substituted with its argument (for example `where T : U`). A
+library mixin carries its `where` clauses in the template, so they are checked when another project includes it.
+
+Still not possible: the `$properties` placeholder for `Serialize(ignore_fields: bool)`.
 
 ## Mixins from a library
 
@@ -654,6 +673,5 @@ A jump to the definition needs a file to open. For a mixin declared in your own 
 
 ## Limits
 
-- A mixin cannot declare generic type parameters.
 - A mixin adds members to the type it is applied to. It cannot replace the type or change its base class.
 - `for` and `requires` are checked at compile time only; nothing about a mixin survives into the assembly except the members it generated.
