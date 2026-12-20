@@ -18,7 +18,7 @@ and `info` show it as a hint, `warning` and `error` show it as a problem.
 | SOC003 | Unused import | | warning | An import whose name is never used in the document. |
 | SOC004 | Missing return type | | warning | A function has no return type while its body returns a value. |
 | SOC005 | Unused local | | warning | A local variable is declared but never read. |
-| SOC006 | Unreachable code | | warning | Statements follow a `return` in the same block and can never run. |
+| SOC006 | Unreachable code | | warning | Code that can never run, such as statements after `return`, `throw`, `break`, `continue` or `yield break`, in a branch whose condition is constant, or after a loop that never ends. The editor shows it gray. |
 | SOC007 | Missing doc comment | | none | A function or a type has no documentation comment. |
 | SOC008 | Mixed operators | | warning | An additive operator is combined with a multiplicative one without parentheses. |
 | SOC009 | Unused parameter | Usage | warning | A parameter is declared but never used. Prefix the name with `_` to mark it as intentional. |
