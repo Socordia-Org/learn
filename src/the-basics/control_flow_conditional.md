@@ -77,3 +77,17 @@ func main() {
 ```
 
 The same applies to a statement behind a `return`, `throw`, `break` or `continue` in the same block: it never runs, so it is not compiled. That is why a `return` inside an `if` does not disturb the code after the `if`, and why unreachable code does not need to type-check.
+
+## Ternary expression
+
+A conditional expression chooses between two values with `? :` instead of an `if` statement:
+
+```sc
+let label = count > 0 ? "positive" : "not positive";
+```
+
+The condition is a boolean and the branches produce the expression's type. Nested ternaries are right-associative, so
+`x < 0 ? -1 : x == 0 ? 0 : 1` reads `x < 0 ? -1 : (x == 0 ? 0 : 1)`. The `?` of a ternary is recognized when a value and
+`:` follow; a standalone postfix `?` such as `hello?` is a different operator.
+
+Throwing an exception leaves the current function; see [Exceptions](exceptions.md).

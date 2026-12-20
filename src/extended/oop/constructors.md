@@ -49,6 +49,9 @@ func main() {
 
 `Resource::new(...)` resolves to the matching `.ctor`, so construction needs no registration of its own.
 
+Fields whose names begin with `__` are internal state. A generated field constructor does not take them as parameters
+and leaves them to the type's own initialization.
+
 ## Primary constructor
 
 When the constructor only stores its arguments, it can be written behind the type's name, the way C# does it:

@@ -22,6 +22,27 @@ public enum ConsoleColor {
 
 If you leave out the value the compiler assigns the value automatically based on the index.
 
+## Members and equality
+
+An enum member is written with the enum's name, two colons and the member name. The value can be stored, passed as an
+argument and returned like any other value of the enum's type:
+
+```sc
+func paint(color: ConsoleColor) -> string {
+    if color == ConsoleColor::Green {
+        return "green";
+    }
+    return "other";
+}
+
+func main() {
+    let chosen = ConsoleColor::Red;
+    println(paint(chosen));
+}
+```
+
+Two values of the same enum compare with `==` and `!=` by their underlying numeric value.
+
 Exercises
 
 1. Declare an enum for representing the gender of a person and write a `Person` class with a gender field.

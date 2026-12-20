@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Collection` and `Iterator` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum`, member requirements in `requires`, and `where` constraints on generic mixin type parameters (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well — also on a type of another assembly (see [Using a mixin](#using-a-mixin)). `$fields` and `$properties` are available, and `where` constraints on generic mixin type parameters are checked. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum` and member requirements in `requires` (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -35,6 +35,34 @@ A type that is already declared can be extended the same way, using the `impleme
 ```sc
 implement Point includes Equality;
 ```
+
+The `implement` block can also include a mixin on a type of another assembly:
+
+```sc
+mixin Deconstruct<T1, T2> for class, struct
+{
+    implement SELF
+    {
+        func Deconstruct(out item1: T1, out item2: T2)
+        {
+            item1 = self.Item1;
+            item2 = self.Item2;
+        }
+    }
+}
+
+implement System.ValueTuple<T1, T2> includes Deconstruct<T1, T2>;
+```
+
+The mixin is expanded into the foreign type like into a local one, and the generated members become extension members of that type. The resolved type must match the `for` clause of the mixin: class, struct, union, enum and interface are checked against the runtime type it resolves to (`System.ValueTuple` is a struct, `System.DayOfWeek` an enum). Generic mixins and generic targets work, as the example shows. A mixin without a `for` clause fits every kind, foreign types included.
+
+An `implement` block on a type of another assembly can add functions only. A mixin that adds a field, an interface or an annotation needs a declaration in the same compilation:
+
+- `Mixin 'Freezable' adds the field '__frozen', which needs the declaration of 'System.ValueTuple'.`
+- `Mixin 'Marker' adds interfaces or annotations, which need the declaration of 'System.ValueTuple'.` — a mixin that only implements an interface or carries an annotation has nothing to copy into a foreign type.
+- A mixin that reads `$fields` or `$properties` is reported too, because there is no declaration whose members could be repeated: `Mixin 'Equality' reads the fields of 'System.ValueTuple', which needs the declaration of that type in the same compilation.` For a mixin that uses `$properties` the message names properties instead: `Mixin 'Deconstruct' reads the properties of 'System.ValueTuple', …` — which is why the example above writes its own `Deconstruct` mixin: the standard one builds on `$properties`.
+
+The kind check uses the same message as for a local type: `Mixin 'Equality' cannot be used on struct 'System.ValueTuple', it fits class and struct.`
 
 ## Defining a mixin
 
@@ -70,8 +98,18 @@ The parts of a declaration, in order:
 | `mixin Name` | The name the `includes` clause uses. |
 | `(parameter: type = default, …)` | Optional. Compile-time arguments, like a macro takes. |
 | `for class, struct` | Optional. The kinds of type the mixin fits. Without it the mixin fits every kind. |
-| `requires IComparable` | Optional. What the target must already provide. |
+| `requires IComparable` | Optional. Interfaces the target must already implement. |
+| `includes Equality, Hashing` | Optional. Other mixins whose members this mixin brings along. |
 | `{ … }` | The declarations the mixin adds to the target. |
+
+A mixin that needs the members of other mixins names them in its own `includes` clause. `Record` is the standard example:
+
+```sc
+public mixin Record for class, struct includes Equality, Hashing, Serialize, Deserialize, DebugPrint {
+}
+```
+
+Every type that includes `Record` gets all five mixins. A type that writes both `Equality` and `Record` still gets the members once: a mixin is applied only once per target.
 
 ### `SELF`
 
@@ -197,7 +235,7 @@ public mixin Resettable for class, struct {
 
 For a type with the properties `X` and `Y` this generates two assignments, one for `X` and one for `Y`. Like `$fields`, the block accepts a separator, so `$properties(", ") { $property }` becomes `X, Y`, and the expression form `$properties(' + ", " + ') { $property }` joins the values with `+` between the repetitions.
 
-`$properties` sees the properties of the target and the ones another mixin of the same `includes` clause declares. `$elementType` is the element type of an array property; for every other property it is the declared type itself.
+`$properties` sees the properties of the target — including the ones its `implement` blocks declare — and the ones another mixin of the same `includes` clause declares, also when that mixin writes them inside `implement SELF`. A property a mixin declares and another mixin reads is therefore found whichever order the `includes` clause puts them in. `self.$property` reads the property through its getter and writes it through its setter. `$elementType` is the element type of an array property; for every other property it is the declared type itself.
 
 ### `$rule` and `$code`
 
@@ -294,7 +332,7 @@ text says `"number"` instead — both use the same mechanism.
 
 ### `for` and `requires`
 
-`for` limits the kinds of type a mixin can be applied to, so a mixin that generates fields cannot be put on an `enum` by accident. `requires` names what the target must already have: an interface it implements, or a member with a given signature. A mixin that needs `Compare` can demand it instead of assuming it.
+`for` limits the kinds of type a mixin can be applied to, so a mixin that generates fields cannot be put on an `enum` by accident. `requires` names the interfaces the target must already implement, so a mixin that needs `IComparable` can demand it instead of assuming it. Member requirements — demanding a member with a given signature — are not parsed yet; only interfaces are.
 
 ## Grammar
 
@@ -303,7 +341,7 @@ text says `"number"` instead — both use the same mechanism.
 <mixin_parameters>   ::= <mixin_parameter> "," <mixin_parameters> | <mixin_parameter>
 <mixin_target>       ::= "class" | "struct" | "union" | "enum" | "interface"
 <mixin_target_list>  ::= <mixin_target> "," <mixin_target_list> | <mixin_target>
-<mixin_requirement>  ::= <typename_list> ";" | <signature> ";"
+<mixin_requirement>  ::= <typename_list> ";"
 <mixin_member>       ::= <annotation> | "implements" <typename_list> ";" | <implement_block>
                        | <field> | <property> | <function> | <mixin_rule>
 
@@ -312,6 +350,7 @@ text says `"number"` instead — both use the same mechanism.
 <mixin_declaration>  ::= <modifiers> "mixin" <name> <mixin_type_parameters>?
                          ("(" <mixin_parameters> ")")?
                          ("for" <mixin_target_list>)? ("requires" <mixin_requirement>)*
+                         ("includes" <mixin_list>)?
                          "{" <mixin_member>* "}"
 
 <mixin_reference>    ::= <name> ("<" <typename_list> ">")? ("(" <arguments> ")")?
@@ -326,7 +365,7 @@ text says `"number"` instead — both use the same mechanism.
                        | <mixin_rule> | <field_code> | "$" <name>
 ```
 
-The `includes` clause belongs in the declaration of a class, struct, union, enum and interface, and in an `implement` block. Today `class` and `struct` read it; the other kinds follow.
+The `includes` clause belongs in the declaration of a class, struct, union, enum and interface, and in an `implement` block. Today `class`, `struct` and `interface` read it, an `implement` block also reads it for a type of another assembly, and `union` and `enum` follow.
 
 ## How a mixin is expanded
 
@@ -342,7 +381,7 @@ After step 5 the generated members are ordinary declarations. They are checked, 
 
 Further rules:
 
-- Mixins are applied in the order they are written. A mixin that itself uses `includes` is expanded first, and a cycle is an error.
+- Mixins are applied in the order they are written. A mixin can itself use `includes`; the mixins it names are applied as well, in the order written. Each mixin is applied only once, so a cycle between mixins terminates instead of repeating.
 - A member the type declares itself wins over a member a mixin would generate. This is how a type replaces a generated `Serialize` with its own.
 - Two mixins that generate the same signature are an error, so a conflict is never resolved silently.
 - A generated member keeps a reference to the mixin it came from, so the editor can show where the member comes from.
@@ -363,11 +402,9 @@ referenced libraries from it, narrowed to the kinds that fit the type it belongs
 | Situation | Message |
 |---|---|
 | Unknown mixin | `Mixin 'Equality' is not known.` |
-| Wrong kind of type | `Mixin 'Equality' cannot be used on 'type X', it fits class and struct.` |
+| Wrong kind of type | `Mixin 'Equality' cannot be used on enum 'Color', it fits class and struct.` |
 | Missing requirement | `Mixin 'Equality' requires 'IComparable', which 'Point' does not implement.` |
-| Missing member requirement | `Mixin 'Equality' requires a member 'Compare', which 'Point' does not declare.` |
 | Conflict between mixins | `Mixin 'Hashing' and 'Equality' both declare 'GetHashCode'.` |
-| Cycle | `Mixin 'A' includes itself through 'B'.` |
 | Bad argument kind | `Argument 'true' for parameter 'count' must be an i32.` |
 
 ## Mixins in the standard library
@@ -388,16 +425,18 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Increment` | class, struct | `Increment`, `Decrement` |
 | `Identified` | class, struct | the field `Id` |
 | `Versioned` | class, struct | the field `Version` |
-| `Copy` | class, struct | `Copy` |
+| `Copy` | class | copy constructor and `Copy` |
 | `Disposable` | class, struct | `Dispose` and the interface `System.IDisposable` |
 | `ToString` | class, struct | `ToString`, as an `override` of the runtime's member |
 | `Packable` | class, struct | `Pack`, which returns the fields as bytes, and `Unpack`, which reads them back |
-| `Deconstruct` | class, struct | `Deconstruct` with one `out` parameter per field |
-| `Collection<T>(field)` | class, struct | `Count`, `IsEmpty`, `At`, `Put`, `First`, `Last` over the array field |
+| `Deconstruct` | class, struct | `Deconstruct` with one `out` parameter per property (built with `$properties`) |
+| `Collection<T>(field)` | class, struct | properties `Count`, `IsEmpty`, methods `At`, `Put`, `First`, `Last` over the array field |
 | `Iterator<T>(field)` | class, struct | cursor field, constructor `new(values: T[])`, `Reset`, `HasNext`, `Next` over the array field |
 | `Builder` | class, struct | `With<Field>(value)` per field, setting it and returning the same instance, and `Build` |
+| `Record` | class, struct | `Equality`, `Hashing`, `Serialize`, `Deserialize` and `DebugPrint` via its own `includes` |
+| `Freezable` | class, struct | field `__frozen`, `Freeze`, property `IsFrozen`, `EnsureMutable` |
 
-All of them build their result from the fields of the target, using `$fields`:
+Most of them build their result from the fields of the target with `$fields`, and `Deconstruct` builds on the properties with `$properties`; `Collection` and `Iterator` work on the array field named by their argument:
 
 ```sc
 public class Point includes Equality, Hashing, Comparable, Copy {
@@ -422,13 +461,13 @@ let person = Person::new("", 0).WithName("Ada").WithAge(36).Build();
 `WithName` and `WithAge` set the field and return the same instance, so the calls chain; `Build` returns that
 instance.
 
-`Deconstruct` hands the fields of an instance to variables of the caller, in declaration order — the counterpart of
-C#'s deconstruction:
+`Deconstruct` hands the properties of an instance to variables of the caller, in declaration order — the counterpart of
+C#'s deconstruction. It is built with `$properties`, so it works on properties; a `let` field is not a property.
 
 ```sc
 public struct Point includes Deconstruct {
-    let X: i32;
-    let Y: i32;
+    prop X: i32 { get; set; }
+    prop Y: i32 { get; set; }
 }
 
 func take(point: Point) -> i32 {
@@ -441,9 +480,13 @@ func take(point: Point) -> i32 {
 }
 ```
 
-A `Point` gets `func Deconstruct(out __X: i32, out __Y: i32)`. The parameters carry the field names with `__` in
-front, so the generated names never collide with the fields they fill; the body can keep the short field name. A
-caller passes them in order; the names are only what an editor shows.
+A `Point` gets `func Deconstruct(out __X: i32, out __Y: i32)`. The parameters carry the property names with `__` in
+front, so the generated names never collide with the properties they read; the body can keep the short property name. A
+caller passes them in order; the names are only what an editor shows. The shorthand `let (x, y) = point;` calls
+`Deconstruct` and declares one variable per out parameter (see [Variables](the-basics/variables/README.md)).
+
+A type whose properties come from mixins can use `Deconstruct` as well, because `$properties` sees the properties those
+mixins declare.
 
 No `import` is needed for these mixins. `Socordia.Base.Mixins` is imported into every compilation like `Socordia.Base`, `Socordia.Base.Units` and `Socordia.Base.Macros`, and the mixins themselves travel with the referenced library, so a project that references `Socordia.Base` includes them by name. Only a project that does not reference the library has to bring the mixin source itself.
 
@@ -482,8 +525,8 @@ func exclaim() -> i32 {
 }
 ```
 
-`Collection` adds `Count`, `IsEmpty`, `At(index)`, `Put(index, value)`, `First` and `Last`; the array keeps its
-storage and its `Length`. `Iterator` adds the cursor field `__cursor`, a constructor `new(values: T[])` that stores
+`Collection` adds the properties `Count` and `IsEmpty` (read without parentheses) and the methods `At(index)`,
+`Put(index, value)`, `First` and `Last`; the array keeps its storage and its `Length`. `Iterator` adds the cursor field `__cursor`, a constructor `new(values: T[])` that stores
 the array and starts at zero, and `Reset`, `HasNext`, `Next` for a `while`-loop walk. Both mixins can be combined; the
 constructor from `Iterator` and the field constructor stay both usable.
 
@@ -497,9 +540,9 @@ public class Message includes Identified, Versioned, EqualityBy(Id), Ordering(Id
 }
 ```
 
-The fields must have the operators the mixin uses. `Equality` needs `!=`, `EqualityBy` needs `==`, `Hashing` needs `+` and `*`, `Comparable` and `Ordering` need `<` and `>`, `Arithmetic` needs `+`, `-`, `*` and a unary `-`, `Aggregates` needs `+` and `!=`, `Ranging` needs `<` and `>`, `Increment` needs `+` and `-`, and `Tolerance` needs `-` and `>`. `i32` fields fit every mixin; a `string` field fits `Equality`, `EqualityBy`, `Copy` and `ToString`. `Packable` needs no operator, only a field type the runtime writes by itself.
+The fields must have the members the mixin uses. `Equality` needs `!=` and `EqualityBy` needs `==`; `Comparable` compares every field with its own `CompareTo`, so a field of any ordered type takes part, `Ordering` needs `<` and `>`, and `Hashing` combines the fields with `System.HashCode`, so a field of any hashable type works. `Arithmetic` needs `+`, `-`, `*` and a unary `-`, `Aggregates` needs `+` and `!=`, `Ranging` needs `<` and `>`, `Increment` needs `+` and `-`, and `Tolerance` needs `-` and `>`. `i32` fields fit every mixin; a `string` field fits `Equality`, `EqualityBy`, `Comparable`, `Hashing`, `Copy`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint` and `Packable`. `Packable` needs no operator, only a field type the runtime writes by itself.
 
-`Copy` builds the new instance with `SELF::new(…)`, so the type needs a constructor that takes every field in declaration order. A type without a constructor gets exactly that constructor from the compiler; a type whose own constructor takes different parameters cannot use `Copy`.
+`Copy` adds a copy constructor that reads every field of the original, so a type is copied without going through its own constructor, and `Copy()` returns `SELF::new(self)`. Only classes can include it for now: a struct passes its receiver as a managed pointer, and `SELF::new(…)` of a struct with two constructors is not resolved yet.
 
 `Disposable` claims `System.IDisposable` and generates a `Dispose` that forwards the call to every field:
 
@@ -549,8 +592,9 @@ func roundTrip(p: Point) -> string {
 
 `Serialize` writes the name of the type and every field with its name; `Deserialize` reads the values in the order of
 the fields, so both mixins have to be included together. The text of a value ends at the next `, `, so a string field
-may hold neither `, ` nor `)`. A field of a float is left out: its text depends on the culture of the machine (`1,5` in
-German), which is no format. A parameter `ignore_fields: bool` for `Serialize` is not implemented yet; the
+may hold neither `, ` nor `)`. A float field is not supported: `Serialize` declares no `text` rule for `f32` or `f64`
+because their text depends on the culture of the machine (`1,5` in German), which is no format, so a type with one is
+reported as having no rule for that type. A parameter `ignore_fields: bool` for `Serialize` is not implemented yet; the
 `$properties` placeholder it needs is available.
 
 `DebugPrint` writes the type and its fields the way a debugger shows them, in braces:
@@ -570,6 +614,42 @@ Unlike `Serialize` it is not meant to be read back, so it takes a float along ev
 the culture of the machine. A field of an own type is printed by its own `DebugPrint`, so a type shows its whole tree:
 `Box { Size = Size { W = 3, H = 4 }, Label = x }`. A field whose type has no `DebugPrint` is reported, and an array field
 is not covered — the text of a field is an expression, so it cannot be walked element by element.
+
+`Record` is the collective mixin for a type: it brings `Equality`, `Hashing`, `Serialize`, `Deserialize` and
+`DebugPrint` along through its own `includes` clause:
+
+```sc
+public class Person includes Record {
+    let Name: string;
+    let Age: i32;
+}
+```
+
+A `Person` gets `Equals`, `==`, `!=`, `GetHashCode`, `Serialize`, `Deserialize` and `DebugPrint`. `Record` declares no
+members of its own; its whole content is the `includes` clause.
+
+`Freezable` makes a value read-only after it is built. It declares the state field `__frozen`, the property `IsFrozen`,
+`Freeze` and `EnsureMutable`:
+
+```sc
+class Settings includes Freezable {
+    let mut Volume: i32;
+}
+
+implement Settings {
+    func SetVolume(value: i32) {
+        self.EnsureMutable();
+        Volume = value;
+    }
+}
+```
+
+`Freeze()` sets the state, `IsFrozen` reads it, and `EnsureMutable()` throws `System.InvalidOperationException` when the
+value is frozen (`"The object is frozen and cannot be changed"`). A mixin cannot guard an assignment to a field, so the
+type calls `EnsureMutable` in the members that change it. Fields whose names start with `__` stay out of the field
+constructor, so a value is always built unfrozen, a copy made with `Copy` starts unfrozen, and there is no way back
+once `Freeze()` has been called.
+
 `Packable` writes the fields of an instance into bytes and reads them back into another instance:
 
 ```sc

@@ -142,6 +142,19 @@ func boxIntoObject() -> string
 }
 ```
 
+A reference value also assigns to `obj` without a conversion: a `string`, an interface value, a class instance or an
+array. Its runtime type is kept, so `let item: obj = "a"; item.ToString();` returns `"a"`:
+
+```scs
+func referenceIntoObject() -> string
+{
+    let item: obj = "a";
+    return item.ToString();     // "a"
+}
+```
+
+`value as obj` works too; a value type is boxed on the way.
+
 ## A derived reference fits its base
 
 A reference of a derived type is stored where the base type is expected without any conversion, because it already is

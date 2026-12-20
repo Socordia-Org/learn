@@ -219,6 +219,50 @@ parameterless constructor for a struct. A primary constructor can follow the typ
 `class Holder<T>(value: T)` creates the property `value` and a matching constructor. The examples above use the
 inferred argument form; `Box<string>::new("text")` and `Pair<string, i32>::new("k", 7)` work as well.
 
+## Default type arguments
+
+A type parameter can declare a default type argument after `=`. Uses that leave the argument out receive the default;
+a later default may name an earlier type parameter:
+
+```scs
+public class Cache<K, V = string>
+{
+    let Key: K;
+    let Value: V;
+}
+
+public class SamePair<T, U = T>
+{
+    let First: T;
+    let Second: U;
+}
+
+func main()
+{
+    let cache = Cache<i32>::new(1, "one"); // Cache<i32, string>
+    let pair = SamePair<i32>::new(1, 2);   // SamePair<i32, i32>
+}
+```
+
+Functions and methods can declare defaults too, and a call may write some type arguments and leave the rest to
+inference or defaults:
+
+```scs
+func pick<T, U = string>(first: T) -> string
+{
+    return "default";
+}
+
+func main()
+{
+    let chosen = pick<i32>(3); // U is string
+}
+```
+
+A default type argument is available across assembly references and is emitted as `TypeParameterDefaultAttribute`. When
+an argument is missing and has no default, the compiler reports `'U' has no default`; when an argument cannot be inferred
+because there is no target to infer it from, it reports `... cannot be inferred here; write them explicitly`.
+
 ## Generic constraints
 
 A generic class, struct or interface constrains its type parameters with `where` clauses after the type header. The

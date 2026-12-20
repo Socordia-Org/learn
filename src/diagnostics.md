@@ -42,8 +42,30 @@ and `info` show it as a hint, `warning` and `error` show it as a problem.
 | SOC028 | Await outside an async function | Usage | error | An `await` appears in a function that is not `async`. |
 | SOC029 | Doc comment does not match the function | | warning | The `param` entries of a doc comment no longer match the parameters. |
 | SOC030 | Duplicate member | Structure | error | Two members of a type have the same name. |
+| SOC031 | Base class is sealed | | error | A class names a sealed class as its base class. |
+| SOC032 | Closure captures a loop variable | Usage | warning | A lambda created in a loop reads a variable declared outside the loop body. |
+| SOC033 | Unknown operator name | Usage | error | An `operator func` is named after something that is not an overloadable operator. |
+| SOC034 | Operator on a mixin field | Usage | warning | A mixin applies an operator such as `<` or `+` to a `$field` whose type is unknown. |
+| SOC035 | Prefer CancellationToken overload | Usage | warning | An async function with a `CancellationToken` parameter calls a function that has an overload accepting the token without forwarding it. |
 
-Diagnostics without a category are not grouped, so they are set one by one.
+Diagnostics without a category are not grouped, so they are set one by one. (There is no SOC014.)
+
+## Suppressing a diagnostic
+
+`@SuppressMessage` hides one diagnostic inside the declaration it is attached to:
+
+```sc
+@SuppressMessage("SOC", "SOC021", Justification = "Generated code")
+public class Generated : Base
+{
+}
+```
+
+The second positional argument is the diagnostic ID; the category is only informational. The attribute must be attached
+to a declaration, and it suppresses only that ID inside the annotated declaration's span. A different ID, or the same
+ID reported outside that declaration, is still shown. The `Justification` named argument is required and must not be
+empty; a missing or empty justification does not suppress anything. Suppression works the same way in the editor (LSP)
+and in the build.
 
 ## Choosing which to configure
 

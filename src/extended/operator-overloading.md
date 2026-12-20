@@ -43,11 +43,46 @@ func probe() -> i32 {
 
 ### Binary
 
-| Kind       | Operators | Names                               |
-|------------|-----------|-------------------------------------|
-| Arithmetic | + - * / % | add sub mul div mod                 |
-| Bitwise    | ^ & \|    | exclusive_or bitwise_and bitwise_or |
-| Logical    | == !=     | equality inequality                 |
+| Kind                | Operators          | Names                                                        |
+|---------------------|--------------------|--------------------------------------------------------------|
+| Arithmetic          | + - * / %          | add sub mul div mod                                          |
+| Compound assignment | += -= *= /=        | add_assign sub_assign mul_assign div_assign                  |
+| Bitwise and shift   | ^ & \| << >>       | exclusive_or bitwise_and bitwise_or left_shift right_shift   |
+| Power               | **                 | power                                                        |
+| Comparisons         | == != < <= > >=    | equality inequality less_than greater_than less_equal greater_equal |
+
+## Shifts, power and bitwise operators
+
+`<<` and `>>` shift integers (`i32`, `u32`, `i64` and `BigInteger`, including the literal suffixes such as `1l` or
+`1ul`). A right shift of a signed type keeps the sign, and a right shift of an unsigned type fills with zeros. Shifts
+bind looser than `+` and tighter than comparisons: `1 + 1 << 2` is `(1 + 1) << 2`, and `1 << 2 > 3` is `(1 << 2) > 3`.
+
+`**` raises a number to a power for `i32`, `i64` and `f64`; `^`, `&` and `|` are bitwise exclusive or, and/or, and
+`~` is bitwise not. A type can overload shifts, power and bitwise not by declaring `operator func left_shift(...)`,
+`operator func right_shift(...)`, `operator func power(...)` and `operator func bitwise_not(...)`:
+
+```sc
+public struct Bits
+{
+    let Value: i32;
+}
+
+implement Bits
+{
+    operator func left_shift(lhs: Bits, count: i32) -> Bits
+    {
+        return Bits::new(lhs.Value << count);
+    }
+
+    operator func right_shift(lhs: Bits, count: i32) -> Bits
+    {
+        return Bits::new(lhs.Value >> count);
+    }
+}
+```
+
+A compound assignment such as `p += q` calls the overloaded `add_assign` of the type when it declares one; `-=`, `*=`
+and `/=` use `sub_assign`, `mul_assign` and `div_assign`.
 
 ## Operator call syntax
 
@@ -146,20 +181,22 @@ An operator binds tighter the higher it appears in this table. Operators in the 
 | 7     | `< <= > >=`                      | comparisons                          |
 | 8     | `as`                             | casting                              |
 | 9     | `..` `..<`                       | range, exclusive range               |
-| 10    | `+ -`                            | addition, subtraction                |
-| 11    | `* / %`                          | multiplication, division, percentage  |
-| 12    | `** ^`                           | exponent, exclusive or               |
-| 13    | `.`                              | member access                        |
-| 14    | `::`                             | member of a type                     |
+| 10    | `<< >>`                          | shifts                               |
+| 11    | `+ -`                            | addition, subtraction                |
+| 12    | `* / %`                          | multiplication, division, percentage  |
+| 13    | `** ^`                           | exponent, exclusive or               |
+| 20    | `.` `::`                         | member access, member of a type      |
 
+The conditional expression `c ? a : b` sits at level 1 with assignment and is looser than every binary operator.
 Unary operators bind tighter than every binary one, so `-a * b` is `(-a) * b`. From the tightest unary operator to
-the loosest: `$` and `&` receivers, then `!` and `-`, then the literal suffixes such as `u` or `i`.
+the loosest: `$` (19), `&` and `^` (18), `!` and `-` (17), then the literal suffixes such as `u` or `i` (16).
 
 Because `&&` binds tighter than `||`, `a || b && c` is `a || (b && c)`. And because a comparison binds tighter than
 both, `a < b && c < d` is `(a < b) && (c < d)` and needs no parentheses of its own.
 
-`::` binds tighter than `.`, so `Type::new(...).Member()` reads as `(Type::new(...)).Member()`. A member is called on
-the new instance, not a type joined with a member of a call result.
+`.` and `::` share the highest level (20) and are left-associative, so `System.IO.BinaryWriter::new(...)` reads as
+`((System.IO).BinaryWriter)::new(...)`, a qualified type and its static member. `Type::new(...).Member()` reads as
+`(Type::new(...)).Member()`: a member is called on the new instance, not a type joined with a member of a call result.
 
 ## Exercices
 

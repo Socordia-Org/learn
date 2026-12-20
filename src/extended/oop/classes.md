@@ -95,6 +95,67 @@ An accessor written with `;` gets a private field named `<Name>k__BackingField`,
 
 Not supported yet: a property row in the metadata. The accessors are emitted, but the property itself is not, because the Cilica API of the compiler has no way to declare one. A program written in Socordia reads the property through its getter, a consumer that asks the assembly for its properties (C#, reflection) sees only `get_X`, `set_X` and the backing field.
 
+## Events
+
+An event notifies subscribers when something happens in its declaring type. A delegate type describes the handler signature; the event has that delegate type. Subscribers attach with `+=` and detach with `-=`, and the declaring type fires the event with `raise`:
+
+```sc
+public delegate ChangeHandler(value: i32) -> none;
+
+public class Counter
+{
+    event Changed: ChangeHandler;
+}
+
+implement Counter
+{
+    func Bump() {
+        raise Changed(1);
+    }
+}
+
+func onChanged(value: i32) {
+    println(value);
+}
+
+func main() {
+    let counter = Counter::new();
+    counter.Changed += onChanged;
+    counter.Bump(); // 1
+    counter.Changed -= onChanged;
+    counter.Bump(); // no handler, nothing happens
+}
+```
+
+`raise` is only allowed inside the declaring type (`'raise' needs the call of an event`), and an event cannot be assigned
+directly from outside. The handler must match the delegate type; attaching a function with another signature is an
+error, as is declaring an event without a delegate type. Handlers run in subscription order, `-=` removes the matching
+handler, and an exception thrown by a handler propagates to the code that raised the event. With no subscribers a
+`raise` does nothing.
+
+A `static event` is raised through the type, and subscribers attach to the event on the type as well:
+
+```sc
+public delegate StaticHandler(value: i32) -> none;
+
+public class Hub
+{
+    static event Changed: StaticHandler;
+}
+
+func onChanged(value: i32) {
+    println(value);
+}
+
+func main() {
+    Hub::Changed += onChanged;
+    Hub::Changed -= onChanged;
+}
+```
+
+An event is a CLR event with `add_` and `remove_` accessors, so C# code and imported assemblies can subscribe to it and
+Socordia can subscribe to events from those assemblies.
+
 ## Overriding a member of the base type
 
 `override` replaces a member that a base type already declares instead of adding one of its own. Without it a member
@@ -166,6 +227,21 @@ func main() {
 
 As from the example above you can see that we create an immutable instance of `Dog` and set it to the variable `animal`. We can check if an instance is of a specific type with the `is` operator which returns a boolean.
 So, if the instance created is of type `Dog` we print a specific message to the console otherwise we print an error message.
+
+## Sealed classes
+
+A `sealed` class cannot be used as a base class:
+
+```sc
+public sealed class Leaf
+{
+}
+```
+
+Inheriting from it is an error (`Class 'Child' cannot inherit from sealed class 'Leaf'`). A non-static class cannot be
+both `abstract` and `sealed` (`Class 'Both' cannot be both abstract and sealed`); a `static` class is implicitly both
+and is allowed. The base class also has to be visible: a class from another assembly cannot inherit from a non-public
+base class. The analyzer reports SOC031 when a class inherits from a sealed class; see [Diagnostics](../../diagnostics.md).
 
 ## Accessing the current instance with `self`
 
@@ -250,6 +326,8 @@ The structure of an implement block:
 
 The implement block can also be used to save code. If you use a typerange instead a typename all functions will be expanded to all types of the range. To use the expanded type in the function you can use the `SELF` type.
 
+An `implement` block can also name mixins in an `includes` clause, including for a type of another assembly: `implement System.ValueTuple<T1, T2> includes Deconstruct<T1, T2>;`. See [Mixins](../../mixins.md) for what a mixin can add to a type of another assembly and what it cannot.
+
 An example of an expandable implement block:
 ```sc
 implement u8..u64, string {
@@ -258,6 +336,43 @@ implement u8..u64, string {
     }
 }
 ```
+
+### Extension methods
+
+An `implement` block for a type declared in another assembly adds extension methods instead of members. Each function
+becomes a static method of the current assembly whose first parameter is the receiver, so the receiver comes before the
+function's own parameters. Calling it as a method on a value reaches it when the type has no member of that name:
+
+```sc
+implement System.String {
+    func Shout() -> string {
+        return self.ToUpper();
+    }
+
+    func Around(mark: string) -> string {
+        return mark + self + mark;
+    }
+}
+
+func main() {
+    let text = "hi";
+    println(text.Shout());          // HI
+    println(text.Around("-"));      // -hi-
+    println(string::Shout(text));   // HI, called through the type
+}
+```
+
+The same works for primitives and .NET generic types, such as `implement i32 { func Doubled() -> i32 { return self * 2; } }`.
+Unbound type names in the type after `implement` become type parameters of the extension: an
+`implement System.ValueTuple<A, B>` with `func Swap() -> (B, A) { return (self.Item2, self.Item1); }` gives a
+`pair.Swap()` method. A block for a foreign type cannot add fields or properties, only functions.
+
+An extension method is only visible in a document that imports the namespace of the holder, or in the document that
+contains the `implement` block itself. A holder from a referenced assembly is reached through its namespace; the holders
+of `Socordia.Base.Extensions` are a standard import, so the tuple extensions work without an `import`. If two visible
+extensions fit equally well, the call is an error:
+`Ambiguous extension method 'Swap': A and B both fit`. The same visibility rule applies to extension members used by
+`for x in value` and by destructuring.
 
 ### Indexers
 

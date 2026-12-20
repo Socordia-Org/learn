@@ -6,8 +6,9 @@ where the last call stopped.
 
 > **Status:** iterators are available for free functions, instance methods, generic functions, generic instance methods,
 > and iterators on generic declaring types. They return `IEnumerable<T>`, `IEnumerator<T>`, `IEnumerable` or
-> `IEnumerator`, require language version 3, and target framework `net10.0` or later. Lambdas and async iterators are
-> not supported yet; see [Limits](#limits).
+> `IEnumerator`, require language version 3, and target framework `net10.0` or later. Lambda iterators are not
+> supported yet; see [Limits](#limits). Async iterators return `IAsyncEnumerable<T>` or `IAsyncEnumerator<T>` and are described in
+> [Async/Await](async-await.md).
 
 ## `yield return`
 
@@ -190,9 +191,10 @@ The following cases are currently rejected by the compiler:
 - `yield` outside an iterator function, including inside a lambda
 - a return type other than `IEnumerable<T>`, `IEnumerator<T>`, `IEnumerable` or `IEnumerator`
 - `yield` in `try` blocks (and `try`/`finally` or `defer` across a yield)
-- `yield` in an `async` function
 - `out` parameters and byref parameters in an iterator
 - `yield return` without a value, or a `return` statement in an iterator
 
-Async iterators (`IAsyncEnumerable<T>`), PDB sequence points at yields and special editor hover/semantic handling for
-`yield` are planned, see the roadmap.
+Async iterators (`IAsyncEnumerable<T>` and `IAsyncEnumerator<T>`) use `async func` together with `yield return` and
+`yield break`; their syntax, `await for` consumption and `@EnumeratorCancellation` are covered in
+[Async/Await](async-await.md). PDB sequence points at yields and special editor hover/semantic handling for `yield`
+are planned, see the roadmap.

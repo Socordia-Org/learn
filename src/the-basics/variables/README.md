@@ -50,16 +50,53 @@ let mut day = "Monday";
 day = "Tuesday";
 ```
 
+## Discarding a value
+
+`_ = expression;` evaluates the expression and drops its result:
+
+```sc
+_ = compute();
+```
+
+The dropped result does not trigger an unused-value warning.
+
+## Global variables
+
+A `let` declared outside any function is a global variable, available to the whole program:
+
+```sc
+let answer: i32 = 42;
+```
+
+## Default values
+
+`default` gives the zeroed value of the type expected at that place; `default(Type)` names the type explicitly. A
+number becomes `0`, a `bool` becomes `false`, a reference becomes `none`, and a struct has all fields zeroed:
+
+```sc
+let count: i32 = default;
+let name: string = default;          // none
+let empty = default(string);         // none
+
+func zero() -> i32 {
+    return default;                  // the return type is i32
+}
+```
+
+The type of a bare `default` comes from the declared type of the variable, the return type of the function or the
+parameter type of the call. `default(string)` and `let name: string = default;` are the same value. For a type that
+declares a `default` operator, `default(Type)` uses it; see [Operator Overloading](../../extended/operator-overloading.md).
+
 ## Destructuring
 
-A type that includes the `Deconstruct` mixin hands its fields to variables of the caller. Instead of declaring one
-variable per field and calling `Deconstruct` yourself, list the names in parentheses:
+A type that includes the `Deconstruct` mixin hands its properties to variables of the caller. Instead of declaring one
+variable per property and calling `Deconstruct` yourself, list the names in parentheses:
 
 ```sc
 public struct Point includes Deconstruct
 {
-    let X: i32;
-    let Y: i32;
+    prop X: i32 { get; set; }
+    prop Y: i32 { get; set; }
 }
 
 func main()
@@ -72,6 +109,7 @@ func main()
 }
 ```
 
-The values arrive in the order the fields are declared, and each name takes the type of its field. The names are
-immutable like a plain `let`; `let mut (x, y) = point;` makes them assignable. Writing a type is not allowed, because
-the type is the one of the instance already.
+The values arrive in the order the properties are declared, and each name takes the type of its property. `Deconstruct`
+is built with `$properties`, so a `let` field does not take part. The names are immutable like a plain `let`;
+`let mut (x, y) = point;` makes them assignable. Writing a type is not allowed, because the type is the one of the
+instance already.

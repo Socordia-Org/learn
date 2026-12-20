@@ -116,6 +116,46 @@ func costs() -> string {
 Interpolation builds the text with the handler of the runtime, which formats each value as it is appended. This is the
 same as `+` for the result, but without the intermediate strings.
 
+A custom handler is a struct marked with `@System.Runtime.CompilerServices.InterpolatedStringHandler`. It provides a
+constructor taking `literalLength` and `holeCount`, plus `AppendLiteral(value: string)` for the literal parts and
+`AppendFormatted<T>(value: T)` for the holes. A parameter of that struct type receives the handler that the
+interpolated string fills, so its methods run instead of building a `string`:
+
+```sc
+@System.Runtime.CompilerServices.InterpolatedStringHandler
+public struct Counter
+{
+    let Appends: i32;
+}
+
+implement Counter
+{
+    constructor(literalLength: i32, holeCount: i32)
+    {
+    }
+
+    public func AppendLiteral(value: string)
+    {
+    }
+
+    public func AppendFormatted<T>(value: T)
+    {
+    }
+}
+
+func consume(text: Counter) -> i32 {
+    return 0;
+}
+
+func example() -> i32 {
+    let name: string = "world";
+    return consume("hello $name");
+}
+```
+
+The handler struct carries the emitted `InterpolatedStringHandlerAttribute`; the compiler passes the handler to the
+call instead of a formatted string.
+
 ### Values in text
 
 `value.ToString()` returns the text of a single value, which is the same text `+` would use:

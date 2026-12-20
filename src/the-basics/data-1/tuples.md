@@ -29,3 +29,15 @@ func number() -> i32 {
 ```
 
 `number()` returns `42`. A tuple is a `ValueTuple` of the .NET runtime, so C# code can use the same values.
+
+## `sizeof`
+
+`sizeof(Type)` gives the size of an unmanaged type in bytes as an `i32`:
+
+```sc
+sizeof(i32);         // 4
+sizeof((i32, i64));  // 16, including padding
+```
+
+A tuple is laid out like the matching `ValueTuple`, including padding between fields. `sizeof` only accepts unmanaged
+types; a managed type such as `string` is an error: `sizeof needs an unmanaged type, but 'string' is managed`.

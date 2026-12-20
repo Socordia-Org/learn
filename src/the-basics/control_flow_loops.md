@@ -57,7 +57,7 @@ A for loop walks a range, which is the way to repeat code a given number of time
 The definition of a for-loop:
 
 ```ebnf
-<for_loop> ::= "for" <name> (":" <type>)? "in" <range> <body-statement>
+<for_loop> ::= "for" <name> (":" <type>)? "in" (<range> | <expression>) <body-statement>
 ```
 
 A simple example to repeat code:
@@ -108,6 +108,24 @@ The loop variable lives in the block that encloses the loop. A name that is alre
 never shares a variable with the code around it by accident.
 
 A range of units (`1<cm>..5<cm>`) is not supported yet; the bounds have to be integers.
+
+## For over a collection
+
+`for` also walks a collection whose type can be enumerated, such as an array, a `List<T>` or an `IEnumerable<T>`:
+
+```sc
+func main() {
+    let values = [1, 2, 3];
+    for value in values {
+        print(value);
+    }
+}
+```
+
+The element type can be written explicitly after a colon: `for value: i32 in values`. The collection expression is
+evaluated once before the first iteration, and `break` and `continue` work as in a range loop. For an asynchronous
+sequence (`IAsyncEnumerable<T>`), use `await for x in stream { ... }` (or the spelling `for await x in stream { ... }`)
+inside an `async` function; see [Async/Await](async-await.md).
 
 ## Break and Continue
 

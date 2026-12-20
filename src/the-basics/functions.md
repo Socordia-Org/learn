@@ -7,10 +7,11 @@ A piece of code can be combined as a function. A function can expect parameters 
 The syntactic structure of a function:
 
 ```ebnf
-<parameter> ::= <name> ":" <typename> ("=" <expression>)?
+<parameter> ::= "out"? <name> ":" <typename> ("=" <expression>)?
 <params_parameter> ::= "..." (<name> ":" <typename> | <typename>)
 <parameter_list> ::= <parameter> ("," <parameter>)* ("," <params_parameter>)? | <params_parameter>
-<type_parameters> ::= "<" <name> ("," <name>)* ">"
+<type_parameter> ::= <name> ("=" <typename>)?
+<type_parameters> ::= "<" <type_parameter> ("," <type_parameter>)* ">"
 <type_constraint> ::= <name> ":" <typename>
 <function_definition> ::= <modifier>* "func" <name> <type_parameters>? "(" <parameter_list>? ")"
                           ("->" <typename>)? ("where" <type_constraint> ("," <type_constraint>)*)?
@@ -106,7 +107,56 @@ func greet(name: string, thisIsUseless: bool = false) -> string {
 greet("Peter"); // the bool keeps its default
 ```
 
-Named arguments (`greet(name = "Peter")`) are not part of the language yet.
+### Named arguments
+
+A call can name an argument with `name: value` instead of relying on its position:
+
+```sc
+func greet(name: string, greeting: string = "Morning", thisIsUseless: bool = false) -> string {
+    return greeting + ", " + name;
+}
+
+greet(name: "Peter"); // "Morning, Peter"
+greet(name: "Peter", greeting: "Evening");
+```
+
+Named arguments may appear in any order, and trailing parameters with defaults may be left out. Omitting a parameter
+that comes before a supplied one is not supported yet. The written value is also what `@CallerArgumentExpression`
+receives, without the `name:` part.
+
+### Caller information
+
+`@CallerArgumentExpression("parameter")` fills a string parameter with the source text of the argument the caller wrote
+for that parameter, and `@CallerArgumentName("parameter")` fills it with the identifier the caller passed:
+
+```sc
+import System.Runtime.CompilerServices;
+
+func describe(value: i32, @CallerArgumentExpression("value") expression: string = "") -> string
+{
+    return expression;
+}
+
+func report(value: i32, @CallerArgumentName("value") name: string = "") -> string
+{
+    return name;
+}
+
+func main()
+{
+    let invoice_total = 3;
+    println(describe(1 + 2));       // 1 + 2
+    println(report(invoice_total)); // invoice_total
+}
+```
+
+The annotated parameter has to be a `string` with a default, and the annotation takes a string literal naming a
+parameter of the same signature. An explicit argument overrides the filled value. `@CallerArgumentExpression` gives the
+text of a comparison, sum or named argument value; `@CallerArgumentName` gives an identifier name and leaves the default
+in place for an expression such as `first + second`. Caller information also works on instance and static methods, and
+a call may omit the trailing annotated parameter.
+
+A generic function can give its type parameters default type arguments; see [Generics](data-1/generics.md).
 
 Optional arguments have to be after mandatory arguments.
 
@@ -150,6 +200,26 @@ func main() {
 
 Only the last parameter of a signature may be a params parameter. The name is optional — `func ignore(...i32)` is the
 same parameter without a name, and the body cannot read it then.
+
+## Out parameter
+
+An `out` parameter lets a function write into a variable of its caller. The function assigns to the parameter, and the
+caller passes the variable without writing `out` at the call:
+
+```sc
+func setFive(out value: i32) {
+    value = 5;
+}
+
+func main() {
+    let number: i32 = 0;
+    setFive(number);
+    println(number); // 5
+}
+```
+
+An `out` argument has to be a variable, not an arbitrary expression. Out parameters work on free functions, members and
+interface members. Iterator and async-iterator functions cannot have one; see [Iterators](iterators.md#limits).
 
 ## Delegate
 
@@ -225,18 +295,35 @@ func inferred() -> i32 {
 
 `inferred()` returns `5`, because `add` is a `Func<i32, i32, i32>`.
 
-A lambda reads the local variables of the function it is written in. The value is copied when the lambda is created, so a
-later change of the variable is not seen by the lambda:
+A lambda shares the local variables of the function it is written in instead of copying their values at creation. It
+sees later changes to a captured `mut` variable, and an assignment inside the lambda updates the outer variable:
 
 ```sc
-func captured() -> i32 {
-    let offset: i32 = 10;
-    let add = (x: i32) => x + offset;
-    return add(5);
+func counter() -> i32 {
+    let mut count: i32 = 0;
+    let bump: Action = () => { count = count + 1; };
+    bump();
+    return count; // 1
 }
 ```
 
-`captured()` returns `15`.
+A block body (`() => { ... }`) needs a delegate target type, such as `Action` above, because its return type cannot be
+inferred from a single expression. An expression lambda can infer its delegate type from its typed parameters and body:
+`(a: i32, b: i32) => a + b` is a `Func<i32, i32, i32>`. Untyped parameters (`(a, b) => a + b`) take their types from the
+target delegate type and need one.
+
+A `static` lambda forbids captures:
+
+```sc
+func twice(x: i32) -> i32 {
+    let double: Func<i32, i32> = static (v: i32) => v * 2;
+    return double(x);
+}
+```
+
+Reading a captured variable from a `static` lambda is an error: `A static lambda cannot capture the variable 'offset'`.
+A lambda created inside a loop keeps the loop variable of its iteration, and a nested lambda can capture and share a
+variable of the enclosing lambda.
 
 A call can be made on the value a call returned. The arguments invoke the delegate that the first call gave back:
 
@@ -252,6 +339,5 @@ func returned() -> i32 {
 
 `returned()` returns `5`.
 
-Not yet supported: a block body (`() { ... }`), assigning to a variable of the enclosing function from inside a lambda,
-and seeing a later change of a captured variable. A `static` prefix that forbids captures is planned, see the lambda
-proposal.
+> **Status:** expression and block lambdas, shared closures, `static` lambdas, untyped parameters with a target type and
+> lambdas inside loops and nested lambdas are implemented.
