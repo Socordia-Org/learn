@@ -8,6 +8,7 @@
   * [Conditional Flow](the-basics/control_flow_conditional.md)
   * [Loops](the-basics/control_flow_loops.md)
   * [Functions](the-basics/functions.md)
+  * [Iterators](the-basics/iterators.md)
   * [Data](the-basics/data-1/README.md)
     * [Casting](the-basics/data-1/casting.md)
     * [Enumerations](the-basics/data-1/enums.md)

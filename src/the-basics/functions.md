@@ -125,6 +125,8 @@ func printNumber(num: f32) {
 
 ```
 
+A function that produces a sequence lazily with `yield return` is an iterator; see [Iterators](iterators.md).
+
 ## Params parameter
 
 A parameter written with three dots collects the arguments a call passes beyond the fixed ones. It is declared as an
