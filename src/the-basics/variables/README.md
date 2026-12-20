@@ -60,6 +60,13 @@ _ = compute();
 
 The dropped result does not trigger an unused-value warning.
 
+## Scope and cleanup
+
+Every block `{}` opens its own scope, and a variable declared in it is visible only inside that block. When the
+block ends — normally or through `return`, `break`, `continue` or `throw` — the compiler calls the destructors of
+the variables declared in it, in reverse declaration order. A variable whose type has no destructor is simply
+dropped. See [Constructors, Destructors and Finalizers](../../extended/oop/constructors.md#destructor) for details.
+
 ## Global variables
 
 A `let` declared outside any function is a global variable, available to the whole program:
