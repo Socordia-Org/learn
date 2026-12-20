@@ -96,8 +96,9 @@ called (explicitly or with inferred type arguments where possible).
 Generic **types** of the runtime such as `List<string>` can be used in a function's parameters, return type and body; see
 [Generics](data-1/generics.md).
 
-A default can only be left out at the end of the argument list: the arguments are assigned in order, so
-`greet("Peter")` fills `name` and lets the default of `thisIsUseless` apply:
+In a positional call, a default can only be left out at the end of the argument list: the arguments are assigned in
+order, so `greet("Peter")` fills `name` and lets the default of `thisIsUseless` apply. Named arguments can also skip an
+optional parameter in the middle; see [Named arguments](#named-arguments).
 
 ```sc
 func greet(name: string, thisIsUseless: bool = false) -> string {
@@ -117,12 +118,35 @@ func greet(name: string, greeting: string = "Morning", thisIsUseless: bool = fal
 }
 
 greet(name: "Peter"); // "Morning, Peter"
-greet(name: "Peter", greeting: "Evening");
+greet(greeting: "Evening", name: "Peter"); // "Evening, Peter"
 ```
 
-Named arguments may appear in any order, and trailing parameters with defaults may be left out. Omitting a parameter
-that comes before a supplied one is not supported yet. The written value is also what `@CallerArgumentExpression`
-receives, without the `name:` part.
+Named arguments bind to the parameter of that name. Named arguments may be written in any order, while positional
+arguments have to come before all named arguments. A named argument can omit an optional parameter anywhere in the
+list: in the example above `greet(name: "Peter")` leaves both optional parameters with their defaults. The same works
+for a required parameter after an optional one:
+
+```sc
+func scale(value: i32 = 1, factor: i32) -> i32 {
+    return value * factor;
+}
+
+scale(factor: 3);    // value uses 1, factor is 3
+scale(2, factor: 3); // value is 2, factor is 3
+```
+
+Arguments are still evaluated exactly once and in the order they are written, even when named arguments reorder them.
+Overloads are chosen using the names and types; a generic call can infer its type arguments from named arguments
+(`identity(value: 9)`), and a named `params` argument passes the whole array (`spread(values: [4, 5], prefix: 1)`).
+Named arguments work for free functions, constructors, instance and static methods, delegate calls and imported .NET
+members, including their optional parameters.
+
+The compiler reports unknown names (`No parameter named '...'`), a parameter given twice
+(`Parameter '...' is already given`), a missing required parameter (`Missing required argument '...'`), a positional
+argument after a named one (`A positional argument cannot follow a named argument`) and too many arguments
+(`Too many arguments for this function`). A method whose metadata does not provide parameter names reports
+`The function does not provide parameter names`. The written value is also what `@CallerArgumentExpression` receives,
+without the `name:` part.
 
 ### Caller information
 
@@ -158,7 +182,8 @@ a call may omit the trailing annotated parameter.
 
 A generic function can give its type parameters default type arguments; see [Generics](data-1/generics.md).
 
-Optional arguments have to be after mandatory arguments.
+Optional parameters do not have to come after mandatory ones, but a positional call has to supply every argument
+before the one it wants; named arguments can skip optional parameters (see [Named arguments](#named-arguments)).
 
 A function can also be overloaded. That means an other function that has the same same but different parameter types.
 

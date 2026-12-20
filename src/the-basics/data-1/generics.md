@@ -6,10 +6,11 @@ arguments are resolved at compile time and the members of the type are used with
 
 > **Status:** generic types can be used (`List<string>`, `Dictionary<string, i32>`, …), generic classes, structs and
 > interfaces (`class Box<T>`, `interface IBox<T>`) can be declared, and their type parameters can carry `where`
-> constraints. Generic functions and methods (including methods of .NET types such as `System.HashCode` and
-> `System.Array`) and generic mixins (`mixin Foo<T>`, `includes Foo<i32>`) are implemented. Generic unions are not
-> implemented yet; enums are intentionally not generic (see [Limits](#limits)). Nullable reference types and `notnull`
-> checking are planned (see ROADMAP).
+> constraints. Interface type parameters can be declared covariant or contravariant (`out T`, `in T`). Generic
+> functions and methods (including methods of .NET types such as `System.HashCode` and `System.Array`) and generic
+> mixins (`mixin Foo<T>`, `includes Foo<i32>`) are implemented. Generic unions are not implemented yet; enums are
+> intentionally not generic (see [Limits](#limits)). Nullable reference types and `notnull` checking are planned (see
+> ROADMAP).
 
 ## Instantiating a generic type
 
@@ -437,11 +438,117 @@ func equal(left: System.IEquatable<Point>, right: Point) -> bool
 A call through `System.IEquatable<Point>` dispatches to the implementing `Point.Equals`. See
 [Interfaces](../../extended/oop/interfaces.md) for the interface syntax.
 
+## Variance
+
+The type parameters of a generic interface can be marked covariant with `out` or contravariant with `in`. This is
+declaration-site variance: the modifier states how the interface may be converted when its type argument changes.
+
+- `out T` (covariant) allows an interface over a more specific reference type to be used as the same interface over a
+  more general one, for example `IProducer<Dog>` as `IProducer<Animal>`. The parameter may only appear in output
+  positions, such as return types and base interfaces.
+- `in T` (contravariant) allows the opposite conversion, for example `IConsumer<Animal>` as `IConsumer<Dog>`. The
+  parameter may only appear in input positions, such as method parameters.
+
+```scs
+public class Animal
+{
+}
+
+public class Dog : Animal
+{
+}
+
+public interface IProducer<out T>
+{
+    func Produce() -> T;
+}
+
+public interface IConsumer<in T>
+{
+    func Consume(value: T) -> string;
+}
+
+public class DogProducer : IProducer<Dog>
+{
+}
+
+implement DogProducer
+{
+    func Produce() -> Dog
+    {
+        return Dog::new();
+    }
+}
+
+public class AnimalConsumer : IConsumer<Animal>
+{
+    let Label: string;
+}
+
+implement AnimalConsumer
+{
+    constructor(label: string)
+    {
+        Label = label;
+    }
+
+    func Consume(value: Animal) -> string
+    {
+        return Label;
+    }
+}
+
+func animals() -> Animal
+{
+    let dogs: IProducer<Dog> = DogProducer::new();
+    let producers: IProducer<Animal> = dogs;
+    return producers.Produce();
+}
+
+func feedDog() -> string
+{
+    let general: IConsumer<Animal> = AnimalConsumer::new("consumed");
+    let specific: IConsumer<Dog> = general;
+    return specific.Consume(Dog::new());
+}
+```
+
+Variance also applies to imported runtime interfaces that declare it, so a `List<string>` is assignable to
+`IEnumerable<obj>` because `IEnumerable<out T>` is covariant:
+
+```scs
+import System.Collections.Generic;
+
+func asObjects() -> IEnumerable<obj>
+{
+    let strings: List<string> = List<string>::new();
+    strings.Add("value");
+    let objects: IEnumerable<obj> = strings;
+    return objects;
+}
+```
+
+Only interface type parameters may be variant. Writing `out` or `in` on a class, struct, mixin, function or method
+reports `Variance modifier '<out|in>' is only allowed on interface type parameters`.
+
+The compiler also checks where a variant parameter is used:
+
+- A covariant `out` parameter in an input position reports
+  `Invalid variance: type parameter 'T' is covariant and is used in an input position`.
+- A contravariant `in` parameter in an output position reports
+  `Invalid variance: type parameter 'T' is contravariant and is used in an output position`.
+- A variant parameter inside an invariant generic type, such as `IInvariant<T>`, reports
+  `Invalid variance: type parameter 'T' is used inside an invariant type`.
+
+Variance conversions only apply to reference type arguments; value types remain invariant. Generic delegates are not
+parsed yet, so variance is not supported on them or on generic unions.
+
 ## Limits
 
 - Generic declarations are supported for classes, structs, interfaces, functions and methods (`class Box<T>`,
-  `struct Pair<T>`, `interface IBox<T>`, `func Identity<T>(value: T) -> T`). Generic unions (`union Option<T>`) are
-  not implemented yet. Enums are intentionally not generic.
+  `struct Pair<T>`, `interface IBox<T>`, `func Identity<T>(value: T) -> T`). Variance modifiers (`out T`, `in T`) are
+  supported on interface type parameters only. Generic unions (`union Option<T>`) are not implemented yet. Enums are
+  intentionally not generic.
 - Type arguments are inferred from a known target type (variable declaration, return, assignment to a variable, field or
   property), from the arguments of a generic constructor (`Box::new("text")`), from a generic call's arguments, or from
   the expected parameter type when the call is an argument to another function or method. If none of these determines

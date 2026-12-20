@@ -92,8 +92,15 @@ func equal(left: System.IEquatable<Point>, right: Point) -> bool {
 }
 ```
 
+Type parameters can carry variance modifiers: `interface IProducer<out T>` is covariant and
+`interface IConsumer<in T>` is contravariant. A covariant interface may be widened from a derived type argument to a
+base type argument (`IProducer<Dog>` to `IProducer<Animal>`), a contravariant interface the other way round. The
+modifier is only valid when the parameter is used in matching positions. See
+[Generics](../../the-basics/data-1/generics.md#variance) for examples and diagnostics.
+
 A generic type of the runtime can also be widened to one of its generic interfaces; `List<string>` is usable as
-`IEnumerable<string>`. See [Generics](../../the-basics/data-1/generics.md) for the full usage syntax and current limits.
+`IEnumerable<string>` and, through covariance, as `IEnumerable<obj>`. See
+[Generics](../../the-basics/data-1/generics.md) for the full usage syntax and current limits.
 
 ## Exercices
 
