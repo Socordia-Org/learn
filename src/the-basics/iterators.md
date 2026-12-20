@@ -4,9 +4,10 @@ An iterator is a function that produces a sequence one value at a time instead o
 The body writes `yield return` for each value, and the compiler turns the function into a state machine that remembers
 where the last call stopped.
 
-> **Status:** iterators are available for free functions returning `IEnumerable<T>`, `IEnumerator<T>`, `IEnumerable` or
-> `IEnumerator`. They require language version 3 and target framework `net10.0` or later. Instance methods, generic
-> functions, lambdas and async iterators are not supported yet; see [Limits](#limits).
+> **Status:** iterators are available for free functions, instance methods, generic functions, generic instance methods,
+> and iterators on generic declaring types. They return `IEnumerable<T>`, `IEnumerator<T>`, `IEnumerable` or
+> `IEnumerator`, require language version 3, and target framework `net10.0` or later. Lambdas and async iterators are
+> not supported yet; see [Limits](#limits).
 
 ## `yield return`
 
@@ -77,6 +78,84 @@ func labels() -> IEnumerable
 }
 ```
 
+## Instance methods, generics and generic types
+
+An iterator can be an instance method. The generated state machine keeps the receiver, so instance fields and methods
+remain available across yields:
+
+```sc
+import System.Collections.Generic;
+
+class Counter
+{
+    let Value: i32;
+}
+
+implement Counter
+{
+    constructor(value: i32) {
+        self.Value = value;
+    }
+
+    func take(count: i32) -> IEnumerable<i32>
+    {
+        let mut remaining = count;
+        while remaining > 0 {
+            yield return self.Value;
+            self.Value = self.Value + 1;
+            remaining = remaining - 1;
+        }
+    }
+}
+```
+
+Generic functions and generic methods work as iterators too. The state machine carries the type parameters, including
+their constraints:
+
+```sc
+func repeat<T>(value: T, count: i32) -> IEnumerable<T>
+{
+    let mut index = 0;
+    while index < count {
+        yield return value;
+        index = index + 1;
+    }
+}
+```
+
+```sc
+func firstMatch<T>(values: T[], wanted: T) -> IEnumerable<T> where T : IComparable<T>
+{
+    for value in values {
+        if value.CompareTo(wanted) == 0 {
+            yield return value;
+        }
+    }
+}
+```
+
+Iterators declared on a generic class or struct are supported as well, and generic methods inside a generic type can
+combine both sets of type parameters:
+
+```sc
+class Box<T>
+{
+    let Value: T;
+}
+
+implement Box
+{
+    constructor(value: T) {
+        self.Value = value;
+    }
+
+    func values() -> IEnumerable<T>
+    {
+        yield return self.Value;
+    }
+}
+```
+
 ## `yield break`
 
 `yield break` ends the sequence early. The remaining statements in the iterator do not run, and the next `MoveNext`
@@ -111,8 +190,8 @@ The following cases are currently rejected by the compiler:
 - `yield` outside an iterator function, including inside a lambda
 - a return type other than `IEnumerable<T>`, `IEnumerator<T>`, `IEnumerable` or `IEnumerator`
 - `yield` in `try` blocks (and `try`/`finally` or `defer` across a yield)
-- `yield` in an `async` function, an instance method or a generic function
-- instance methods, `out` parameters and byref parameters in an iterator
+- `yield` in an `async` function
+- `out` parameters and byref parameters in an iterator
 - `yield return` without a value, or a `return` statement in an iterator
 
 Async iterators (`IAsyncEnumerable<T>`), PDB sequence points at yields and special editor hover/semantic handling for
