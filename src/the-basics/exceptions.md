@@ -3,9 +3,10 @@
 Exceptions report errors without threading an error value through every return type. Code throws an exception, and a
 matching `catch` block handles it. A `finally` block runs whether or not an exception was caught.
 
-> **Status:** `try`, `catch` and `finally`, multiple typed `catch` clauses, and `throw` of exception values are
-> implemented. Exception classes derive from `System.Exception`. Catch filters (`catch when`) and a bare `throw;`
-> rethrow are not implemented yet, and `throw` only accepts an exception type, not a string or number.
+> **Status:** `try`, `catch` and `finally`, multiple typed `catch` clauses, catch filters
+> (`catch (...) when (...)`), and `throw` of exception values are implemented. Exception classes derive from
+> `System.Exception`. A bare `throw;` rethrow is not implemented yet, and `throw` only accepts an exception type,
+> not a string or number.
 
 ## Throwing
 
@@ -50,9 +51,36 @@ func parse(age: i32) -> i32
 }
 ```
 
-Catch clauses are checked in the order they are written, and the first clause whose type matches wins. Put more
-specific exception types before `Exception` so they are not shadowed. The caught variable has the type of its clause,
-so members such as `e.Message` are available through it.
+Catch clauses are checked in the order they are written, and the first matching clause wins. A plain clause matches
+when its type fits; a filtered clause matches when the type fits and its filter returns `true`. Put more specific
+exception types before `Exception` so they are not shadowed. The caught variable has the type of its clause, so
+members such as `e.Message` are available through it.
+
+## Filtering with `when`
+
+A `catch` clause can carry a `when (...)` filter. The filter is a `bool` expression and the caught variable is
+available inside it:
+
+```sc
+import System;
+
+func load(retry: bool) -> none
+{
+    try {
+        fetch();
+    } catch (e: IOException) when (e.Message == "retry" && retry) {
+        println("retrying");
+    } catch (e: IOException) {
+        println("giving up: " + e.Message);
+    }
+}
+```
+
+When the exception type fits, the filter is evaluated once. If it returns `false`, the runtime keeps searching the
+remaining clauses with the original exception. The same happens if the filter itself throws an exception: that
+weird filter exception is swallowed and the search continues. Filters run while the runtime searches for a handler,
+before the stack unwinds and before inner `finally` blocks run. Without a matching type and a `true` filter the
+exception propagates.
 
 A `try` may have only `finally` and no `catch`:
 
@@ -74,6 +102,5 @@ blocks as each block is left.
 ## Limits
 
 - `catch` needs a typed exception variable: `catch (e: Exception)` works, an untyped `catch` is not supported yet.
-- Exception filters with `catch when (...)` are not implemented yet.
 - `throw;` without an expression (rethrow) is not parsed yet; write `throw e;` to throw a caught exception again.
 - Only values deriving from `System.Exception` can be thrown; string and numeric throws are rejected.
