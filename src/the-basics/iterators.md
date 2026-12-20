@@ -184,17 +184,23 @@ func take(values: i32[], max: i32) -> IEnumerable<i32>
 An exception thrown by the iterator body propagates to the code that is enumerating it. Values yielded before the
 exception are still delivered; the step that reaches the `throw` fails.
 
+## `try`, `finally` and `defer`
+
+An iterator may use `yield return` and `yield break` inside a `try` block. A `finally` block runs once when the
+sequence ends, whether by completion, `yield break`, an exception or `Dispose`; it does not run at every yield. `defer`
+lowers to the same cleanup and follows the same rules. `yield` inside a `catch` or `finally` block itself is rejected.
+
 ## Limits
 
 The following cases are currently rejected by the compiler:
 
 - `yield` outside an iterator function, including inside a lambda
 - a return type other than `IEnumerable<T>`, `IEnumerator<T>`, `IEnumerable` or `IEnumerator`
-- `yield` in `try` blocks (and `try`/`finally` or `defer` across a yield)
+- `yield` inside a `catch` or `finally` block
 - `out` parameters and byref parameters in an iterator
 - `yield return` without a value, or a `return` statement in an iterator
 
 Async iterators (`IAsyncEnumerable<T>` and `IAsyncEnumerator<T>`) use `async func` together with `yield return` and
 `yield break`; their syntax, `await for` consumption and `@EnumeratorCancellation` are covered in
-[Async/Await](async-await.md). PDB sequence points at yields and special editor hover/semantic handling for `yield`
-are planned, see the roadmap.
+[Async/Await](async-await.md). Debug builds emit PDB sequence points at yields, and the editor offers hover
+documentation and semantic highlighting for `yield`.

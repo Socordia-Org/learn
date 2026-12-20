@@ -108,6 +108,9 @@ async func numbers() -> IAsyncEnumerable<i32>
 The body starts lazily when enumeration begins, continues after each `yield return`, and each new enumeration starts
 from the beginning. `await` can be used between yields, and nested loops work as in synchronous iterators. `yield break`
 ends the sequence. An exception thrown by the body propagates to the consumer; values yielded before it are delivered.
+An async iterator may yield inside a `try` block. Its `finally` blocks run once when the sequence ends, breaks, throws,
+or is disposed with `DisposeAsync`; `await` inside `finally` is rejected. As in synchronous iterators, `yield` inside a
+`catch` or `finally` block itself is rejected.
 Instance async iterators keep the receiver and its fields, and generic async iterators carry their type parameters and
 constraints. An async iterator can consume another async sequence with `await for`:
 
@@ -147,5 +150,6 @@ argument is kept when the consumer passes no token; a non-default token from `Wi
 
 ### Limits
 
-The compiler rejects an async iterator with an unsupported return type, a missing `yield`, an `out` parameter, or a
-`yield` inside a `try` block. See [Iterators](iterators.md) for the synchronous iterator syntax and its limits.
+The compiler rejects an async iterator with an unsupported return type, a missing `yield`, an `out` parameter,
+`yield` inside a `catch` or `finally` block, or `await` inside `finally`. See [Iterators](iterators.md) for the
+synchronous iterator syntax and its limits.
