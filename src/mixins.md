@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs, interfaces, enums and unions; an `implement … includes …` block works for declared types, enums and types of another assembly (see [Using a mixin](#using-a-mixin)). The template language runs at compile time and includes type conditions, `$if`/`$when`/`$else`, compile-time variables, member loops for fields, properties, methods, parameters, constructors, indexers, annotations and constants, loop filters and ordering, name transforms, `$init`, `$gensym`, and `$rule`/`$code` with category and interface fallbacks. `requires` checks interfaces and member signatures, `$fields` and `$properties` also read types of referenced assemblies from metadata, and `where` constraints on generic mixin type parameters are checked. The editor completes mixins after `includes` and after the name of a class, struct, interface, enum or union declaration, filtered by the target kind. Inside a mixin it completes template directives, loops, predicates, values and transforms, loop options, rule selectors, `for` target kinds and `requires` member keywords; hover documents those tokens, and the highlighting colors them. A mixin name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `$quote`/`$splice`, static-member-specific loops, record-specific mixin behavior, generated-code preview and template debugging tooling, and `$doc` comments (see [Limits](#limits)). The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs, interfaces, enums and unions; an `implement … includes …` block works for declared types, enums and types of another assembly (see [Using a mixin](#using-a-mixin)). The template language runs at compile time and includes type conditions, `$if`/`$when`/`$else`, compile-time variables, member loops for fields, properties, methods, parameters, constructors, indexers, annotations and constants, loop filters and ordering, name transforms, `$init`, `$gensym`, and `$rule`/`$code` with category and interface fallbacks. `requires` checks interfaces and member signatures, `$fields` and `$properties` also read types of referenced assemblies from metadata, and `where` constraints on generic mixin type parameters are checked. The editor completes mixins after `includes` and after the name of a class, struct, interface, enum or union declaration, filtered by the target kind. Inside a mixin it completes template directives, loops, predicates, values and transforms, loop options, rule selectors, `for` target kinds and `requires` member keywords; hover documents those tokens, and the highlighting colors them. A mixin name jumps to the declaration, and a member generated from a library mixin jumps to its original declaration in a read-only virtual document. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `$quote`/`$splice`, static-member-specific loops, generated-code preview and template debugging tooling, and `$doc` comments (see [Limits](#limits)). The implemented parts are recorded in `docs/implemented.md`.
 
 ## Using a mixin
 
@@ -575,8 +575,13 @@ generated members live in the types that include the mixin, and it is marked wit
 `Socordia.Core.CompilerService`. The attribute carries the kinds of the `for` clause as `MixinKinds`, and `Any` when
 the declaration names none.
 
-The declaration's source still travels in the library's `MacroLibAttribute`, so the expansion can run in a compilation
-that only references the library. The type is what a tool reads: an `includes` clause offers the mixins of the
+A jump to the declaration of a library mixin's generated member opens a read-only virtual document with the mixin's
+original declaration and lands on the member's name. If the library carries no declaration source, hover still names
+the mixin and the jump stays empty.
+
+The declaration's source is stored in the mixin's template, which the mixin's type carries in `Describe()`, so a
+compilation that only references the library can expand it. The library's `MacroLibAttribute` is left to macros and no
+longer contains mixin declarations. The type is what a tool reads: an `includes` clause offers the mixins of the
 referenced libraries from it, narrowed to the kinds that fit the type it belongs to.
 
 ## Diagnostics
@@ -963,11 +968,11 @@ Still missing: the `ignore_fields: bool` parameter of `Serialize`.
 
 ## Mixins from a library
 
-A mixin is source, not metadata, because the generated members depend on the target type. The declaration therefore travels the same way a macro does: the source of the mixin is stored in the assembly, in the string of the assembly-level `MacroLibAttribute`, and a program that references the library reads the declarations from it. A mixin declared in a referenced library is used exactly like a local one — `public class Point includes Equality` works without compiling the library's sources again.
+A mixin is expanded from its template, because the generated members depend on the target type. A library's mixin declaration type carries that template in `Describe()`, including the original declaration source. A program that references the library reads the template from its metadata and expands it: a mixin declared in a referenced library is used exactly like a local one — `public class Point includes Equality` works without compiling the library's sources again.
 
-Only macros and mixins are stored. The units, rules and types of the library are compiled into its metadata already, so they are not part of that source.
+Only mixins are stored in their declaration types; macros stay in the assembly-level `MacroLibAttribute`. The units, rules and types of the library are compiled into its metadata already, so they are not part of either source.
 
-The editor reads the same string, so `includes Equality` is known while you type and not reported as an unknown mixin. Hovering a member that a mixin generated shows its signature and where it came from:
+The editor reads the same templates, so `includes Equality` is known while you type and not reported as an unknown mixin. Hovering a member that a mixin generated shows its signature and where it came from:
 
 ```text
 func Equals(other: Point): bool
@@ -975,7 +980,7 @@ func Equals(other: Point): bool
 From mixin `Equality`
 ```
 
-A jump to the definition needs a file to open. For a mixin declared in your own project — in the same document or in another one that is open — the jump lands on the member inside the mixin, and the name in `includes` lands on the mixin declaration. For a mixin of a library that is not the case: its source lives in the assembly, so there is nothing the editor could open and the jump stays empty. Hover still names the mixin.
+A jump to the definition needs a source to open. For a mixin declared in your own project — in the same document or in another one that is open — the jump lands on the member inside the mixin, and the name in `includes` lands on the mixin declaration. For a mixin of a library, the editor opens a read-only virtual document containing the mixin's original declaration and lands on the member's name inside it. If the library carries no declaration source, there is nothing to open and the jump stays empty; hover still names the mixin.
 
 ## Editor support
 
@@ -1011,11 +1016,13 @@ or check whether a particular loop applies to the target type.
 ## Limits
 
 - A mixin adds members to the type it is applied to. It cannot replace the type or change its base class.
-- `for`, `requires` and compile-time logic are checked at compile time only; nothing about a mixin survives into the
-  assembly except the members it generated.
+- `for`, `requires` and compile-time logic are checked at compile time. The generated members and the template, with
+  its declaration source, survive in the assembly; the compile-time logic itself does not run at runtime.
 - There is no `$quote`/`$splice` AST splicing yet; generated code is assembled from source text and placeholders.
   Hygiene is limited to `$gensym` and explicit local names.
-- Static-member-specific loops and record-specific mixin behavior are not implemented; `$constants` covers constant
-  fields, enum members and union case types.
+- Static-member-specific loops are not implemented; `$constants` covers constant fields, enum members and union case
+  types.
+- Record-specific mixin behavior is not planned. The standard `Record` mixin and the ordinary mixin constructs cover
+  types that include it.
 - There is no generated-code preview, generated-code lens, unused-rule diagnostic or template debugger yet.
 - `$doc` comments with placeholders and documentation generated from a mixin description are not implemented.
