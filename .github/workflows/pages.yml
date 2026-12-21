@@ -60,7 +60,7 @@ jobs:
           mkdir -p book/html/downloads
           cp book/epub/Socordia.epub book/html/downloads/socordia.epub
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: book/html
 
