@@ -331,7 +331,7 @@ An `implement` block can also name mixins in an `includes` clause, including for
 An example of an expandable implement block:
 ```sc
 implement u8..u64, string {
-    public static function printValue(src: SELF) {
+    public static func printValue(src: SELF) {
         print(src);
     }
 }
