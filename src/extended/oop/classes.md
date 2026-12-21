@@ -316,7 +316,7 @@ the same way: `super.Field` reads a base field, `super.Property` calls the base 
 error.
 
 ## The implement construct
-The `implement` block seperates data from functionality. So if you want to add functions to a type you can use the implement block. This language feature can also be used to extend existing types from other assemblys. This are called `extension functions`.
+The `implement` block separates data from functionality. Use it to add functions and properties to a type. It can also extend existing types from other assemblies; the functions and properties added this way are called `extension members` (`extension methods` and `extension properties`).
 
 The structure of an implement block:
 ```ebnf
@@ -326,7 +326,7 @@ The structure of an implement block:
 
 The implement block can also be used to save code. If you use a typerange instead a typename all functions will be expanded to all types of the range. To use the expanded type in the function you can use the `SELF` type.
 
-An `implement` block can also name mixins in an `includes` clause, including for a type of another assembly: `implement System.ValueTuple<T1, T2> includes Deconstruct<T1, T2>;`. See [Mixins](../../mixins.md) for what a mixin can add to a type of another assembly and what it cannot.
+An `implement` block can also name mixins in an `includes` clause, including for a type of another assembly: `implement System.ValueTuple<T1, T2> includes Deconstruct;`. See [Mixins](../../mixins.md) for what a mixin can add to a type of another assembly and what it cannot.
 
 An example of an expandable implement block:
 ```sc
@@ -339,9 +339,10 @@ implement u8..u64, string {
 
 ### Extension methods
 
-An `implement` block for a type declared in another assembly adds extension methods instead of members. Each function
-becomes a static method of the current assembly whose first parameter is the receiver, so the receiver comes before the
-function's own parameters. Calling it as a method on a value reaches it when the type has no member of that name:
+An `implement` block for a type declared in another assembly adds extension members instead of members on the type.
+Each function becomes a static method of the current assembly whose first parameter is the receiver, so the receiver
+comes before the function's own parameters. Calling it as a method on a value reaches it when the type has no member
+of that name:
 
 ```sc
 implement System.String {
@@ -365,7 +366,28 @@ func main() {
 The same works for primitives and .NET generic types, such as `implement i32 { func Doubled() -> i32 { return self * 2; } }`.
 Unbound type names in the type after `implement` become type parameters of the extension: an
 `implement System.ValueTuple<A, B>` with `func Swap() -> (B, A) { return (self.Item2, self.Item1); }` gives a
-`pair.Swap()` method. A block for a foreign type cannot add fields or properties, only functions.
+`pair.Swap()` method.
+
+A property in an `implement` block for a foreign type becomes an extension property. It has no backing field on the
+foreign type, so it needs its type and at least one accessor with a body. Reading `value.Name` calls its getter and
+assigning `value.Name = ...` calls its setter:
+
+```sc
+implement System.String {
+    prop Shouted: string {
+        get { return self.ToUpper(); }
+    }
+}
+
+func main() {
+    let text = "hi";
+    println(text.Shouted); // HI
+}
+```
+
+A block for a foreign type cannot add fields, only functions and properties. The members of an `implement` block for
+an enum are extension members too, even when the enum is declared in the same assembly; see
+[Enumerations](../../the-basics/data-1/enums.md#members-with-implement).
 
 An extension method is only visible in a document that imports the namespace of the holder, or in the document that
 contains the `implement` block itself. A holder from a referenced assembly is reached through its namespace; the holders

@@ -6,8 +6,9 @@ The structure of a variable of array type:
 
 ```ebnf
 <array_type> ::= <typename> "[" ","* "]"
-<expression_list> ::= <expression> "," <expression_list> | <expression>
-<array_expression> ::= "[" <expression_list> "]"
+<array_entry> ::= <expression> | ".." <expression>
+<expression_list> ::= <array_entry> "," <expression_list> | <array_entry>
+<array_expression> ::= "[" (<expression_list>)? "]"
 ```
 
 Simple Example:
@@ -48,6 +49,36 @@ To declare a n-dimensional array:
 let matrix : i32[,] = [[0, 1], [1, 0]];
 let element = matrix[0, 0];
 ```
+
+## Spread
+
+A `..` in front of an expression spreads the elements of a sequence into an array literal. Entries are evaluated from
+left to right, and a spread source is evaluated once and enumerated completely before the next entry. Single values
+and any number of spreads can be mixed:
+
+```sc
+let first = [1, 2];
+let second = [3, 4];
+let all: i32[] = [0, ..first, ..second, 99];
+let values = [..(1..4), 10]; // 1, 2, 3, 4, 10
+```
+
+The spread source must be a one-dimensional array or an `IEnumerable<T>`, such as a range. An empty source adds
+nothing. The result is a new materialized array, independent of the sources; changing it does not change the arrays
+that were spread. Multidimensional arrays and async sequences cannot be spread.
+
+`1..4` without a leading spread is a range. To spread a range, put it in parentheses after `..`, as in
+`[..(1..4)]`.
+
+When the array type is written out, each value and each spread element is converted to the target element type:
+
+```sc
+let small: i32[] = [1, 2];
+let values: i64[] = [0, ..small, 3];
+```
+
+Without a target type, the element type is inferred from all scalar and spread entries. When the entries do not have
+a common element type, write the array type explicitly; incompatible element types are reported as an error.
 
 ## Exercises
 

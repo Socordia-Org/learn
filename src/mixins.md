@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs and interfaces, the compiler adds the members of a mixin to the type that includes it, and an `implement … includes …` block works as well — also on a type of another assembly (see [Using a mixin](#using-a-mixin)). `$fields` and `$properties` are available, and `where` constraints on generic mixin type parameters are checked. The editor completes the mixins of the project after `includes`, hover shows the mixin, and its name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `includes` on `union` and `enum` and member requirements in `requires` (see below). The work is tracked in the roadmap under `Phase 13 – Mixins`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs, interfaces, enums and unions; an `implement … includes …` block works for declared types, enums and types of another assembly (see [Using a mixin](#using-a-mixin)). The template language runs at compile time and includes type conditions, `$if`/`$when`/`$else`, compile-time variables, member loops for fields, properties, methods, parameters, constructors, indexers, annotations and constants, loop filters and ordering, name transforms, `$init`, `$gensym`, and `$rule`/`$code` with category and interface fallbacks. `requires` checks interfaces and member signatures, `$fields` and `$properties` also read types of referenced assemblies from metadata, and `where` constraints on generic mixin type parameters are checked. The editor completes mixins after `includes` and after the name of a class, struct, interface, enum or union declaration, filtered by the target kind. Inside a mixin it completes template directives, loops, predicates, values and transforms, loop options, rule selectors, `for` target kinds and `requires` member keywords; hover documents those tokens, and the highlighting colors them. A mixin name jumps to the declaration. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `$quote`/`$splice`, static-member-specific loops, record-specific mixin behavior, generated-code preview and template debugging tooling, and `$doc` comments (see [Limits](#limits)). The work is tracked in the roadmap under `Phase 13 – Mixins`.
 
 ## Using a mixin
 
@@ -15,7 +15,8 @@ public class Point includes Equality, Hashing {
 }
 ```
 
-After `includes`, the editor suggests mixins from open files and referenced libraries, filtered by the kind of target type.
+After `includes` — and right after the name of a class, struct, interface, enum or union declaration — the editor
+suggests mixins from open files and referenced libraries, filtered by the kind of target type.
 
 The class now has the equality and inequality operators and a hash function, all generated from the two fields. Inheritance stays untouched: `Point` gets no base class from a mixin.
 
@@ -39,30 +40,62 @@ implement Point includes Equality;
 The `implement` block can also include a mixin on a type of another assembly:
 
 ```sc
-mixin Deconstruct<T1, T2> for class, struct
-{
-    implement SELF
-    {
-        func Deconstruct(out item1: T1, out item2: T2)
-        {
-            item1 = self.Item1;
-            item2 = self.Item2;
+implement System.ValueTuple<T1, T2> includes Deconstruct;
+```
+
+The mixin is expanded into the foreign type like into a local one, and the generated members become extension
+members of that type. A type that is not declared in the compilation is described from the metadata of its assembly:
+its public instance fields and properties are available to `$fields` and `$properties`, with generic type arguments
+substituted into their types. The public fields of `System.ValueTuple` count as properties as well, so the standard
+`Deconstruct` mixin sees `Item1` and `Item2` and gives the tuple `Deconstruct(out __Item1: T1, out __Item2: T2)`.
+
+The resolved type must match the `for` clause of the mixin: class, struct, union, enum and interface are checked
+against the runtime type it resolves to (`System.ValueTuple` is a struct, `System.DayOfWeek` an enum). Generic mixins
+and generic targets work, as the example shows. A mixin without a `for` clause fits every kind, foreign types
+included.
+
+An `implement` block on a type of another assembly can add functions and properties; a property needs its type and at
+least one accessor with a body because the foreign type has no field to store a value. A mixin that adds a field, an
+interface or an annotation still needs a declaration in the same compilation:
+
+- `Mixin 'Freezable' adds the field '__frozen', which needs the declaration of 'System.ValueTuple'.`
+- `Mixin 'Marker' adds interfaces or annotations, which need the declaration of 'System.ValueTuple'.` — a mixin that only implements an interface or carries an annotation has nothing to copy into a foreign type.
+
+The kind check uses the same message as for a local type: `Mixin 'Equality' cannot be used on struct 'System.ValueTuple', it fits class and struct.`
+
+An enum is a mixin target as well. It can name mixins in its own declaration or receive them through `implement`:
+
+```sc
+public enum Day {
+    Monday,
+    Saturday,
+    Sunday
+}
+
+public mixin Weekend for enum {
+    implement SELF {
+        func IsWeekend() -> bool {
+            return self == Day::Saturday || self == Day::Sunday;
         }
     }
 }
 
-implement System.ValueTuple<T1, T2> includes Deconstruct<T1, T2>;
+implement Day includes Weekend;
+
+let weekend = Day::Sunday.IsWeekend();
 ```
 
-The mixin is expanded into the foreign type like into a local one, and the generated members become extension members of that type. The resolved type must match the `for` clause of the mixin: class, struct, union, enum and interface are checked against the runtime type it resolves to (`System.ValueTuple` is a struct, `System.DayOfWeek` an enum). Generic mixins and generic targets work, as the example shows. A mixin without a `for` clause fits every kind, foreign types included.
+The functions and properties a mixin generates for an enum become extension members, like members written in an
+`implement` block for an enum: the enum type itself receives no methods. A declared enum can use `enum Day includes
+Weekend { … }` as well as `implement Day includes Weekend;`. An annotation in the mixin is attached to the enum; an
+enum cannot store fields or implement interfaces, so a mixin that adds a field or an interface is an error:
 
-An `implement` block on a type of another assembly can add functions only. A mixin that adds a field, an interface or an annotation needs a declaration in the same compilation:
+- `Mixin 'Identified' adds the field 'Id' to enum 'Color', which an enum cannot have.`
+- `Mixin 'Disposable' adds interfaces to enum 'Color', which an enum cannot implement.`
 
-- `Mixin 'Freezable' adds the field '__frozen', which needs the declaration of 'System.ValueTuple'.`
-- `Mixin 'Marker' adds interfaces or annotations, which need the declaration of 'System.ValueTuple'.` — a mixin that only implements an interface or carries an annotation has nothing to copy into a foreign type.
-- A mixin that reads `$fields` or `$properties` is reported too, because there is no declaration whose members could be repeated: `Mixin 'Equality' reads the fields of 'System.ValueTuple', which needs the declaration of that type in the same compilation.` For a mixin that uses `$properties` the message names properties instead: `Mixin 'Deconstruct' reads the properties of 'System.ValueTuple', …` — which is why the example above writes its own `Deconstruct` mixin: the standard one builds on `$properties`.
-
-The kind check uses the same message as for a local type: `Mixin 'Equality' cannot be used on struct 'System.ValueTuple', it fits class and struct.`
+A mixin for an enum should list `enum` in its `for` clause; a mixin without a `for` clause fits enums too. On a foreign
+enum the runtime kind is checked against the `for` clause, so `for enum` accepts `System.DayOfWeek` and `for class` is
+rejected.
 
 ## Defining a mixin
 
@@ -98,7 +131,8 @@ The parts of a declaration, in order:
 | `mixin Name` | The name the `includes` clause uses. |
 | `(parameter: type = default, …)` | Optional. Compile-time arguments, like a macro takes. |
 | `for class, struct` | Optional. The kinds of type the mixin fits. Without it the mixin fits every kind. |
-| `requires IComparable` | Optional. Interfaces the target must already implement. |
+| `requires IComparable` | Optional. Interfaces and member signatures the target must already provide. |
+| `requires func Clone() -> Self, prop Count: i32, let Value: string` | Optional member requirements. |
 | `includes Equality, Hashing` | Optional. Other mixins whose members this mixin brings along. |
 | `{ … }` | The declarations the mixin adds to the target. |
 
@@ -195,7 +229,7 @@ public mixin Hashing for class, struct {
 }
 ```
 
-For a type with the fields `X` and `Y` this generates two assignments, one for `X` and one for `Y`. `$fields` is what makes a single `Equals`, `CompareTo` or `GetHashCode` work for every type that includes the mixin.
+For a type with the fields `X` and `Y` this generates two assignments, one for `X` and one for `Y`. `$fields` is what makes a single `Equals`, `CompareTo` or `GetHashCode` work for every type that includes the mixin. For a type of a referenced assembly, `$fields` reads its public instance fields from metadata.
 
 A separator between the repetitions turns the block into a list. It stands in parentheses after the marker, so `$fields(", ") { $field }` becomes `X, Y`, which a call or an array can take:
 
@@ -237,6 +271,103 @@ For a type with the properties `X` and `Y` this generates two assignments, one f
 
 `$properties` sees the properties of the target — including the ones its `implement` blocks declare — and the ones another mixin of the same `includes` clause declares, also when that mixin writes them inside `implement SELF`. A property a mixin declares and another mixin reads is therefore found whichever order the `includes` clause puts them in. `self.$property` reads the property through its getter and writes it through its setter. `$elementType` is the element type of an array property; for every other property it is the declared type itself.
 
+For a type of a referenced assembly, `$properties` also sees its public instance fields from metadata; they count as
+properties. A `ValueTuple<T1, T2>` therefore has the properties `Item1` and `Item2` for a mixin such as `Deconstruct`,
+although the tuple declares them as fields. For a declared class, fields remain the targets of `$fields` only.
+
+### Compile-time logic and conditions
+
+A mixin can keep or remove code for a target, and build code from the members the target already has. Conditions are
+written with `$if`, `$when` or `$else`:
+
+```sc
+public mixin Kind for class {
+    implement SELF {
+        func Kind() -> i32 {
+            let mut result = 2;
+            $if $type.StartsWith("Pt") { result = 1; }
+            $else if $has(field, Id) { result = 3; }
+            return result;
+        }
+    }
+}
+
+public class PtBox includes Kind { }
+public class Other includes Kind { }
+```
+
+`PtBox.Kind()` returns `1`. `$type` is the target type name: for a declared class it is the class name, and for a
+foreign type it is the name written after `implement` (`implement System.DayOfWeek includes …`), so a prefix may be a
+namespace or the beginning of a type name. `$type.StartsWith("…")` remains the common type-name test, but conditions
+can be any compile-time expression.
+
+#### Conditions and values
+
+- `$if <condition> { … }`, `$when <condition> { … }`, `$else if <condition> { … }` and `$else { … }` choose one branch.
+  Only the first matching branch is rendered.
+- `$let name = <expression>;` stores a compile-time value; `$const` does the same and marks it constant. Read a
+  variable or mixin parameter as `$name`. A `const` variable cannot be reassigned.
+- Values are strings, booleans and numbers. The operators are `!`, `&&`, `||`, `==`, `!=`, `<`, `<=`, `>`, `>=`, `+`,
+  `-`, `*`, `/` and `%`. String members are `StartsWith`, `EndsWith`, `Contains`, `ToUpper`, `ToUpperInvariant`,
+  `ToLower`, `ToLowerInvariant`, `Trim`, `Replace` and `Length`.
+- Predicates inspect the target and its members: `$has(field, X)`, `$has(property, X)`, `$has(method, X)`,
+  `$has(parameter, X)`, `$has(constructor, X)`, `$has(indexer, X)`, `$has(annotation, X)` and
+  `$has(constant, X)` (singular and plural kind names both work); `$hasAnnotation(Name)`, `$implements(IFoo)`,
+  `$is(class)` / `$is(struct)` / `$is(enum)` / `$is(union)` / `$is(interface)` and `$param(Name)`.
+  `$fields()`, `$properties()`, `$methods()`, `$constructors()`, `$annotations()` and `$constants()` return the count.
+- `$type`, `$target`, `$kind`, `$targetName` and mixin parameters are available anywhere a value is expected.
+
+#### Member loops
+
+A loop repeats its body once per matching member. The loop markers are `$fields`, `$properties`, `$methods`,
+`$parameters`, `$constructors`, `$indexers`, `$annotations` and `$constants`. Inside the body the current member is
+available as `$field`, `$property`, `$method`, `$parameter`, `$constructor`, `$indexer`, `$annotation` or
+`$constant`; the common variables are `$name`, `$type` (also `$memberType`), `$kind`, `$index`, `$count`, `$first`,
+`$last`, `$isStatic`, `$isReadOnly` and `$annotations`.
+
+```sc
+public mixin Listing for class {
+    $fields(where: $name != "X", order: $name, descending: true) {
+        let Extra$name: i32;
+    }
+}
+```
+
+A loop accepts a separator as its first argument or in the option list: `$fields(", ") { $name }` becomes `X, Y`.
+The named options are `where:`, `order:`, `descending:` and `separator:`. `where` filters the members, `order` sorts
+by the expression it names (lexicographically for text), and `descending: true` reverses that order. `$parameters`
+loops the parameters of the enclosing method when it is inside one, otherwise the parameters of the target.
+
+#### Transformations
+
+A value can be transformed with `|` or called as a function: `$field|pascal` and `$pascal($field)` are the same.
+The transforms are `upper`, `lower`, `pascal`, `camel`, `snake`, `prefix(...)`, `suffix(...)`, `concat(...)`,
+`length`, `trim`, `replace(from, to)` and `gensym`. `$gensym(name)` appends a counter that is unique for each
+expansion, so generated locals and temporaries do not collide:
+
+```sc
+public mixin Fresh for class {
+    implement SELF {
+        func Get() -> string { return $gensym(temp); }
+    }
+}
+```
+
+#### `$init`
+
+`$init` generates a constructor around its block. An optional header before the block becomes the parameter list:
+
+```sc
+public mixin Auto for class {
+    $init {
+        $fields { self.$name = $name; }
+    }
+}
+```
+
+`$init(x: i32) { … }` generates `constructor(x: i32) { … }`. The block is rendered with the same placeholders and
+loops as the rest of the mixin; the target's own fields are not initialized automatically.
+
 ### `$rule` and `$code`
 
 A mixin that reads the fields of its target often has to do something different for a field of every type: an `i32`
@@ -269,9 +400,14 @@ so it never becomes a member of the target.
 |---|---|
 | `$rule(side, …)` | The side. It is a free name: `write` and `read` are what `Packable` uses, a mixin can pick any name and is not tied to an I/O concept. |
 | `i32`, `string`, … | A declared type the rule applies to, written as the field declaration writes it. |
+| `*:IFoo` | A type that implements the interface `IFoo`. |
+| `?class`, `?struct`, `?enum`, `?union`, `?interface` | A target of that kind. |
 | `*[]` | Every array. |
-| `*` | Every type that no exact name and no `*[]` matched. |
+| `*` | Every type that no more specific selector matched. |
 | `{ … }` | The code the rule contributes. It may use `$value`, `$field`, `$fieldType`, `$property`, `$propertyType` and `$elementType`. |
+
+Type arguments are scanned with balanced brackets, so a nested generic type such as `Dictionary<string, i32>` stays one
+rule type instead of being split at its comma.
 
 The parser reads a `$`-placeholder at a member position as a skipped declaration, so the mixin stays parseable without
 the parser knowing what a rule is. The expander reads the rules from the source text of the mixin.
@@ -283,11 +419,16 @@ repeats for — a field or a property. `$value` in the body stands for that expr
 with a *value*, not with one member in particular — the same rule serves a field, a property and the element of an
 array.
 
-The match is fixed and takes the first hit:
+The rule with the highest specificity wins:
 
-1. an exact type name (`i32`, `string`, `Point`),
-2. `*[]` when the field is an array,
-3. `*` for every other type.
+1. an exact type name (`i32`, `string`, `Point`, `Dictionary<string, i32>`),
+2. `*:IFoo` when the member's type implements `IFoo`,
+3. a target kind (`?class`, `?struct`, `?enum`, `?union`, `?interface`),
+4. `*[]` when the field is an array,
+5. `*` for every other type.
+
+If two rules tie at the highest specificity, the expansion reports an ambiguity instead of picking one:
+`Mixin 'Texted' has more than one 'text' rule that fits the type 'Point' of field 'X' on 'Thing'.`
 
 Inside the body of a `*[]` rule the element type becomes the declared type for a nested `$code`, so a field of type
 `Size[]` reaches the `*` rule of `Size` — that is how `Packable` packs an array of packable values:
@@ -332,7 +473,29 @@ text says `"number"` instead — both use the same mechanism.
 
 ### `for` and `requires`
 
-`for` limits the kinds of type a mixin can be applied to, so a mixin that generates fields cannot be put on an `enum` by accident. `requires` names the interfaces the target must already implement, so a mixin that needs `IComparable` can demand it instead of assuming it. Member requirements — demanding a member with a given signature — are not parsed yet; only interfaces are.
+`for` limits the kinds of type a mixin can be applied to (`class`, `struct`, `union`, `enum`, `interface`), so a mixin
+that generates fields cannot be put on an `enum` by accident. Without it the mixin fits every kind.
+
+`requires` states what the target must provide before the mixin is applied. A clause can mix interfaces and member
+requirements, separated by commas:
+
+```sc
+public mixin Named requires IComparable, func Clone() -> Self, prop Count: i32, let Value: string;
+```
+
+- An interface requirement (`IComparable`) must be implemented by the target, either directly or through a mixin
+  added in the same `includes` clause.
+- `func Name(parameters) -> Type` requires a function with that name, parameter types and return type. Parameter
+  names are not compared; parameter types and count are.
+- `prop Name: Type` requires a property with that name and type.
+- `let Name: Type` requires a field with that name and type.
+- `Self` and `SELF` in a requirement type stand for the target type, so `func Clone() -> Self` matches a member
+  returning the class name.
+- A member generated by another mixin in the same expansion satisfies a requirement; the order of the `includes`
+  clause does not matter.
+- The check runs once per applied mixin at compile time. A missing interface reports
+  `Mixin 'Equality' requires 'IComparable', which 'Point' does not implement.`; a missing member reports
+  `Mixin 'Named' requires 'prop Count: i32', which 'Person' does not provide.`
 
 ## Grammar
 
@@ -342,14 +505,19 @@ text says `"number"` instead — both use the same mechanism.
 <mixin_target>       ::= "class" | "struct" | "union" | "enum" | "interface"
 <mixin_target_list>  ::= <mixin_target> "," <mixin_target_list> | <mixin_target>
 <mixin_requirement>  ::= <typename_list> ";"
+                       | "func" <name> "(" <parameters> ")" ("->" <type>)? ";"
+                       | "prop" <name> ":" <type> ("{" <any_token>* "}")? ";"
+                       | "let" <name> ":" <type> ";"
+<mixin_requirement_list> ::= <mixin_requirement> ("," <mixin_requirement>)* ";"
 <mixin_member>       ::= <annotation> | "implements" <typename_list> ";" | <implement_block>
                        | <field> | <property> | <function> | <mixin_rule>
+                       | <mixin_logic>
 
 <mixin_type_parameters> ::= "<" <name> ("," <name>)* ">"
 
 <mixin_declaration>  ::= <modifiers> "mixin" <name> <mixin_type_parameters>?
                          ("(" <mixin_parameters> ")")?
-                         ("for" <mixin_target_list>)? ("requires" <mixin_requirement>)*
+                         ("for" <mixin_target_list>)? ("requires" <mixin_requirement_list>)*
                          ("includes" <mixin_list>)?
                          "{" <mixin_member>* "}"
 
@@ -357,15 +525,29 @@ text says `"number"` instead — both use the same mechanism.
 <mixin_list>         ::= <mixin_reference> "," <mixin_list> | <mixin_reference>
 <includes_clause>    ::= "includes" <mixin_list>
 
-<mixin_rule>         ::= "$rule" "(" <name> "," <typename_list> ")" "{" <any_token>* "}"
+<mixin_rule>         ::= "$rule" "(" <name> "," <rule_selector> ("," <rule_selector>)* ")" "{" <any_token>* "}"
+<rule_selector>      ::= <typename> | "*:" <typename> | "?" <mixin_target> | "*[]" | "*"
 <field_code>         ::= "$code" "(" <name> "," <expression> ")"
+<mixin_logic>        ::= "$let" <name> "=" <expression> ";"
+                       | "$const" <name> "=" <expression> ";"
+                       | ("$if" | "$when") <expression> "{" <any_token>* "}"
+                       | "$else" ("if" | "when")? <expression>? "{" <any_token>* "}"
+                       | "$init" <parameters>? "{" <any_token>* "}"
+                       | "$" <loop_kind> <loop_options>? "{" <any_token>* "}"
+                       | "$" <transform> "(" <expression> ("," <expression>)* ")"
+<loop_kind>          ::= "fields" | "properties" | "methods" | "parameters" | "constructors"
+                       | "indexers" | "annotations" | "constants"
+<loop_options>       ::= "(" (<string> | <loop_option> ("," <loop_option>)*) ")"
+<loop_option>        ::= ("where" | "order" | "descending" | "separator") ":" <expression>
 
-<placeholder>        ::= "$fields" ("(" <string> ")")? "{" <any_token>* "}"
-                       | "$properties" ("(" <string> ")")? "{" <any_token>* "}"
-                       | <mixin_rule> | <field_code> | "$" <name>
+<placeholder>        ::= "$field" | "$property" | "$name" | "$type" | "$memberType" | "$kind" | "$index"
+                       | "$count" | "$first" | "$last" | "$isStatic" | "$isReadOnly" | "$annotations"
+                       | "$value" | "$elementType" | "$" <name> ("|" <transform> ("(" <arguments> ")")?)?
 ```
 
-The `includes` clause belongs in the declaration of a class, struct, union, enum and interface, and in an `implement` block. Today `class`, `struct` and `interface` read it, an `implement` block also reads it for a type of another assembly, and `union` and `enum` follow.
+The `includes` clause belongs in the declaration of a class, struct, union, enum and interface, and in an `implement`
+block. `class`, `struct`, `interface`, `enum` and `union` all read it, and an `implement` block also reads it for an
+enum or a type of another assembly.
 
 ## How a mixin is expanded
 
@@ -374,7 +556,7 @@ The expansion runs after parsing and before the macros, so the generated members
 1. **Collect.** Every `mixin` of the compilation is collected by name, including the mixins of the referenced libraries.
 2. **Resolve.** A name in an `includes` clause is looked up. An unknown name is an error.
 3. **Bind.** The arguments are evaluated at compile time and checked against the parameters.
-4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, every `$fields` block repeated once per field, every `$properties` block repeated once per property, and every `$code` replaced by the rule of that member's declared type.
+4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, compile-time variables and `$if`/`$when`/`$else` conditions evaluated, every member loop (`$fields`, `$properties`, `$methods`, `$parameters`, `$constructors`, `$indexers`, `$annotations`, `$constants`) filtered, ordered and repeated, `$init` turned into constructors, `$gensym` made unique, transforms applied, and every `$code` replaced by the selected rule of that member's declared type.
 5. **Add.** The `implement SELF` blocks become `implement <target>` blocks, the `implements` names are added to the target's interface list, and the annotations are attached to the target.
 
 After step 5 the generated members are ordinary declarations. They are checked, lowered, emitted and shown by the editor like members written by hand.
@@ -403,7 +585,12 @@ referenced libraries from it, narrowed to the kinds that fit the type it belongs
 |---|---|
 | Unknown mixin | `Mixin 'Equality' is not known.` |
 | Wrong kind of type | `Mixin 'Equality' cannot be used on enum 'Color', it fits class and struct.` |
-| Missing requirement | `Mixin 'Equality' requires 'IComparable', which 'Point' does not implement.` |
+| Field on an enum | `Mixin 'Identified' adds the field 'Id' to enum 'Color', which an enum cannot have.` |
+| Interface on an enum | `Mixin 'Disposable' adds interfaces to enum 'Color', which an enum cannot implement.` |
+| Missing interface requirement | `Mixin 'Equality' requires 'IComparable', which 'Point' does not implement.` |
+| Missing member requirement | `Mixin 'Named' requires 'prop Count: i32', which 'Person' does not provide.` |
+| Ambiguous rule selection | `Mixin 'Texted' has more than one 'text' rule that fits the type 'Point' of field 'X' on 'Thing'.` |
+| Missing rule for a type | `Mixin 'Serialize' has no 'text' rule for the type 'f64' of field 'Ratio' on 'F'.` |
 | Conflict between mixins | `Mixin 'Hashing' and 'Equality' both declare 'GetHashCode'.` |
 | Bad argument kind | `Argument 'true' for parameter 'count' must be an i32.` |
 
@@ -486,7 +673,9 @@ caller passes them in order; the names are only what an editor shows. The shorth
 `Deconstruct` and declares one variable per out parameter (see [Variables](the-basics/variables/README.md)).
 
 A type whose properties come from mixins can use `Deconstruct` as well, because `$properties` sees the properties those
-mixins declare.
+mixins declare. It also works on a type of a referenced assembly: its public instance members are read from metadata,
+and its public fields count as properties, so `implement System.ValueTuple<T1, T2> includes Deconstruct;` gives a
+tuple a `Deconstruct` with one `out` parameter for `Item1` and `Item2`.
 
 No `import` is needed for these mixins. `Socordia.Base.Mixins` is imported into every compilation like `Socordia.Base`, `Socordia.Base.Units` and `Socordia.Base.Macros`, and the mixins themselves travel with the referenced library, so a project that references `Socordia.Base` includes them by name. Only a project that does not reference the library has to bring the mixin source itself.
 
@@ -788,7 +977,45 @@ From mixin `Equality`
 
 A jump to the definition needs a file to open. For a mixin declared in your own project — in the same document or in another one that is open — the jump lands on the member inside the mixin, and the name in `includes` lands on the mixin declaration. For a mixin of a library that is not the case: its source lives in the assembly, so there is nothing the editor could open and the jump stays empty. Hover still names the mixin.
 
+## Editor support
+
+The editor reads mixin templates from the text while the declaration is still incomplete, because the template
+language is expanded only after parsing. Completion, hover and highlighting therefore work while a mixin is being
+written, not only after it compiles.
+
+- **Mixins in a declaration.** After `includes` and after the name of a class, struct, interface, enum or union, the
+  editor lists the mixins that fit the target kind. A mixin declared with `for enum` is offered on an enum, and one
+  with `for union` on a union.
+- **Template tokens.** After `$` in a mixin body the editor completes directives (`$if`, `$when`, `$else`, `$let`,
+  `$const`, `$init`, `$rule`, `$code`), member loops (`$fields`, `$properties`, `$methods`, `$parameters`,
+  `$constructors`, `$indexers`, `$annotations`, `$constants`), predicates (`$has`, `$hasAnnotation`, `$implements`,
+  `$is`, `$param`), the loop and rule values (`$name`, `$type`, `$field`, `$value`, …) and transforms (`$pascal`,
+  `$upper`, `$gensym`, …).
+- **Transforms after `|`.** After a `$` expression and `|`, the editor offers `upper`, `lower`, `pascal`, `camel`,
+  `snake`, `prefix`, `suffix`, `concat`, `length`, `trim`, `replace` and `gensym`. Chained transforms such as
+  `$field|pascal|prefix(Get)` complete after every `|`.
+- **Loop options.** Inside the parentheses of a loop, at the start of an argument, the editor offers `where:`,
+  `order:`, `descending:` and `separator:`.
+- **Rule selectors.** In `$rule(side, …)` after the first comma the editor offers `?class`, `?struct`, `?enum`,
+  `?union`, `?interface`, `*[]`, `*:IFoo` and `*`.
+- **Header clauses.** After `for` the editor offers the target kinds (`class`, `struct`, `union`, `enum`, `interface`).
+  After `requires`, in the header or at the start of a body statement, it offers `func`, `prop` and `let` at the
+  start of a requirement; inside a member signature normal type and member completion remains available.
+- **Hover and highlighting.** Hovering a template token, a transform after `|`, a loop option or a rule selector shows
+  the same explanation as completion. The grammar colors directives, loops, functions, values, loop options, selectors
+  and transform chains separately from ordinary `$` placeholders and keywords.
+
+Template completion and hover are text-based; they describe the syntax and do not evaluate compile-time expressions
+or check whether a particular loop applies to the target type.
+
 ## Limits
 
 - A mixin adds members to the type it is applied to. It cannot replace the type or change its base class.
-- `for` and `requires` are checked at compile time only; nothing about a mixin survives into the assembly except the members it generated.
+- `for`, `requires` and compile-time logic are checked at compile time only; nothing about a mixin survives into the
+  assembly except the members it generated.
+- There is no `$quote`/`$splice` AST splicing yet; generated code is assembled from source text and placeholders.
+  Hygiene is limited to `$gensym` and explicit local names.
+- Static-member-specific loops and record-specific mixin behavior are not implemented; `$constants` covers constant
+  fields, enum members and union case types.
+- There is no generated-code preview, generated-code lens, unused-rule diagnostic or template debugger yet.
+- `$doc` comments with placeholders and documentation generated from a mixin description are not implemented.
