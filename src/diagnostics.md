@@ -47,6 +47,13 @@ and `info` show it as a hint, `warning` and `error` show it as a problem.
 | SOC033 | Unknown operator name | Usage | error | An `operator func` is named after something that is not an overloadable operator. |
 | SOC034 | Operator on a mixin field | Usage | warning | A mixin applies an operator such as `<` or `+` to a `$field` whose type is unknown. |
 | SOC035 | Prefer CancellationToken overload | Usage | warning | An async function with a `CancellationToken` parameter calls a function that has an overload accepting the token without forwarding it. |
+| SOC036 | Unknown variable | Usage | error | A name in an expression does not resolve to a variable, parameter or member in scope. |
+| SOC037 | Assignment to an immutable binding | Usage | error | An immutable binding such as a `let` or `const` variable is assigned a new value. |
+| SOC038 | Receiver used outside a member | Usage | error | `self` or `super` is used outside a type or implementation member; `super` without a base class is reported too. |
+| SOC039 | Private member used outside its type | Usage | error | A `private` member is accessed from another type. |
+| SOC040 | Unknown member | Usage | error | A member access names a member that the receiver type does not declare. |
+| SOC041 | Wrong number of arguments | Usage | error | A call does not pass the number of arguments the called function expects. |
+| SOC042 | Unused mixin rule | Usage | warning | A `$rule` side is never requested by any `$code` in the same mixin. The warning covers the whole rule block; `$code` in rule bodies counts, occurrences in comments and strings do not. |
 
 Diagnostics without a category are not grouped, so they are set one by one. (There is no SOC014.)
 

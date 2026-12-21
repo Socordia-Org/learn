@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs, interfaces, enums and unions; an `implement … includes …` block works for declared types, enums and types of another assembly (see [Using a mixin](#using-a-mixin)). The template language runs at compile time and includes type conditions, `$if`/`$when`/`$else`, compile-time variables, member loops for fields, properties, methods, parameters, constructors, indexers, annotations and constants, loop filters and ordering, name transforms, `$init`, `$gensym`, and `$rule`/`$code` with category and interface fallbacks. `requires` checks interfaces and member signatures, `$fields` and `$properties` also read types of referenced assemblies from metadata, and `where` constraints on generic mixin type parameters are checked. The editor completes mixins after `includes` and after the name of a class, struct, interface, enum or union declaration, filtered by the target kind. Inside a mixin it completes template directives, loops, predicates, values and transforms, loop options, rule selectors, `for` target kinds and `requires` member keywords; hover documents those tokens, and the highlighting colors them. A mixin name jumps to the declaration, and a member generated from a library mixin jumps to its original declaration in a read-only virtual document. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `$quote`/`$splice`, static-member-specific loops, generated-code preview and template debugging tooling, and `$doc` comments (see [Limits](#limits)). The implemented parts are recorded in `docs/implemented.md`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs, interfaces, enums and unions; an `implement … includes …` block works for declared types, enums and types of another assembly (see [Using a mixin](#using-a-mixin)). The template language runs at compile time and includes type conditions, `$if`/`$when`/`$else`, compile-time variables, member loops for fields, properties, methods, parameters, constructors, indexers, annotations and constants, loop filters and ordering, name transforms, `$init`, `$doc` comments with placeholders and generated documentation from the mixin description, `$gensym`, and `$rule`/`$code` with category and interface fallbacks. An unused rule side is reported as SOC042. `requires` checks interfaces and member signatures, `$fields` and `$properties` also read types of referenced assemblies from metadata, and `where` constraints on generic mixin type parameters are checked. The editor completes mixins after `includes` and after the name of a class, struct, interface, enum or union declaration, filtered by the target kind. Inside a mixin it completes template directives, loops, predicates, values and transforms, loop options, rule selectors, `for` target kinds and `requires` member keywords; hover documents those tokens, and the highlighting colors them. A mixin name jumps to the declaration, and a member generated from a library mixin jumps to its original declaration in a read-only virtual document. A declaration that includes mixins shows a **Show generated code** CodeLens that opens a read-only preview of the generated mixin code. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `$quote`/`$splice`, static-member-specific loops and template debugging tooling (see [Limits](#limits)). The implemented parts are recorded in `docs/implemented.md`.
 
 ## Using a mixin
 
@@ -368,6 +368,28 @@ public mixin Auto for class {
 `$init(x: i32) { … }` generates `constructor(x: i32) { … }`. The block is rendered with the same placeholders and
 loops as the rest of the mixin; the target's own fields are not initialized automatically.
 
+#### `$doc`
+
+`$doc("…")` writes a doc comment for the member that follows it. Its text uses the same placeholders, transforms,
+loop values and mixin parameters as the rest of the mixin:
+
+```sc
+public mixin Documented for class {
+    $fields {
+        $doc("The copy of $field.")
+        let Copy$field: i32;
+    }
+}
+```
+
+For a field `X`, this generates `/// <summary>The copy of X.</summary>` above `CopyX`. Text without `<` is escaped
+and wrapped in `<summary>`; text that already contains XML markup is kept as written. A multi-line doc comment gets
+one `///` prefix per line.
+
+A doc comment on the mixin declaration documents every generated member that has no doc comment of its own. Its
+placeholders expand for the member, including members inside `implement SELF`, where `SELF` becomes the target's
+name. A member's own doc comment or `$doc` wins over the mixin description.
+
 ### `$rule` and `$code`
 
 A mixin that reads the fields of its target often has to do something different for a field of every type: an `i32`
@@ -462,6 +484,10 @@ The expander only selects and substitutes; it does not know what a rule *means*.
 library knowledge: `Packable` writes with a `System.IO.BinaryWriter` because its rules say so, and a mixin that builds
 text says `"number"` instead — both use the same mechanism.
 
+A rule whose side no `$code` in the same mixin asks for can never be selected. The editor reports it as a warning
+(`SOC042`) on the whole rule block: `Rule for side 'read' is never used: no $code in mixin 'Texted' asks for 'read'.`
+A `$code` inside a rule body counts for the side it asks for; occurrences in comments and strings do not.
+
 #### Limits
 
 - An argument of `$code` must not contain a closing parenthesis. `$code(write, make(x))` is left alone, because the
@@ -511,7 +537,7 @@ public mixin Named requires IComparable, func Clone() -> Self, prop Count: i32, 
 <mixin_requirement_list> ::= <mixin_requirement> ("," <mixin_requirement>)* ";"
 <mixin_member>       ::= <annotation> | "implements" <typename_list> ";" | <implement_block>
                        | <field> | <property> | <function> | <mixin_rule>
-                       | <mixin_logic>
+                       | <mixin_doc> | <mixin_logic>
 
 <mixin_type_parameters> ::= "<" <name> ("," <name>)* ">"
 
@@ -528,6 +554,7 @@ public mixin Named requires IComparable, func Clone() -> Self, prop Count: i32, 
 <mixin_rule>         ::= "$rule" "(" <name> "," <rule_selector> ("," <rule_selector>)* ")" "{" <any_token>* "}"
 <rule_selector>      ::= <typename> | "*:" <typename> | "?" <mixin_target> | "*[]" | "*"
 <field_code>         ::= "$code" "(" <name> "," <expression> ")"
+<mixin_doc>          ::= "$doc" "(" <string> ")"
 <mixin_logic>        ::= "$let" <name> "=" <expression> ";"
                        | "$const" <name> "=" <expression> ";"
                        | ("$if" | "$when") <expression> "{" <any_token>* "}"
@@ -596,6 +623,7 @@ referenced libraries from it, narrowed to the kinds that fit the type it belongs
 | Missing member requirement | `Mixin 'Named' requires 'prop Count: i32', which 'Person' does not provide.` |
 | Ambiguous rule selection | `Mixin 'Texted' has more than one 'text' rule that fits the type 'Point' of field 'X' on 'Thing'.` |
 | Missing rule for a type | `Mixin 'Serialize' has no 'text' rule for the type 'f64' of field 'Ratio' on 'F'.` |
+| Unused rule side (`SOC042`) | `Rule for side 'read' is never used: no $code in mixin 'Texted' asks for 'read'.` |
 | Conflict between mixins | `Mixin 'Hashing' and 'Equality' both declare 'GetHashCode'.` |
 | Bad argument kind | `Argument 'true' for parameter 'count' must be an i32.` |
 
@@ -992,7 +1020,7 @@ written, not only after it compiles.
   editor lists the mixins that fit the target kind. A mixin declared with `for enum` is offered on an enum, and one
   with `for union` on a union.
 - **Template tokens.** After `$` in a mixin body the editor completes directives (`$if`, `$when`, `$else`, `$let`,
-  `$const`, `$init`, `$rule`, `$code`), member loops (`$fields`, `$properties`, `$methods`, `$parameters`,
+  `$const`, `$init`, `$doc`, `$rule`, `$code`), member loops (`$fields`, `$properties`, `$methods`, `$parameters`,
   `$constructors`, `$indexers`, `$annotations`, `$constants`), predicates (`$has`, `$hasAnnotation`, `$implements`,
   `$is`, `$param`), the loop and rule values (`$name`, `$type`, `$field`, `$value`, …) and transforms (`$pascal`,
   `$upper`, `$gensym`, …).
@@ -1009,6 +1037,12 @@ written, not only after it compiles.
 - **Hover and highlighting.** Hovering a template token, a transform after `|`, a loop option or a rule selector shows
   the same explanation as completion. The grammar colors directives, loops, functions, values, loop options, selectors
   and transform chains separately from ordinary `$` placeholders and keywords.
+- **Generated-code preview.** Above a class, struct, interface, enum, union or `implement … includes …` declaration
+  that includes mixins, the editor shows a **Show generated code** CodeLens. It opens a read-only preview beside the
+  editor (`socordia-generated:` virtual document) with the code each mixin generated for that target, grouped under
+  `// from mixin <Name>`. The server expands the current editor buffer, so unsaved edits are included. If the target
+  has no generated code, the preview says so. The lens can be disabled with `socordia.generatedCodeLens.enabled`
+  (default `true`).
 
 Template completion and hover are text-based; they describe the syntax and do not evaluate compile-time expressions
 or check whether a particular loop applies to the target type.
@@ -1024,5 +1058,4 @@ or check whether a particular loop applies to the target type.
   types.
 - Record-specific mixin behavior is not planned. The standard `Record` mixin and the ordinary mixin constructs cover
   types that include it.
-- There is no generated-code preview, generated-code lens, unused-rule diagnostic or template debugger yet.
-- `$doc` comments with placeholders and documentation generated from a mixin description are not implemented.
+- There is no template debugger yet.
