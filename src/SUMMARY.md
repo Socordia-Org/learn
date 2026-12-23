@@ -34,6 +34,7 @@
   * [System Macros](extended/system-macros.md)
   * [Operator Overloading](extended/operator-overloading.md)
   * [Unions](extended/unions.md)
+  * [Disjunction Types](extended/disjunction-types.md)
   * [OOP](extended/oop/README.md)
     * [Classes](extended/oop/classes.md)
     * [Constructors, Destructors and Finalizers](extended/oop/constructors.md)
