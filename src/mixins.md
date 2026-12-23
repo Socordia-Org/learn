@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs, interfaces, enums and unions; an `implement … includes …` block works for declared types, enums and types of another assembly (see [Using a mixin](#using-a-mixin)). The template language runs at compile time and includes type conditions, `$if`/`$when`/`$else`, compile-time variables, member loops for fields, properties, methods, parameters, constructors, indexers, attributes and constants, loop filters and ordering (including static members via `$isStatic`), name transforms, `$init`, `$doc` comments with placeholders and generated documentation from the mixin description, `$gensym`, and `$rule`/`$code` with category and interface fallbacks. An unused rule side is reported as SOC042. `requires` checks interfaces and member signatures, `$fields` and `$properties` also read types of referenced assemblies from metadata, and `where` constraints on generic mixin type parameters are checked. The editor completes mixins after `includes` and after the name of a class, struct, interface, enum or union declaration, filtered by the target kind. Inside a mixin it completes template directives, loops, predicates, values and transforms, loop options, rule selectors, `for` target kinds and `requires` member keywords; hover documents those tokens, and the highlighting colors them. A mixin name jumps to the declaration, and a member generated from a library mixin jumps to its original declaration in a read-only virtual document. A declaration that includes mixins shows a **Show generated code** CodeLens that opens a read-only preview of the generated mixin code. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `$quote`/`$splice` and template debugging tooling (see [Limits](#limits)). The implemented parts are recorded in `docs/implemented.md`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs, interfaces, enums and unions; an `implement … includes …` block works for declared types, enums and types of another assembly (see [Using a mixin](#using-a-mixin)). The template language runs at compile time and includes type conditions, `$if`/`$when`/`$else`, compile-time variables, member loops for fields, properties, methods, parameters, constructors, indexers, attributes and constants, loop filters and ordering (including static members via `$isStatic`), name transforms, `$init`, `$factory`, `$doc` comments with placeholders and generated documentation from the mixin description, `$gensym`, and `$rule`/`$code` with category and interface fallbacks. An unused rule side is reported as SOC042. `requires` checks interfaces and member signatures, `$fields` and `$properties` also read types of referenced assemblies from metadata, and `where` constraints on generic mixin type parameters are checked. The editor completes mixins after `includes` and after the name of a class, struct, interface, enum or union declaration, filtered by the target kind. Inside a mixin it completes template directives, loops, predicates, values and transforms, loop options, rule selectors, `for` target kinds and `requires` member keywords; hover documents those tokens, and the highlighting colors them. A mixin name jumps to the declaration, and a member generated from a library mixin jumps to its original declaration in a read-only virtual document. A declaration that includes mixins shows a **Show generated code** CodeLens that opens a read-only preview of the generated mixin code. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `$quote`/`$splice` and template debugging tooling (see [Limits](#limits)). The implemented parts are recorded in `docs/implemented.md`.
 
 ## Using a mixin
 
@@ -377,6 +377,28 @@ public mixin Auto for class {
 `$init(x: i32) { … }` generates `constructor(x: i32) { … }`. The block is rendered with the same placeholders and
 loops as the rest of the mixin; the target's own fields are not initialized automatically.
 
+#### `$factory`
+
+`$factory` generates a static factory method that returns an instance of the target type. The header before the block
+names the factory and optionally declares its parameter list; without parentheses an empty parameter list is added:
+
+```sc
+public mixin Factories for class {
+    $factory Create(X: i32) {
+        return SELF::new(X);
+    }
+
+    $factory Origin {
+        return SELF::new(0);
+    }
+}
+```
+
+This generates `static func Create(X: i32) -> Point { … }` and `static func Origin() -> Point { … }` for a class
+`Point`. Name, parameters and body use the same placeholders, loops and transforms as the rest of the mixin, so a
+factory can also be generated inside `$fields`. A factory without a name is reported as `A generated factory needs a
+name.`.
+
 #### `$doc`
 
 `$doc("…")` writes a doc comment for the member that follows it. Its text uses the same placeholders, transforms,
@@ -569,6 +591,7 @@ public mixin Named requires IComparable, func Clone() -> Self, prop Count: i32, 
                        | ("$if" | "$when") <expression> "{" <any_token>* "}"
                        | "$else" ("if" | "when")? <expression>? "{" <any_token>* "}"
                        | "$init" <parameters>? "{" <any_token>* "}"
+                       | "$factory" <name> <parameters>? "{" <any_token>* "}"
                        | "$" <loop_kind> <loop_options>? "{" <any_token>* "}"
                        | "$" <transform> "(" <expression> ("," <expression>)* ")"
 <loop_kind>          ::= "fields" | "properties" | "methods" | "parameters" | "constructors"
@@ -592,7 +615,7 @@ The expansion runs after parsing and before the macros, so the generated members
 1. **Collect.** Every `mixin` of the compilation is collected by name, including the mixins of the referenced libraries.
 2. **Resolve.** A name in an `includes` clause is looked up. An unknown name is an error.
 3. **Bind.** The arguments are evaluated at compile time and checked against the parameters.
-4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, compile-time variables and `$if`/`$when`/`$else` conditions evaluated, every member loop (`$fields`, `$properties`, `$methods`, `$parameters`, `$constructors`, `$indexers`, `$attributes`, `$constants`) filtered, ordered and repeated, `$init` turned into constructors, `$gensym` made unique, transforms applied, and every `$code` replaced by the selected rule of that member's declared type.
+4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, compile-time variables and `$if`/`$when`/`$else` conditions evaluated, every member loop (`$fields`, `$properties`, `$methods`, `$parameters`, `$constructors`, `$indexers`, `$attributes`, `$constants`) filtered, ordered and repeated, `$init` turned into constructors, `$factory` turned into static factory methods, `$gensym` made unique, transforms applied, and every `$code` replaced by the selected rule of that member's declared type.
 5. **Add.** The `implement SELF` blocks become `implement <target>` blocks, the `implements` names are added to the target's interface list, and the attributes are attached to the target.
 
 After step 5 the generated members are ordinary declarations. They are checked, lowered, emitted and shown by the editor like members written by hand.
@@ -1029,7 +1052,7 @@ written, not only after it compiles.
   editor lists the mixins that fit the target kind. A mixin declared with `for enum` is offered on an enum, and one
   with `for union` on a union.
 - **Template tokens.** After `$` in a mixin body the editor completes directives (`$if`, `$when`, `$else`, `$let`,
-  `$const`, `$init`, `$doc`, `$rule`, `$code`), member loops (`$fields`, `$properties`, `$methods`, `$parameters`,
+  `$const`, `$init`, `$factory`, `$doc`, `$rule`, `$code`), member loops (`$fields`, `$properties`, `$methods`, `$parameters`,
   `$constructors`, `$indexers`, `$attributes`, `$constants`), predicates (`$has`, `$hasAttribute`, `$implements`,
   `$is`, `$param`), the loop and rule values (`$name`, `$type`, `$field`, `$value`, …) and transforms (`$pascal`,
   `$upper`, `$gensym`, …).
