@@ -174,11 +174,11 @@ func main()
 }
 ```
 
-The annotated parameter has to be a `string` with a default, and the annotation takes a string literal naming a
+The parameter carrying the attribute has to be a `string` with a default, and the attribute takes a string literal naming a
 parameter of the same signature. An explicit argument overrides the filled value. `@CallerArgumentExpression` gives the
 text of a comparison, sum or named argument value; `@CallerArgumentName` gives an identifier name and leaves the default
 in place for an expression such as `first + second`. Caller information also works on instance and static methods, and
-a call may omit the trailing annotated parameter.
+a call may omit the trailing parameter carrying the attribute.
 
 A generic function can give its type parameters default type arguments; see [Generics](data-1/generics.md).
 

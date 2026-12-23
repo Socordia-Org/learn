@@ -131,8 +131,8 @@ errors.
 
 ### Cancellation
 
-A parameter annotated with `@EnumeratorCancellation` receives the token passed through `WithCancellation`. The
-annotation is only allowed on a parameter of type `CancellationToken`:
+A parameter carrying `@EnumeratorCancellation` receives the token passed through `WithCancellation`. The
+attribute is only allowed on a parameter of type `CancellationToken`:
 
 ```sc
 async func tokenState(@EnumeratorCancellation token: CancellationToken) -> IAsyncEnumerable<i32>
@@ -145,7 +145,7 @@ async func tokenState(@EnumeratorCancellation token: CancellationToken) -> IAsyn
 }
 ```
 
-When the consumer calls `stream.WithCancellation(token)`, that token flows into the annotated parameter. An explicit
+When the consumer calls `stream.WithCancellation(token)`, that token flows into the parameter carrying the attribute. An explicit
 argument is kept when the consumer passes no token; a non-default token from `WithCancellation` replaces it.
 
 ### Limits

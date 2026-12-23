@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs, interfaces, enums and unions; an `implement … includes …` block works for declared types, enums and types of another assembly (see [Using a mixin](#using-a-mixin)). The template language runs at compile time and includes type conditions, `$if`/`$when`/`$else`, compile-time variables, member loops for fields, properties, methods, parameters, constructors, indexers, annotations and constants, loop filters and ordering, name transforms, `$init`, `$doc` comments with placeholders and generated documentation from the mixin description, `$gensym`, and `$rule`/`$code` with category and interface fallbacks. An unused rule side is reported as SOC042. `requires` checks interfaces and member signatures, `$fields` and `$properties` also read types of referenced assemblies from metadata, and `where` constraints on generic mixin type parameters are checked. The editor completes mixins after `includes` and after the name of a class, struct, interface, enum or union declaration, filtered by the target kind. Inside a mixin it completes template directives, loops, predicates, values and transforms, loop options, rule selectors, `for` target kinds and `requires` member keywords; hover documents those tokens, and the highlighting colors them. A mixin name jumps to the declaration, and a member generated from a library mixin jumps to its original declaration in a read-only virtual document. A declaration that includes mixins shows a **Show generated code** CodeLens that opens a read-only preview of the generated mixin code. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `$quote`/`$splice`, static-member-specific loops and template debugging tooling (see [Limits](#limits)). The implemented parts are recorded in `docs/implemented.md`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs, interfaces, enums and unions; an `implement … includes …` block works for declared types, enums and types of another assembly (see [Using a mixin](#using-a-mixin)). The template language runs at compile time and includes type conditions, `$if`/`$when`/`$else`, compile-time variables, member loops for fields, properties, methods, parameters, constructors, indexers, attributes and constants, loop filters and ordering, name transforms, `$init`, `$doc` comments with placeholders and generated documentation from the mixin description, `$gensym`, and `$rule`/`$code` with category and interface fallbacks. An unused rule side is reported as SOC042. `requires` checks interfaces and member signatures, `$fields` and `$properties` also read types of referenced assemblies from metadata, and `where` constraints on generic mixin type parameters are checked. The editor completes mixins after `includes` and after the name of a class, struct, interface, enum or union declaration, filtered by the target kind. Inside a mixin it completes template directives, loops, predicates, values and transforms, loop options, rule selectors, `for` target kinds and `requires` member keywords; hover documents those tokens, and the highlighting colors them. A mixin name jumps to the declaration, and a member generated from a library mixin jumps to its original declaration in a read-only virtual document. A declaration that includes mixins shows a **Show generated code** CodeLens that opens a read-only preview of the generated mixin code. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `$quote`/`$splice`, static-member-specific loops and template debugging tooling (see [Limits](#limits)). The implemented parts are recorded in `docs/implemented.md`.
 
 ## Using a mixin
 
@@ -56,10 +56,10 @@ included.
 
 An `implement` block on a type of another assembly can add functions and properties; a property needs its type and at
 least one accessor with a body because the foreign type has no field to store a value. A mixin that adds a field, an
-interface or an annotation still needs a declaration in the same compilation:
+interface or an attribute still needs a declaration in the same compilation:
 
 - `Mixin 'Freezable' adds the field '__frozen', which needs the declaration of 'System.ValueTuple'.`
-- `Mixin 'Marker' adds interfaces or annotations, which need the declaration of 'System.ValueTuple'.` — a mixin that only implements an interface or carries an annotation has nothing to copy into a foreign type.
+- `Mixin 'Marker' adds interfaces or attributes, which need the declaration of 'System.ValueTuple'.` — a mixin that only implements an interface or carries an attribute has nothing to copy into a foreign type.
 
 The kind check uses the same message as for a local type: `Mixin 'Equality' cannot be used on struct 'System.ValueTuple', it fits class and struct.`
 
@@ -87,7 +87,7 @@ let weekend = Day::Sunday.IsWeekend();
 
 The functions and properties a mixin generates for an enum become extension members, like members written in an
 `implement` block for an enum: the enum type itself receives no methods. A declared enum can use `enum Day includes
-Weekend { … }` as well as `implement Day includes Weekend;`. An annotation in the mixin is attached to the enum; an
+Weekend { … }` as well as `implement Day includes Weekend;`. An attribute in the mixin is attached to the enum; an
 enum cannot store fields or implement interfaces, so a mixin that adds a field or an interface is an error:
 
 - `Mixin 'Identified' adds the field 'Id' to enum 'Color', which an enum cannot have.`
@@ -99,7 +99,7 @@ rejected.
 
 ## Defining a mixin
 
-A mixin is declared with the `mixin` keyword. Its body holds ordinary declarations: annotations, `implements` names, fields, properties and functions. Functions that belong to the target type are written in an `implement SELF` block, the same block an extension method uses.
+A mixin is declared with the `mixin` keyword. Its body holds ordinary declarations: attributes, `implements` names, fields, properties and functions. Functions that belong to the target type are written in an `implement SELF` block, the same block an extension method uses.
 
 ```sc
 public mixin Equality for class, struct {
@@ -155,9 +155,9 @@ text carries the name of the type: `ToString`, `Serialize` and `DebugPrint` writ
 and the result reads `Point(1, 2)`, `Point(X=1, Y=2)` and `Point { X = 1, Y = 2 }`. A type is named by its own name
 there, never by the path it was written with: `implement Shop.Point includes ToString;` still yields `Point(...)`.
 
-### `implements` and annotations
+### `implements` and attributes
 
-An `implements` line in the mixin body adds the interface to the target, so the target has to implement it afterwards. An annotation in the body is attached to the target:
+An `implements` line in the mixin body adds the interface to the target, so the target has to implement it afterwards. An attribute in the body is attached to the target:
 
 ```sc
 public mixin Disposable for class, struct {
@@ -311,19 +311,19 @@ can be any compile-time expression.
   `-`, `*`, `/` and `%`. String members are `StartsWith`, `EndsWith`, `Contains`, `ToUpper`, `ToUpperInvariant`,
   `ToLower`, `ToLowerInvariant`, `Trim`, `Replace` and `Length`.
 - Predicates inspect the target and its members: `$has(field, X)`, `$has(property, X)`, `$has(method, X)`,
-  `$has(parameter, X)`, `$has(constructor, X)`, `$has(indexer, X)`, `$has(annotation, X)` and
-  `$has(constant, X)` (singular and plural kind names both work); `$hasAnnotation(Name)`, `$implements(IFoo)`,
+  `$has(parameter, X)`, `$has(constructor, X)`, `$has(indexer, X)`, `$has(attribute, X)` and
+  `$has(constant, X)` (singular and plural kind names both work); `$hasAttribute(Name)`, `$implements(IFoo)`,
   `$is(class)` / `$is(struct)` / `$is(enum)` / `$is(union)` / `$is(interface)` and `$param(Name)`.
-  `$fields()`, `$properties()`, `$methods()`, `$constructors()`, `$annotations()` and `$constants()` return the count.
+  `$fields()`, `$properties()`, `$methods()`, `$constructors()`, `$attributes()` and `$constants()` return the count.
 - `$type`, `$target`, `$kind`, `$targetName` and mixin parameters are available anywhere a value is expected.
 
 #### Member loops
 
 A loop repeats its body once per matching member. The loop markers are `$fields`, `$properties`, `$methods`,
-`$parameters`, `$constructors`, `$indexers`, `$annotations` and `$constants`. Inside the body the current member is
-available as `$field`, `$property`, `$method`, `$parameter`, `$constructor`, `$indexer`, `$annotation` or
+`$parameters`, `$constructors`, `$indexers`, `$attributes` and `$constants`. Inside the body the current member is
+available as `$field`, `$property`, `$method`, `$parameter`, `$constructor`, `$indexer`, `$attribute` or
 `$constant`; the common variables are `$name`, `$type` (also `$memberType`), `$kind`, `$index`, `$count`, `$first`,
-`$last`, `$isStatic`, `$isReadOnly` and `$annotations`.
+`$last`, `$isStatic`, `$isReadOnly` and `$attributes`.
 
 ```sc
 public mixin Listing for class {
@@ -535,7 +535,7 @@ public mixin Named requires IComparable, func Clone() -> Self, prop Count: i32, 
                        | "prop" <name> ":" <type> ("{" <any_token>* "}")? ";"
                        | "let" <name> ":" <type> ";"
 <mixin_requirement_list> ::= <mixin_requirement> ("," <mixin_requirement>)* ";"
-<mixin_member>       ::= <annotation> | "implements" <typename_list> ";" | <implement_block>
+<mixin_member>       ::= <attribute> | "implements" <typename_list> ";" | <implement_block>
                        | <field> | <property> | <function> | <mixin_rule>
                        | <mixin_doc> | <mixin_logic>
 
@@ -563,12 +563,12 @@ public mixin Named requires IComparable, func Clone() -> Self, prop Count: i32, 
                        | "$" <loop_kind> <loop_options>? "{" <any_token>* "}"
                        | "$" <transform> "(" <expression> ("," <expression>)* ")"
 <loop_kind>          ::= "fields" | "properties" | "methods" | "parameters" | "constructors"
-                       | "indexers" | "annotations" | "constants"
+                       | "indexers" | "attributes" | "constants"
 <loop_options>       ::= "(" (<string> | <loop_option> ("," <loop_option>)*) ")"
 <loop_option>        ::= ("where" | "order" | "descending" | "separator") ":" <expression>
 
 <placeholder>        ::= "$field" | "$property" | "$name" | "$type" | "$memberType" | "$kind" | "$index"
-                       | "$count" | "$first" | "$last" | "$isStatic" | "$isReadOnly" | "$annotations"
+                       | "$count" | "$first" | "$last" | "$isStatic" | "$isReadOnly" | "$attributes"
                        | "$value" | "$elementType" | "$" <name> ("|" <transform> ("(" <arguments> ")")?)?
 ```
 
@@ -583,8 +583,8 @@ The expansion runs after parsing and before the macros, so the generated members
 1. **Collect.** Every `mixin` of the compilation is collected by name, including the mixins of the referenced libraries.
 2. **Resolve.** A name in an `includes` clause is looked up. An unknown name is an error.
 3. **Bind.** The arguments are evaluated at compile time and checked against the parameters.
-4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, compile-time variables and `$if`/`$when`/`$else` conditions evaluated, every member loop (`$fields`, `$properties`, `$methods`, `$parameters`, `$constructors`, `$indexers`, `$annotations`, `$constants`) filtered, ordered and repeated, `$init` turned into constructors, `$gensym` made unique, transforms applied, and every `$code` replaced by the selected rule of that member's declared type.
-5. **Add.** The `implement SELF` blocks become `implement <target>` blocks, the `implements` names are added to the target's interface list, and the annotations are attached to the target.
+4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, compile-time variables and `$if`/`$when`/`$else` conditions evaluated, every member loop (`$fields`, `$properties`, `$methods`, `$parameters`, `$constructors`, `$indexers`, `$attributes`, `$constants`) filtered, ordered and repeated, `$init` turned into constructors, `$gensym` made unique, transforms applied, and every `$code` replaced by the selected rule of that member's declared type.
+5. **Add.** The `implement SELF` blocks become `implement <target>` blocks, the `implements` names are added to the target's interface list, and the attributes are attached to the target.
 
 After step 5 the generated members are ordinary declarations. They are checked, lowered, emitted and shown by the editor like members written by hand.
 
@@ -1021,7 +1021,7 @@ written, not only after it compiles.
   with `for union` on a union.
 - **Template tokens.** After `$` in a mixin body the editor completes directives (`$if`, `$when`, `$else`, `$let`,
   `$const`, `$init`, `$doc`, `$rule`, `$code`), member loops (`$fields`, `$properties`, `$methods`, `$parameters`,
-  `$constructors`, `$indexers`, `$annotations`, `$constants`), predicates (`$has`, `$hasAnnotation`, `$implements`,
+  `$constructors`, `$indexers`, `$attributes`, `$constants`), predicates (`$has`, `$hasAttribute`, `$implements`,
   `$is`, `$param`), the loop and rule values (`$name`, `$type`, `$field`, `$value`, …) and transforms (`$pascal`,
   `$upper`, `$gensym`, …).
 - **Transforms after `|`.** After a `$` expression and `|`, the editor offers `upper`, `lower`, `pascal`, `camel`,

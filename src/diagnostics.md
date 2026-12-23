@@ -69,7 +69,7 @@ public class Generated : Base
 ```
 
 The second positional argument is the diagnostic ID; the category is only informational. The attribute must be attached
-to a declaration, and it suppresses only that ID inside the annotated declaration's span. A different ID, or the same
+to a declaration, and it suppresses only that ID inside the span of the declaration carrying the attribute. A different ID, or the same
 ID reported outside that declaration, is still shown. The `Justification` named argument is required and must not be
 empty; a missing or empty justification does not suppress anything. Suppression works the same way in the editor (LSP)
 and in the build.

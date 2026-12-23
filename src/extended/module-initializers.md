@@ -21,7 +21,7 @@ func main() -> none {
 }
 ```
 
-Running this program prints `the module is loaded` before `main`. Several annotated functions are called in the order
+Running this program prints `the module is loaded` before `main`. Several functions carrying the attribute are called in the order
 in which they are declared.
 
 The rules follow from the call site — the runtime calls the function with no arguments and drops the result:
@@ -33,7 +33,7 @@ The rules follow from the call site — the runtime calls the function with no a
 | It returns nothing (`-> none`, or no return type). | Nothing would receive a value. |
 | It needs a body. | An `extern` function has none to run. |
 
-`@ModuleInitializer` is an annotation, the Socordia name for what other languages call an attribute; the compiler
+`@ModuleInitializer` is an attribute, the Socordia name for what other languages call an attribute; the compiler
 emits it as `System.Runtime.CompilerServices.ModuleInitializerAttribute` and calls the function from the type
 initializer of the module type `<Module>` — the same construct the C# compiler uses for its `[ModuleInitializer]`.
 

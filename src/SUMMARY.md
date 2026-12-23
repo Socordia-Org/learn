@@ -26,7 +26,7 @@
 * [Accessibility](the-basics/accessibility.md)
 * [Primitive Datatypes](the-basics/primitive-datatypes.md)
 * [Extended](extended/README.md)
-  * [Annotations](extended/annotations.md)
+  * [Attributes](extended/attributes.md)
   * [Conditional](extended/conditional.md)
   * [Inline IL](extended/inline-il.md)
   * [Macros](extended/macros.md)
