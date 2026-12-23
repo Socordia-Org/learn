@@ -364,7 +364,8 @@ public mixin Fresh for class {
 
 #### `$init`
 
-`$init` generates a constructor around its block. An optional header before the block becomes the parameter list:
+`$init` generates a constructor around its block. Without an explicit parameter header it takes the target's primary
+constructor parameters, including `mut`; an optional header before the block overrides that list:
 
 ```sc
 public mixin Auto for class {
@@ -374,8 +375,11 @@ public mixin Auto for class {
 }
 ```
 
-`$init(x: i32) { … }` generates `constructor(x: i32) { … }`. The block is rendered with the same placeholders and
-loops as the rest of the mixin; the target's own fields are not initialized automatically.
+`$init(x: i32) { … }` generates `constructor(x: i32) { … }`. Instance fields with an initializer get their default
+assigned at the start of the generated constructor, before the explicit body statements. The block is rendered with the
+same placeholders and loops as the rest of the mixin. When the target has a primary constructor and `$init` has no
+header, the generated constructor replaces the primary constructor and receives its backing-field stores; the primary
+constructor properties are still generated.
 
 #### `$factory`
 
