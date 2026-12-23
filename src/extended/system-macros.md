@@ -210,8 +210,6 @@ This becomes three print statements with `1`, `2` and `3`. Ranges may be inclusi
 
 ## Not yet available
 
-`match_node` is still open. It matches on AST nodes, which needs pattern matching. Pattern matching is roadmap Phase 10, and the old `match` parser is commented out in the code, so the macro cannot be built on it yet.
-
 Tuple destructuring (`let (a, b) = tuple`) is not a macro. It belongs in the language itself, in the parser and the code generator, so it is not listed here.
 
 The runtime behaviour of `timeit` and `with_lock` is checked only through the structure of the expansion, not by running the compiled program.

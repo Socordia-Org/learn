@@ -44,6 +44,22 @@ The call is replaced by the code from the quotation, with each placeholder fille
 - A macro can take one block as its last argument. The parameter for it is named `body` and has the type `block`. Write the block after the call instead of inside the parentheses: `#unless(ready) { start(); }`. A block call needs no trailing semicolon.
 - A local variable declared in a template with a name starting with `__` gets a new name in every expansion, so it never clashes with the caller's variables.
 
+## Matching on AST nodes
+
+Inside a typed macro, `match_node(node) { ... }` matches an argument by its AST node shape instead of by its runtime value. Patterns use the compiler's node types, such as `CallExpression`, `BinaryOperatorExpression`, `Identifier` and `LiteralNode`, together with their property names.
+
+```sc
+@Typed
+macro emit(x: expr) {
+    match_node($x) {
+        CallExpression { Callee: Identifier { Name: "print" }, Arguments: (arg,) } => <[ print($arg); ]>,
+        _ => <[ print(0); ]>
+    }
+}
+```
+
+A binding such as `arg` captures the matched child node, and `$arg` pastes its source into the quotation. The discard pattern `_` matches every node. Node patterns support constants, name and type patterns, property patterns, positional and tuple patterns, ranges, and nested patterns. Arms can have a `when` guard. If no arm matches, the macro selects no template and the compiler reports an error at the call.
+
 ## Expansion order
 
 Expansion runs after parsing and before lowering and validation. Calls are expanded from the inside out: a call used as an argument is expanded before the call that uses it.
