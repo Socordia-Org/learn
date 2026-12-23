@@ -173,6 +173,20 @@ public mixin Disposable for class, struct {
 }
 ```
 
+Attributes written before the mixin declaration are attached to the target as well. Attribute arguments may contain mixin parameters and placeholders, which are substituted when the mixin is expanded:
+
+```sc
+@Category($label, 3)
+public mixin Tagged(label: expr) for class { }
+
+public class Point includes Tagged("core") { }
+```
+
+```sc
+@Category("core", 3)
+public class Point { }
+```
+
 ### Parameters
 
 A parameter is either a compile-time constant or one of the kinds a macro parameter can have:
@@ -315,6 +329,9 @@ can be any compile-time expression.
   `$has(constant, X)` (singular and plural kind names both work); `$hasAttribute(Name)`, `$implements(IFoo)`,
   `$is(class)` / `$is(struct)` / `$is(enum)` / `$is(union)` / `$is(interface)` and `$param(Name)`.
   `$fields()`, `$properties()`, `$methods()`, `$constructors()`, `$attributes()` and `$constants()` return the count.
+  `$hasAttribute(Name, argument, …)` additionally requires the attribute to have exactly these argument values in
+  order, for example `$hasAttribute(Category, "core", 3)` matches `@Category("core", 3)` and not
+  `@Category("core", 4)` or `@Category("core")`.
 - `$isMutable()` is true when the target type is mutable: a class, including a referenced class, or a `mut struct`.
   A plain `struct`, `enum`, `union`, `interface` and a referenced value type are immutable. `$isMutable(field, Count)`
   checks one member: it is true for a `let mut` field, a property or indexer with a setter or `mut get`, a `mut`
@@ -332,7 +349,9 @@ A loop repeats its body once per matching member. The loop markers are `$fields`
 `$parameters`, `$constructors`, `$indexers`, `$attributes` and `$constants`. Inside the body the current member is
 available as `$field`, `$property`, `$method`, `$parameter`, `$constructor`, `$indexer`, `$attribute` or
 `$constant`; the common variables are `$name`, `$type` (also `$memberType`), `$kind`, `$index`, `$count`, `$first`,
-`$last`, `$isStatic`, `$isReadOnly`, `$isMutable` and `$attributes`.
+`$last`, `$isStatic`, `$isReadOnly`, `$isMutable` and `$attributes`. In `$attributes` the current attribute also
+exposes its full source text as `$attributeText` and its argument values, comma-separated, as `$arguments`; for
+example `$attributes(where: $arguments == "core,3") { … }` selects `@Category("core", 3)`.
 
 ```sc
 public mixin Listing for class {
@@ -605,7 +624,8 @@ public mixin Named requires IComparable, func Clone() -> Self, prop Count: i32, 
 
 <placeholder>        ::= "$field" | "$property" | "$name" | "$type" | "$memberType" | "$kind" | "$index"
                        | "$count" | "$first" | "$last" | "$isStatic" | "$isReadOnly" | "$isMutable" | "$attributes"
-                       | "$value" | "$elementType" | "$" <name> ("|" <transform> ("(" <arguments> ")")?)?
+                       | "$attributeText" | "$arguments" | "$value" | "$elementType"
+                       | "$" <name> ("|" <transform> ("(" <arguments> ")")?)?
 ```
 
 The `includes` clause belongs in the declaration of a class, struct, union, enum and interface, and in an `implement`
@@ -620,7 +640,7 @@ The expansion runs after parsing and before the macros, so the generated members
 2. **Resolve.** A name in an `includes` clause is looked up. An unknown name is an error.
 3. **Bind.** The arguments are evaluated at compile time and checked against the parameters.
 4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, compile-time variables and `$if`/`$when`/`$else` conditions evaluated, every member loop (`$fields`, `$properties`, `$methods`, `$parameters`, `$constructors`, `$indexers`, `$attributes`, `$constants`) filtered, ordered and repeated, `$init` turned into constructors, `$factory` turned into static factory methods, `$gensym` made unique, transforms applied, and every `$code` replaced by the selected rule of that member's declared type.
-5. **Add.** The `implement SELF` blocks become `implement <target>` blocks, the `implements` names are added to the target's interface list, and the attributes are attached to the target.
+5. **Add.** The `implement SELF` blocks become `implement <target>` blocks, the `implements` names are added to the target's interface list, and the rendered attributes are attached to the target.
 
 After step 5 the generated members are ordinary declarations. They are checked, lowered, emitted and shown by the editor like members written by hand.
 
