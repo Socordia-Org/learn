@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs, interfaces, enums and unions; an `implement … includes …` block works for declared types, enums and types of another assembly (see [Using a mixin](#using-a-mixin)). The template language runs at compile time and includes type conditions, `$if`/`$when`/`$else`, compile-time variables, member loops for fields, properties, methods, parameters, constructors, indexers, attributes and constants, loop filters and ordering, name transforms, `$init`, `$doc` comments with placeholders and generated documentation from the mixin description, `$gensym`, and `$rule`/`$code` with category and interface fallbacks. An unused rule side is reported as SOC042. `requires` checks interfaces and member signatures, `$fields` and `$properties` also read types of referenced assemblies from metadata, and `where` constraints on generic mixin type parameters are checked. The editor completes mixins after `includes` and after the name of a class, struct, interface, enum or union declaration, filtered by the target kind. Inside a mixin it completes template directives, loops, predicates, values and transforms, loop options, rule selectors, `for` target kinds and `requires` member keywords; hover documents those tokens, and the highlighting colors them. A mixin name jumps to the declaration, and a member generated from a library mixin jumps to its original declaration in a read-only virtual document. A declaration that includes mixins shows a **Show generated code** CodeLens that opens a read-only preview of the generated mixin code. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `$quote`/`$splice`, static-member-specific loops and template debugging tooling (see [Limits](#limits)). The implemented parts are recorded in `docs/implemented.md`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs, interfaces, enums and unions; an `implement … includes …` block works for declared types, enums and types of another assembly (see [Using a mixin](#using-a-mixin)). The template language runs at compile time and includes type conditions, `$if`/`$when`/`$else`, compile-time variables, member loops for fields, properties, methods, parameters, constructors, indexers, attributes and constants, loop filters and ordering (including static members via `$isStatic`), name transforms, `$init`, `$doc` comments with placeholders and generated documentation from the mixin description, `$gensym`, and `$rule`/`$code` with category and interface fallbacks. An unused rule side is reported as SOC042. `requires` checks interfaces and member signatures, `$fields` and `$properties` also read types of referenced assemblies from metadata, and `where` constraints on generic mixin type parameters are checked. The editor completes mixins after `includes` and after the name of a class, struct, interface, enum or union declaration, filtered by the target kind. Inside a mixin it completes template directives, loops, predicates, values and transforms, loop options, rule selectors, `for` target kinds and `requires` member keywords; hover documents those tokens, and the highlighting colors them. A mixin name jumps to the declaration, and a member generated from a library mixin jumps to its original declaration in a read-only virtual document. A declaration that includes mixins shows a **Show generated code** CodeLens that opens a read-only preview of the generated mixin code. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `$quote`/`$splice` and template debugging tooling (see [Limits](#limits)). The implemented parts are recorded in `docs/implemented.md`.
 
 ## Using a mixin
 
@@ -99,7 +99,7 @@ rejected.
 
 ## Defining a mixin
 
-A mixin is declared with the `mixin` keyword. Its body holds ordinary declarations: attributes, `implements` names, fields, properties and functions. Functions that belong to the target type are written in an `implement SELF` block, the same block an extension method uses.
+A mixin is declared with the `mixin` keyword. Its body holds ordinary declarations: attributes, `implements` names, fields, properties and functions. Functions that belong to the target type are written in an `implement SELF` block, the same block an extension method uses. A member declared `static` inside `implement SELF` becomes a static member of the target type: write `Type::Name` from outside, or the bare name inside the type. A `static` property gets a static backing field and static accessors; on a foreign target, static members are emitted as static members of the extension holder without a receiver, while instance members remain extension methods.
 
 ```sc
 public mixin Equality for class, struct {
@@ -320,6 +320,10 @@ can be any compile-time expression.
   checks one member: it is true for a `let mut` field, a property or indexer with a setter or `mut get`, a `mut`
   method or a `mut` parameter. A missing member is not mutable. Inside a member loop, bare `$isMutable` is the
   mutability of the current member.
+- `$isStatic()` is true when the target type is declared `static` (for example a `static class`). `$isStatic(field, Offset)`
+  checks one member and is true for a `static let` field and for a `static` property, method or indexer. A missing member
+  is not static. Inside a member loop, bare `$isStatic` is the staticness of the current member, so
+  `$fields(where: $isStatic)` and the other member loops keep only static members.
 - `$type`, `$target`, `$kind`, `$targetName` and mixin parameters are available anywhere a value is expected.
 
 #### Member loops
@@ -1059,8 +1063,10 @@ or check whether a particular loop applies to the target type.
   its declaration source, survive in the assembly; the compile-time logic itself does not run at runtime.
 - There is no `$quote`/`$splice` AST splicing yet; generated code is assembled from source text and placeholders.
   Hygiene is limited to `$gensym` and explicit local names.
-- Static-member-specific loops are not implemented; `$constants` covers constant fields, enum members and union case
-  types.
+- Static members of a referenced assembly are not part of `$fields`/`$properties`; `$isStatic` covers members declared
+  on the target type. Static members a mixin generates are emitted as `static` members of the target, including static
+  properties and functions; a `static` member in an `implement` block on a foreign type also becomes a static member of
+  the extension holder without a receiver, while instance extensions keep theirs.
 - Record-specific mixin behavior is not planned. The standard `Record` mixin and the ordinary mixin constructs cover
   types that include it.
 - There is no template debugger yet.
