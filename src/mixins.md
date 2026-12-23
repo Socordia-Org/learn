@@ -2,7 +2,7 @@
 
 A mixin adds members, interfaces and metadata to a type without putting that type into an inheritance hierarchy. The type names the mixins it wants in its declaration, and the compiler generates the members while building.
 
-> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs, interfaces, enums and unions; an `implement … includes …` block works for declared types, enums and types of another assembly (see [Using a mixin](#using-a-mixin)). The template language runs at compile time and includes type conditions, `$if`/`$when`/`$else`, compile-time variables, member loops for fields, properties, methods, parameters, constructors, indexers, attributes and constants, loop filters and ordering (including static members via `$isStatic`), name transforms, `$init`, `$factory`, `$doc` comments with placeholders and generated documentation from the mixin description, `$gensym`, and `$rule`/`$code` with category and interface fallbacks. An unused rule side is reported as SOC042. `requires` checks interfaces and member signatures, `$fields` and `$properties` also read types of referenced assemblies from metadata, and `where` constraints on generic mixin type parameters are checked. The editor completes mixins after `includes` and after the name of a class, struct, interface, enum or union declaration, filtered by the target kind. Inside a mixin it completes template directives, loops, predicates, values and transforms, loop options, rule selectors, `for` target kinds and `requires` member keywords; hover documents those tokens, and the highlighting colors them. A mixin name jumps to the declaration, and a member generated from a library mixin jumps to its original declaration in a read-only virtual document. A declaration that includes mixins shows a **Show generated code** CodeLens that opens a read-only preview of the generated mixin code. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. Still missing: `$quote`/`$splice` and template debugging tooling (see [Limits](#limits)). The implemented parts are recorded in `docs/implemented.md`.
+> ⚠️ **Status: in progress.** The parser reads `mixin` and `includes` for classes, structs, interfaces, enums and unions; an `implement … includes …` block works for declared types, enums and types of another assembly (see [Using a mixin](#using-a-mixin)). The template language runs at compile time and includes type conditions, `$if`/`$when`/`$else`, compile-time variables, member loops for fields, properties, methods, parameters, constructors, indexers, attributes and constants, loop filters and ordering (including static members via `$isStatic`), name transforms, `$init`, `$factory`, `$doc` comments with placeholders and generated documentation from the mixin description, `$gensym`, and `$rule`/`$code` with category and interface fallbacks. An unused rule side is reported as SOC042. `requires` checks interfaces and member signatures, `$fields` and `$properties` also read types of referenced assemblies from metadata, and `where` constraints on generic mixin type parameters are checked. The editor completes mixins after `includes` and after the name of a class, struct, interface, enum or union declaration, filtered by the target kind. Inside a mixin it completes template directives, loops, predicates, values and transforms, loop options, rule selectors, `for` target kinds and `requires` member keywords; hover documents those tokens, and the highlighting colors them. A mixin name jumps to the declaration, and a member generated from a library mixin jumps to its original declaration in a read-only virtual document. A declaration that includes mixins shows a **Show generated code** CodeLens that opens a read-only preview of the generated mixin code. The standard mixins — `Equality`, `EqualityBy`, `Hashing`, `Comparable`, `Ordering`, `Tolerance`, `Arithmetic`, `Aggregates`, `Ranging`, `Increment`, `Identified`, `Versioned`, `Copy`, `CopyFrom`, `Disposable`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint`, `Packable`, `Deconstruct`, `Collection`, `Iterator`, `Builder`, `Record` and `Freezable` — ship in `Socordia.Base`. `$quote` and `$splice` in mixin bodies are supported. Still missing: template debugging tooling (see [Limits](#limits)). The implemented parts are recorded in `docs/implemented.md`.
 
 ## Using a mixin
 
@@ -444,6 +444,29 @@ A doc comment on the mixin declaration documents every generated member that has
 placeholders expand for the member, including members inside `implement SELF`, where `SELF` becomes the target's
 name. A member's own doc comment or `$doc` wins over the mixin description.
 
+#### `$quote` and `$splice`
+
+`$quote { … }` keeps a piece of template code under a name, and `$splice($name)` writes it at the place where it is
+used. A quote binds with `$let` or `$const`, and it can be spliced any number of times, also inside a member loop. The
+placeholders of the quoted code are resolved where it is spliced, so the same fragment can produce a different member
+for every field:
+
+```sc
+public mixin Repeated for class {
+    $let body = $quote { func Get$name() -> i32 { return 1; } };
+
+    $fields { $splice($body) }
+}
+
+public class Point includes Repeated {
+    let A: i32;
+    let B: i32;
+}
+// generates GetA() and GetB()
+```
+
+A splice of a name that was never quoted is an error. In the mixin above, `$splice($missing)` reports `Mixin 'Repeated' has no quoted fragment named 'missing' to splice.` A quote that splices itself too deeply is reported as recursive.
+
 ### `$rule` and `$code`
 
 A mixin that reads the fields of its target often has to do something different for a field of every type: an `i32`
@@ -702,6 +725,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Identified` | class, struct | the field `Id` |
 | `Versioned` | class, struct | the field `Version` |
 | `Copy` | class | copy constructor and `Copy` |
+| `CopyFrom` | class, struct | `CopyFrom(other)`, which sets every field of the receiver to the field of `other` |
 | `Disposable` | class, struct | `Dispose` and the interface `System.IDisposable` |
 | `ToString` | class, struct | `ToString`, as an `override` of the runtime's member |
 | `Packable` | class, struct | `Pack`, which returns the fields as bytes, and `Unpack`, which reads them back |
@@ -821,6 +845,20 @@ public class Message includes Identified, Versioned, EqualityBy(Id), Ordering(Id
 The fields must have the members the mixin uses. `Equality` needs `!=` and `EqualityBy` needs `==`; `Comparable` compares every field with its own `CompareTo`, so a field of any ordered type takes part, `Ordering` needs `<` and `>`, and `Hashing` combines the fields with `System.HashCode`, so a field of any hashable type works. `Arithmetic` needs `+`, `-`, `*` and a unary `-`, `Aggregates` needs `+` and `!=`, `Ranging` needs `<` and `>`, `Increment` needs `+` and `-`, and `Tolerance` needs `-` and `>`. `i32` fields fit every mixin; a `string` field fits `Equality`, `EqualityBy`, `Comparable`, `Hashing`, `Copy`, `ToString`, `Serialize`, `Deserialize`, `DebugPrint` and `Packable`. `Packable` needs no operator, only a field type the runtime writes by itself.
 
 `Copy` adds a copy constructor that reads every field of the original, so a type is copied without going through its own constructor, and `Copy()` returns `SELF::new(self)`. Only classes can include it for now: a struct passes its receiver as a managed pointer, and `SELF::new(…)` of a struct with two constructors is not resolved yet.
+
+`CopyFrom` overwrites the fields of an existing value instead of creating a new one. The receiver stays the same instance, and `other` is not changed. Its `$fields` loop splices a quoted fragment (`$quote`/`$splice`) that assigns one field:
+
+```sc
+public class Point includes CopyFrom {
+    let mut X: i32;
+    let mut Y: i32;
+}
+
+let point = Point::new(1, 2);
+point.CopyFrom(Point::new(3, 4));   // point.X == 3, point.Y == 4
+```
+
+The fields must be `mut`, because `CopyFrom` assigns them.
 
 `Disposable` claims `System.IDisposable` and generates a `Dispose` that forwards the call to every field:
 
@@ -1108,8 +1146,8 @@ or check whether a particular loop applies to the target type.
 - A mixin adds members to the type it is applied to. It cannot replace the type or change its base class.
 - `for`, `requires` and compile-time logic are checked at compile time. The generated members and the template, with
   its declaration source, survive in the assembly; the compile-time logic itself does not run at runtime.
-- There is no `$quote`/`$splice` AST splicing yet; generated code is assembled from source text and placeholders.
-  Hygiene is limited to `$gensym` and explicit local names.
+- `$quote`/`$splice` splice source text and placeholders, not syntax trees; generated code is assembled from source
+  text. Hygiene is limited to `$gensym` and explicit local names.
 - Static members of a referenced assembly are not part of `$fields`/`$properties`; `$isStatic` covers members declared
   on the target type. Static members a mixin generates are emitted as `static` members of the target, including static
   properties and functions; a `static` member in an `implement` block on a foreign type also becomes a static member of
