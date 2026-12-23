@@ -315,6 +315,11 @@ can be any compile-time expression.
   `$has(constant, X)` (singular and plural kind names both work); `$hasAttribute(Name)`, `$implements(IFoo)`,
   `$is(class)` / `$is(struct)` / `$is(enum)` / `$is(union)` / `$is(interface)` and `$param(Name)`.
   `$fields()`, `$properties()`, `$methods()`, `$constructors()`, `$attributes()` and `$constants()` return the count.
+- `$isMutable()` is true when the target type is mutable: a class, including a referenced class, or a `mut struct`.
+  A plain `struct`, `enum`, `union`, `interface` and a referenced value type are immutable. `$isMutable(field, Count)`
+  checks one member: it is true for a `let mut` field, a property or indexer with a setter or `mut get`, a `mut`
+  method or a `mut` parameter. A missing member is not mutable. Inside a member loop, bare `$isMutable` is the
+  mutability of the current member.
 - `$type`, `$target`, `$kind`, `$targetName` and mixin parameters are available anywhere a value is expected.
 
 #### Member loops
@@ -323,7 +328,7 @@ A loop repeats its body once per matching member. The loop markers are `$fields`
 `$parameters`, `$constructors`, `$indexers`, `$attributes` and `$constants`. Inside the body the current member is
 available as `$field`, `$property`, `$method`, `$parameter`, `$constructor`, `$indexer`, `$attribute` or
 `$constant`; the common variables are `$name`, `$type` (also `$memberType`), `$kind`, `$index`, `$count`, `$first`,
-`$last`, `$isStatic`, `$isReadOnly` and `$attributes`.
+`$last`, `$isStatic`, `$isReadOnly`, `$isMutable` and `$attributes`.
 
 ```sc
 public mixin Listing for class {
@@ -568,7 +573,7 @@ public mixin Named requires IComparable, func Clone() -> Self, prop Count: i32, 
 <loop_option>        ::= ("where" | "order" | "descending" | "separator") ":" <expression>
 
 <placeholder>        ::= "$field" | "$property" | "$name" | "$type" | "$memberType" | "$kind" | "$index"
-                       | "$count" | "$first" | "$last" | "$isStatic" | "$isReadOnly" | "$attributes"
+                       | "$count" | "$first" | "$last" | "$isStatic" | "$isReadOnly" | "$isMutable" | "$attributes"
                        | "$value" | "$elementType" | "$" <name> ("|" <transform> ("(" <arguments> ")")?)?
 ```
 
