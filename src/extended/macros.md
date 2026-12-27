@@ -41,8 +41,26 @@ The call is replaced by the code from the quotation, with each placeholder fille
 - An argument can be used more than once in the body. `$x + $x` with the argument `1` produces `1 + 1`. Each use gets its own copy of the argument.
 - A macro call inside a quotation is expanded again, one level deeper. A macro that calls itself is allowed, but the expansion depth is limited to 64. Going past this limit is a compile error.
 - A call with the wrong number of arguments, or a call to a macro that does not exist, is a compile error. A parameter with a default may be left out; a missing argument without one is reported at the call.
-- A macro can take one block as its last argument. The parameter for it is named `body` and has the type `block`. Write the block after the call instead of inside the parentheses: `#unless(ready) { start(); }`. A block call needs no trailing semicolon.
+- A macro can take one block as its last argument. The parameter for it has the type `block` (any name, written last), and the block goes after the call instead of inside the parentheses: `#unless(ready) { start(); }`. A block call needs no trailing semicolon. The placeholder is replaced by the block's statements, so the block is pasted into the expansion.
+- A block parameter may instead have the type `lambda`. The block then becomes a zero-argument lambda `() => { ... }` at the placeholder, so it runs only when the expansion calls it. `return` inside the block leaves only that lambda, not the surrounding function, and each call gets fresh local bindings.
 - A local variable declared in a template with a name starting with `__` gets a new name in every expansion, so it never clashes with the caller's variables.
+
+## Blocks as lambdas
+
+A macro with a `lambda` block parameter hands the block to a library function as a lambda:
+
+```sc
+macro retry(n: i32, body: lambda) {
+    <[ run($n, $body); ]>;
+}
+
+let page = #retry(3) {
+    let response = fetch(url);
+    return response.Body;
+};
+```
+
+The call expands to `run(3, () => { let response = fetch(url); return response.Body; })`. The `return` gives its value to `run`, which may call the lambda once per attempt. A `block` parameter, in contrast, pastes the statements into the expansion, so a `return` there returns from the surrounding function.
 
 ## Matching on AST nodes
 
