@@ -50,11 +50,73 @@ let matrix : i32[,] = [[0, 1], [1, 0]];
 let element = matrix[0, 0];
 ```
 
+## Collection expressions
+
+The `[...]` syntax is a collection expression. If the target type is a concrete collection with a parameterless
+constructor and public `Add` methods, the expression creates that collection and adds each entry through `Add`.
+
+The target type comes from the declaration, assignment, return type or call argument:
+
+```scs
+import System.Collections.Generic;
+
+func collections() -> i32
+{
+    let numbers: List<i32> = [1, 2, 3];
+    let empty: List<i32> = [];
+    let index: Dictionary<string, i32> = [("one", 1), ("two", 2)];
+
+    numbers.Add(4);
+    return numbers.Count + index.Count + empty.Count;
+}
+```
+
+For a dictionary, each entry is a tuple `(key, value)` and is passed to `Add(key, value)`. A tuple that matches no
+pair `Add` is treated as an element, so `List<(i32, i32)>` takes `[(1, 2), (3, 4)]` as two tuple values.
+
+Any type can be built this way, including custom types with overloaded `Add` methods. For every entry the compiler
+picks the `Add` overload that matches the entry's type, preferring an exact match; single-value `Add(value)` and pair
+`Add(key, value)` overloads may be mixed in the same literal.
+
+```scs
+class Bag
+{
+    let Items: List<i32>;
+}
+
+implement Bag
+{
+    constructor()
+    {
+        Items = List<i32>::new();
+    }
+
+    func Add(value: i32)
+    {
+        Items.Add(value);
+    }
+
+    func Add(value: string)
+    {
+        Items.Add(value.Length);
+    }
+}
+
+func custom() -> Bag
+{
+    let bag: Bag = [1, "two", 3];
+    return bag;
+}
+```
+
+When no collection target is available — an array type such as `i32[]`, an interface such as `IEnumerable<i32>`, or
+no target type at all — the expression creates an array instead, as described above.
+
 ## Spread
 
-A `..` in front of an expression spreads the elements of a sequence into an array literal. Entries are evaluated from
-left to right, and a spread source is evaluated once and enumerated completely before the next entry. Single values
-and any number of spreads can be mixed:
+A `..` in front of an expression spreads the elements of a sequence into a collection expression. Entries are
+evaluated from left to right, and a spread source is evaluated once and enumerated completely before the next entry.
+Single values and any number of spreads can be mixed:
 
 ```sc
 let first = [1, 2];
@@ -64,13 +126,14 @@ let values = [..(1..4), 10]; // 1, 2, 3, 4, 10
 ```
 
 The spread source must be a one-dimensional array or an `IEnumerable<T>`, such as a range. An empty source adds
-nothing. The result is a new materialized array, independent of the sources; changing it does not change the arrays
-that were spread. Multidimensional arrays and async sequences cannot be spread.
+nothing. The result is a new materialized collection, independent of the sources; changing it does not change the
+arrays that were spread. Multidimensional arrays and async sequences cannot be spread. Spreads also work with a
+collection target that has an `Add(T)` method, for example `let list: List<i32> = [0, ..first, 99];`.
 
 `1..4` without a leading spread is a range. To spread a range, put it in parentheses after `..`, as in
 `[..(1..4)]`.
 
-When the array type is written out, each value and each spread element is converted to the target element type:
+When the target type is written out, each value and each spread element is converted to the target element type:
 
 ```sc
 let small: i32[] = [1, 2];

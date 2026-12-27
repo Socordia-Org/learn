@@ -40,6 +40,22 @@ func qualified() -> System.Collections.Generic.List<string>
 }
 ```
 
+A collection expression `[...]` creates a generic collection from the target type, without writing `::new()` or
+calling `Add` yourself:
+
+```scs
+import System.Collections.Generic;
+
+func literals() -> i32
+{
+    let numbers: List<i32> = [1, 2, 3];
+    let index: Dictionary<string, i32> = [("one", 1), ("two", 2)];
+    return numbers.Count + index.Count;
+}
+```
+
+See [Arrays](../variables/arrays.md#collection-expressions) for the full rules, including `Add` overloads and spread.
+
 The type arguments are resolved like any other type name, so nested generics work as well:
 
 ```scs
