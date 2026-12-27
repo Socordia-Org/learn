@@ -19,7 +19,7 @@ Sample of a variable definition:
 let age = 42;
 ```
 
-Back can automaticly deduce the type of the variable but if you want to specify the type, here is how:
+Socordia can automaticly deduce the type of the variable but if you want to specify the type, here is how:
 
 ```sc
 let name: string = "Bob";
