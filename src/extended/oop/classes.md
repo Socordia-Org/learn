@@ -439,6 +439,44 @@ func write(b: Box, v: i32) {
 
 The `set` accessor is compiled to the method `set_Item`, the name C# uses for writing an indexer.
 
+## Nested types
+
+A class, struct or enum can be declared inside another class or struct. It is then nested in it and is named from
+outside with the outer type's name:
+
+```sc
+class Outer {
+    class Inner {
+        let mut X: i32;
+
+        constructor(x: i32) {
+            self.X = x;
+        }
+    }
+}
+
+func make() -> i32 {
+    let inner = Outer.Inner::new(7);
+    return inner.X;
+}
+```
+
+A mixin can generate a nested class too, with `$type`. The name is written with the mixin's placeholders, so `SELF` is
+the type that includes the mixin. `$type SELFBox { … }` in the mixin `Mirror` gives `Person` the nested class
+`Person.PersonBox`:
+
+```sc
+mixin Mirror for class {
+    $type SELFBox {
+        let mut Z: i32;
+    }
+}
+
+class Person includes Mirror {
+    let mut Name: string;
+}
+```
+
 ## Exercices
 
 1. What is the difference between a class and a struct?

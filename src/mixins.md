@@ -732,7 +732,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Deconstruct` | class, struct | `Deconstruct` with one `out` parameter per property (built with `$properties`) |
 | `Collection<T>(field)` | class, struct | properties `Count`, `IsEmpty`, methods `At`, `Put`, `First`, `Last` over the array field |
 | `Iterator<T>(field)` | class, struct | cursor field, constructor `new(values: T[])`, `Reset`, `HasNext`, `Next` over the array field |
-| `Builder` | class, struct | `With<Field>(value)` per field, setting it and returning the same instance, and `Build` |
+| `Builder` | class, struct | a nested class `Builder` with `With<Field>(value)` per field, and `Build`, which returns a new instance |
 | `Record` | class, struct | `Equality`, `Hashing`, `Serialize`, `Deserialize` and `DebugPrint` via its own `includes` |
 | `Freezable` | class, struct | field `__frozen`, `Freeze`, property `IsFrozen`, `EnsureMutable` |
 
@@ -747,19 +747,25 @@ public class Point includes Equality, Hashing, Comparable, Copy {
 
 `Point` now has `Equals(Point)`, `==`, `!=`, `CompareTo(Point)`, `GetHashCode()` and `Copy()`.
 
-`Builder` adds a fluent setter for every field and a final `Build`:
+`Builder` adds a nested class `Builder` to the type, with a fluent setter for every field and a `Build` that returns a
+new instance of the type:
 
 ```sc
 public class Person includes Builder {
-    let Name: string;
-    let Age: i32;
+    let mut Name: string;
+    let mut Age: i32;
+
+    constructor(name: string, age: i32) {
+        self.Name = name;
+        self.Age = age;
+    }
 }
 
-let person = Person::new("", 0).WithName("Ada").WithAge(36).Build();
+let person = Person.Builder::new().WithName("Ada").WithAge(36).Build();
 ```
 
-`WithName` and `WithAge` set the field and return the same instance, so the calls chain; `Build` returns that
-instance.
+`WithName` and `WithAge` set the field in the builder and return the builder, so the calls chain. `Build` passes the
+values to the constructor of `Person` and returns the new instance; the builder itself is not changed by `Build`.
 
 `Deconstruct` hands the properties of an instance to variables of the caller, in declaration order — the counterpart of
 C#'s deconstruction. It is built with `$properties`, so it works on properties; a `let` field is not a property.

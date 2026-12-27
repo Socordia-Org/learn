@@ -108,3 +108,34 @@ Exercises
 3. Which values can hold an enum?
 
 {{#quiz ../../../quizzes/enums.toml}}
+
+## String enumerations
+
+An enumeration with `string` as its base type gives each member a text value. The CLR has no enum with text values, so
+the compiler turns the enum into a class: every member is a fixed instance that carries its text in `Value`.
+
+```sc
+enum Color : string {
+    Red = "red",
+    Green = "green"
+}
+
+func isRed(color: Color) -> bool {
+    return color == Color::Red;
+}
+
+func main() {
+    let same = isRed(Color::Red);
+    let text = Color::Green.Value;
+}
+```
+
+`==` and `!=` compare the text, so two members with the same text are equal. `Color::Green.Value` is `"green"`.
+
+Every member needs a text value. The compiler reports these cases:
+
+- `String enum member 'Red' needs a text value.` for a member written without `= "…"`.
+- `String enum value 'same' is used by more than one member.` when two members share a text.
+- `String enum 'Color' cannot include mixins.` for an `includes` clause on a string enum.
+
+Pattern matching, `switch`, serialization and parsing from text are not part of string enums yet.
