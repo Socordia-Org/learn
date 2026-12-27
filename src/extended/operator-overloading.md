@@ -50,6 +50,7 @@ func probe() -> i32 {
 | Bitwise and shift   | ^ & \| << >>       | exclusive_or bitwise_and bitwise_or left_shift right_shift   |
 | Power               | **                 | power                                                        |
 | Comparisons         | == != < <= > >=    | equality inequality less_than greater_than less_equal greater_equal |
+| Tolerance           | ~==                | approx_equality                                              |
 
 ## Shifts, power and bitwise operators
 
@@ -83,6 +84,39 @@ implement Bits
 
 A compound assignment such as `p += q` calls the overloaded `add_assign` of the type when it declares one; `-=`, `*=`
 and `/=` use `sub_assign`, `mul_assign` and `div_assign`.
+
+## Comparing floating-point values with `~==`
+
+Floating-point values rarely compare equal after arithmetic, so `0.1 + 0.2 == 0.3` is `false`. The `~==` operator
+compares within a tolerance and is declared as `approx_equality`. It is built in for `f64`, `f32` and `decimal`, and
+the base library imports it into every program, so no `import` is needed:
+
+```sc
+func main() {
+    let sum = 0.1 + 0.2;
+    print(sum ~== 0.3);                                  // true
+
+    let big = 1000000000000.0 + 1.0;
+    print(big ~== 1000000000000.0);                      // true, the tolerance is relative
+
+    print(10.00m ~== 10.00000001m);                      // true
+    print(10.00m ~== 10.01m);                            // false, a cent is outside the tolerance
+}
+```
+
+The tolerance is relative for `f64` (one part per billion of the left operand) and `f32` (one part per ten thousand),
+and absolute for `decimal` (one ten-millionth). `NaN` is never equal to anything, and infinities are equal only to the
+same infinity. `-0.0` and `0.0` are equal.
+
+`Approx<T>` gives control over the tolerance. `Approx.Rel` and `Approx.Abs` build a value with an epsilon, and two
+values compare with `~==` using the tolerance of the left operand:
+
+```sc
+let close = Approx<f64>::Abs(1.0, 0.001) ~== Approx<f64>::Abs(1.0005, 0.001);    // true
+```
+
+An exact `==` on `f64`, `f32` or `decimal` is reported as warning SOC044, and the editor offers a quick fix that
+replaces the `==` with `~==`. There is no `!~==`, so `!=` is not offered the quick fix; write `!(a ~== b)` instead.
 
 ## Operator call syntax
 
