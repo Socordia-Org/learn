@@ -2,6 +2,7 @@
 
 * [Intro](README.md)
   * [The Compiler](intro/compiler.md)
+* [Preparation](the-basics/preparation.md)
 * [The Basics](the-basics/README.md)
   * [Variables](the-basics/variables/README.md)
     * [Arrays](the-basics/variables/arrays.md)
