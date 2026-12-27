@@ -17,12 +17,24 @@ Simple Example:
 let primes : i32[] = [2, 3, 5, 8, 11, 13];
 ```
 
+An array type without `mut` is an immutable array. Its items cannot be changed, so `i32[]` is the type of a value that is
+only read. An array whose items can be changed is written `mut i32[]`:
+
+```sc
+let primes : i32[] = [2, 3, 5, 8, 11, 13];
+let mut counts : mut i32[] = [0, 0, 0];
+```
+
+A `mut T[]` array is a runtime array, and an `i32[]` array is an `ImmutableArray<i32>` of the .NET library. A
+collection expression takes the type the target expects, so `[1, 2]` is an immutable array where an `i32[]` is
+expected and a mutable array where a `mut i32[]` is expected.
+
 An array can also be created with a length that is only known while the program runs. The name of the type stands in
 front, the length in the brackets:
 
 ```sc
-let mut values = i32[count];
-let mut points = Point[size];
+let mut values : mut i32[] = i32[count];
+let mut points : mut Point[] = Point[size];
 ```
 
 `i32[count]` allocates an array of `count` elements of the type `i32`, each of them zeroed — `0` for a number, `none`
@@ -35,10 +47,12 @@ A value of the array can be accessed though the index operator in square bracket
 print(primes[1]); //access the 2. element
 ```
 
-An item in the array can be also changed, even if the variable that contains it is not mutable.
+Only a `mut` array can have its items changed. Writing to an immutable array is an error, even if the variable is
+mutable:
 
 ```sc
-primes[3] = 7;
+counts[1] = 7;    // allowed: counts is mut i32[]
+primes[3] = 7;    // error: declare the array as 'mut i32[]' to make it mutable
 ```
 
 The example above is an array of 1 dimension. You can also define arrays of more dimensions to build a matrix.
