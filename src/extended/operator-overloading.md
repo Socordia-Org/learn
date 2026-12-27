@@ -115,8 +115,39 @@ values compare with `~==` using the tolerance of the left operand:
 let close = Approx<f64>::Abs(1.0, 0.001) ~== Approx<f64>::Abs(1.0005, 0.001);    // true
 ```
 
+`ToleranceUlps` compares by the number of representable values between the operands instead of a distance. `Epsilon` is
+then the number of units in the last place that still count as equal, so `1.0` and its next larger double are equal with
+an epsilon of `1.0` and not with `0.0`:
+
+```sc
+let close = Approx<f64>::new(1.0, 1.0, Approx<f64>::ToleranceUlps) ~== Approx<f64>::new(1.0000000000000002, 1.0, Approx<f64>::ToleranceUlps);  // true
+```
+
 An exact `==` on `f64`, `f32` or `decimal` is reported as warning SOC044, and the editor offers a quick fix that
 replaces the `==` with `~==`. There is no `!~==`, so `!=` is not offered the quick fix; write `!(a ~== b)` instead.
+
+### Conversions
+
+A type declares `implicit` and `explicit` conversions with `operator func implicit(...)` and
+`operator func explicit(...)`. An `implicit` conversion runs wherever a value of the source type is stored in a place
+of the target type, so `let w: Wrap = 2.5;` calls the operator. An `explicit` conversion runs only with `as`, and an
+implicit one runs with `as` too.
+
+`Approx<f64>` and `Approx<decimal>` convert explicitly in both directions: `x as Approx<f64>` wraps a number with the
+default tolerance, and `a as f64` reads the number back. The tolerance is lost on the way back, so the conversion is
+never implicit, and `let a: Approx<f64> = 1.0;` is a type mismatch.
+
+```sc
+let a = 1.0 as Approx<f64>;
+let back = a as f64;   // 1.0
+```
+
+### Dictionaries and sets
+
+`Approx` is a tolerance comparison, and it is not an equivalence: two values can each be within the tolerance of a third
+and still differ. A lookup by hash then misses entries that compare equal. Warning SOC045 reports an `Approx` written as
+the key of `Dictionary` or `HashSet`. The rule sees the key type in the text, so a comparer passed to the constructor is
+not checked.
 
 ## Operator call syntax
 
