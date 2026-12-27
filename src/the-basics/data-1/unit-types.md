@@ -25,8 +25,8 @@ func toMinutes(value: unit seconds) -> unit minutes => value / 60;
 
 ### Unit groups
 
-A `unit_group` names a family of units. The first unit of the list is its base unit, and the group name is a type that
-stands for that unit:
+A `unit_group` names a family of units. The first unit of the list is its base unit, and `unit` followed by the group
+name stands for that unit:
 
 ```sc
 unit_group mass of f64 { kg; g; lb; oz; } prefixed
@@ -36,12 +36,15 @@ unit g of f64;
 unit lb of f64;
 unit oz of f64;
 
-func weigh() -> mass { let two: mass = 2<kg>; return two; }
+func weigh() -> unit mass { let two: unit mass = 2<kg>; return two; }
 ```
 
-The group name is not a type of its own: a `mass` value is a `kg` value, so it converts like any other unit. A group
+The group name is not a type of its own: a `unit mass` value is a `kg` value, so it converts like any other unit. A group
 whose list is followed by `prefixed` also allows a prefix on its members (see above). The group name works in every
-module that imports the one that declares the group, so `mass` is usable in a program that only references the library.
+module that imports the one that declares the group, so `unit mass` is usable in a program that only references the library.
+
+Units are always written after `unit`. A plain name in a type position only names a .NET type, so `A` or `B`, which are
+units of the standard library, stay free for a type parameter such as `ValueTuple<A, B>`.
 
 You can automaticly convert a unit to another unit by providing conversion rules:
 
