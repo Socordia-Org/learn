@@ -4,6 +4,18 @@ A class is like a template for objects and classes can inherit from each other t
 
 > 💡 You can only inherit from one base class but you can implement as many interfaces as you want. See [Interfaces](interfaces.md).
 
+Member functions can be declared directly in the body of a class or struct, next to its fields and properties. An `implement` block adds members to a type later, for example one from another assembly, and it can also hold members of a type you declared yourself. Both forms produce the same member.
+
+```sc
+public class Counter {
+    let mut Value: i32;
+
+    func Bump() {
+        Value = Value + 1;
+    }
+}
+```
+
 The syntax of a class:
 
 ```ebnf
@@ -19,6 +31,7 @@ The syntax of a class:
 <property> ::= <modifiers> "prop" <name> ":" <typename> ("=>" <expression> ";" | "{" (<get_block> | <get_and_set_block> | <set_block>) "}")
 
 <class_members> ::= <field> | <property> | <function> | <constructor> | <destructor> | <finalizer>
+<!-- The body of a class also accepts <function>, the same as an implement block. -->
 <class_body> ::= "{" <class_members>* "}"
 <class_declaration> ::= <modifiers> "class" <name> ("(" <parameters> ")")? (":" <inheritances>)? <includes_clause>? (<class_body> | ";")
 ```
