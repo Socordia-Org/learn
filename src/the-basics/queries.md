@@ -29,6 +29,8 @@ A query is lazy like the sequences of an iterator: it runs when the result is en
 - `orderby key [ascending | descending], ...` sorts the elements. Later keys break the ties of earlier ones. Without a
   direction the keys sort ascending, and the sort is stable.
 - `select value` is the result of the query. Every query ends with one.
+- `join name in source on outer equals inner` pairs each element with the elements of `source` whose key is equal. Each
+  match gives its own result, so an element with two matches appears twice.
 - `select value into name` continues the query over its results. The clauses after `into` see only `name`.
 
 The clauses stand one under the other. The formatter puts each clause on its own line, one step in from the line that holds
@@ -73,6 +75,6 @@ func plus_one(values: i32[]) -> IEnumerable<i32>
 
 ## Limits
 
-- `join` and `group` are not implemented yet.
+- `group` is not implemented yet.
 - A query needs `import System.Linq;`, as a call of a LINQ method does.
 - A query over a source without a known element type is rejected.
