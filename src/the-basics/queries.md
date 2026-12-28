@@ -31,6 +31,9 @@ A query is lazy like the sequences of an iterator: it runs when the result is en
 - `select value` is the result of the query. Every query ends with one.
 - `join name in source on outer equals inner` pairs each element with the elements of `source` whose key is equal. Each
   match gives its own result, so an element with two matches appears twice.
+- `join name in source on outer equals inner into group` is a group join. The name after `into` is the sequence of the
+  matches of each outer element. An outer element without a match stays in the result with an empty sequence. The join
+  variable is not visible after `into`.
 - `select value into name` continues the query over its results. The clauses after `into` see only `name`.
 
 The clauses stand one under the other. The formatter puts each clause on its own line, one step in from the line that holds
