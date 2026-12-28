@@ -1,0 +1,59 @@
+[[questions]]
+id = "macros-expansion-time"
+type = "MultipleChoice"
+prompt.prompt = "When is a macro expanded?"
+prompt.distractors = [
+  "At runtime, each time the call is reached.",
+  "After validation, so the compiler checks the call.",
+  "Only when the program is run in debug mode."
+]
+answer.answer = "At compile time, before validation, so the compiler sees the expanded code."
+context = "A macro is expanded at compile time, before validation."
+
+[[questions]]
+id = "macros-call-syntax"
+type = "MultipleChoice"
+prompt.prompt = "How is a macro called?"
+prompt.distractors = [
+  "`@todo(\"refactor later\")`",
+  "`todo!(\"refactor later\")`",
+  "`call todo(\"refactor later\")`"
+]
+answer.answer = "`#todo(\"refactor later\")`"
+context = "A call starts with # and lists the arguments in parentheses."
+
+[[questions]]
+id = "macros-placeholder"
+type = "MultipleChoice"
+prompt.prompt = "How is a macro parameter used inside its quotation?"
+prompt.distractors = [
+  "As `{message}`.",
+  "As `%message%`.",
+  "As `message` without any prefix."
+]
+answer.answer = "As a placeholder with a $ in front of the name, such as $message."
+context = "A parameter is used inside the quotation as a placeholder written with $."
+
+[[questions]]
+id = "macros-recursion-limit"
+type = "MultipleChoice"
+prompt.prompt = "How deep may a macro expansion nest?"
+prompt.distractors = [
+  "Without limit.",
+  "Up to 8 levels.",
+  "Only one level, with no nesting."
+]
+answer.answer = "Up to 64 levels; going past this is a compile error."
+context = "A macro that calls itself is allowed, but the expansion depth is limited to 64."
+
+[[questions]]
+id = "macros-default"
+type = "MultipleChoice"
+prompt.prompt = "A macro parameter has a default. What does the call need to supply?"
+prompt.distractors = [
+  "The argument is always required.",
+  "Only the default value of the parameter.",
+  "A block, always."
+]
+answer.answer = "Nothing; a call may leave the parameter out and the default is used."
+context = "A parameter with a default may be left out; a missing argument without one is reported at the call."

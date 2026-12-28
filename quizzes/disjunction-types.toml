@@ -1,0 +1,59 @@
+[[questions]]
+id = "disjunction-syntax"
+type = "MultipleChoice"
+prompt.prompt = "How is a type that holds either a string or an i32 written inline?"
+prompt.distractors = [
+  "`string & i32`",
+  "`string, i32`",
+  "`string ? i32`"
+]
+answer.answer = "`string | i32`"
+context = "A disjunction type writes a union inline with |, without declaring a named union first."
+
+[[questions]]
+id = "disjunction-order"
+type = "MultipleChoice"
+prompt.prompt = "Are `i32 | string` and `string | i32` the same type?"
+prompt.distractors = [
+  "No, the order of the members makes them different types.",
+  "No, one of them is a compile error.",
+  "Yes, but only in a return type."
+]
+answer.answer = "Yes, the members are sorted, so the order does not change the type."
+context = "The members decide the identity of the type, and repeated names are dropped."
+
+[[questions]]
+id = "disjunction-bitwise"
+type = "MultipleChoice"
+prompt.prompt = "What does `a | b` mean when `a` and `b` are values, not types?"
+prompt.distractors = [
+  "It builds a disjunction type.",
+  "It is a compile error.",
+  "It concatenates the two values."
+]
+answer.answer = "The bitwise OR operator, because outside type positions | is still an operator."
+context = "Outside type positions | stays the bitwise OR operator."
+
+[[questions]]
+id = "disjunction-value-type"
+type = "MultipleChoice"
+prompt.prompt = "A function returns `string | i32` and returns the number 7. What happens?"
+prompt.distractors = [
+  "It is a compile error, because 7 is not a string.",
+  "The 7 is converted to a string.",
+  "The 7 is stored as a float."
+]
+answer.answer = "The value is wrapped automatically, since 7 is one of the members."
+context = "A value of a member type is wrapped automatically when it is returned, assigned or passed."
+
+[[questions]]
+id = "disjunction-pattern-matching"
+type = "MultipleChoice"
+prompt.prompt = "How is the content of a disjunction read today?"
+prompt.distractors = [
+  "With a `match` statement over the members.",
+  "With a cast to each member type.",
+  "Through a public field named Value."
+]
+answer.answer = "Through the generated get_Value method, which returns object."
+context = "Pattern matching and switching over the members are not implemented yet."

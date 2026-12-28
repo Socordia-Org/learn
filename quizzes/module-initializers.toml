@@ -1,0 +1,47 @@
+[[questions]]
+id = "module-init-when"
+type = "MultipleChoice"
+prompt.prompt = "When does a module initializer run?"
+prompt.distractors = [
+  "After main finishes.",
+  "Each time a method of the assembly is called.",
+  "Only when the program is compiled."
+]
+answer.answer = "Once, at or before the first access to a static field or the first call of a method of the assembly."
+context = "No code of the module runs before the initializer finishes."
+
+[[questions]]
+id = "module-init-parameters"
+type = "MultipleChoice"
+prompt.prompt = "Can a function marked `@ModuleInitializer` take parameters?"
+prompt.distractors = [
+  "Yes, any number of parameters.",
+  "Yes, but only one.",
+  "Yes, if they have default values."
+]
+answer.answer = "No, it takes no parameters, because nothing would pass a value."
+context = "The runtime calls the function with no arguments."
+
+[[questions]]
+id = "module-init-member"
+type = "MultipleChoice"
+prompt.prompt = "Can a member of a type be a module initializer?"
+prompt.distractors = [
+  "Yes, on any class.",
+  "Yes, but only on a static member.",
+  "Yes, if the class is public."
+]
+answer.answer = "No, it has to be a free function, because a member runs on an instance and there is none yet."
+context = "A module initializer must be a free function."
+
+[[questions]]
+id = "module-init-order"
+type = "MultipleChoice"
+prompt.prompt = "Two functions are marked `@ModuleInitializer`. In what order do they run?"
+prompt.distractors = [
+  "In reverse declaration order.",
+  "In alphabetical order of their names.",
+  "In an unspecified order that can change between builds."
+]
+answer.answer = "In the order in which they are declared."
+context = "Several functions carrying the attribute are called in declaration order."

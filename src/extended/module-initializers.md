@@ -40,3 +40,5 @@ initializer of the module type `<Module>` — the same construct the C# compiler
 > 💡 A module initializer belongs in an application. A library that sets itself up when it is loaded does that in the
 > process of whoever references it, which is why .NET has the analyzer rule CA2255 against it. Register things the
 > consumer asks for instead, or expose a function it can call.
+
+{{#quiz ../../quizzes/module-initializers.toml}}

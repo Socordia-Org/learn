@@ -80,3 +80,5 @@ members are written in a different order.
 
 Pattern matching and switching over the members are not implemented yet; reading the content goes through the generated
 `get_Value` method.
+
+{{#quiz ../../quizzes/disjunction-types.toml}}
