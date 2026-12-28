@@ -221,3 +221,4 @@ func boxed(value: Point) -> obj
 - **No explicit narrowing.** There is no cast that turns a wide number into a narrow one, so a value that does not fit
   is an error with no way around it yet.
 
+{{#quiz ../../../quizzes/casting.toml}}

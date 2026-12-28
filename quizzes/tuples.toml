@@ -1,0 +1,59 @@
+[[questions]]
+id = "tuples-size"
+type = "MultipleChoice"
+prompt.prompt = "How many values can a tuple hold?"
+prompt.distractors = [
+  "Two.",
+  "Four.",
+  "As many as the runtime allows."
+]
+answer.answer = "Up to 8."
+context = "Each element is read by its position, Item1 up to Item8."
+
+[[questions]]
+id = "tuples-single-value"
+type = "MultipleChoice"
+prompt.prompt = "What is `(42)` in Socordia?"
+prompt.distractors = [
+  "A tuple with one element.",
+  "An array with one element.",
+  "A named element called 42."
+]
+answer.answer = "A parenthesised value, not a tuple."
+context = "A tuple expression needs two or more values."
+
+[[questions]]
+id = "tuples-named-access"
+type = "MultipleChoice"
+prompt.prompt = "A tuple `(x: i32, y: i32)` has named elements. Can its elements still be read by position?"
+prompt.distractors = [
+  "No, naming an element removes its position.",
+  "Only when the names are written in lower case.",
+  "Only through a separate conversion."
+]
+answer.answer = "Yes, positional access stays available, for example with Item1."
+context = "A named element is read by its name, and positional access remains available."
+
+[[questions]]
+id = "tuples-names-unique"
+type = "MultipleChoice"
+prompt.prompt = "Can a tuple use the same element name twice?"
+prompt.distractors = [
+  "Yes, the second name shadows the first.",
+  "Yes, if the element types differ.",
+  "Yes, but only in a return type."
+]
+answer.answer = "No, names must be unique within a tuple."
+context = "A repeated name is an error."
+
+[[questions]]
+id = "tuples-runtime-type"
+type = "MultipleChoice"
+prompt.prompt = "What runtime type is a tuple?"
+prompt.distractors = [
+  "A class on the heap.",
+  "An array of objects.",
+  "A dictionary."
+]
+answer.answer = "A ValueTuple of the .NET runtime."
+context = "Element names do not change the runtime value; a named tuple is still a ValueTuple."

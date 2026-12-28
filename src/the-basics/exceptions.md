@@ -104,3 +104,5 @@ blocks as each block is left.
 - `catch` needs a typed exception variable: `catch (e: Exception)` works, an untyped `catch` is not supported yet.
 - `throw;` without an expression (rethrow) is not parsed yet; write `throw e;` to throw a caught exception again.
 - Only values deriving from `System.Exception` can be thrown; string and numeric throws are rejected.
+
+{{#quiz ../../quizzes/exceptions.toml}}

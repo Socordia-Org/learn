@@ -63,3 +63,5 @@ sizeof((i32, i64));  // 16, including padding
 
 A tuple is laid out like the matching `ValueTuple`, including padding between fields. `sizeof` only accepts unmanaged
 types; a managed type such as `string` is an error: `sizeof needs an unmanaged type, but 'string' is managed`.
+
+{{#quiz ../../../quizzes/tuples.toml}}

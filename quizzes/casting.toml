@@ -1,0 +1,71 @@
+[[questions]]
+id = "casting-widening"
+type = "MultipleChoice"
+prompt.prompt = "Can an `i64` be stored in an `i32` variable without a conversion?"
+prompt.distractors = [
+  "Yes, the compiler widens it automatically.",
+  "Yes, the value is truncated silently.",
+  "Yes, but only when it is a literal."
+]
+answer.answer = "No, the reverse of widening is a type mismatch."
+context = "An i32 widens to i64 implicitly, but an i64 does not fit an i32 without losing information."
+
+[[questions]]
+id = "casting-mixed-operator"
+type = "MultipleChoice"
+prompt.prompt = "What is the type of `base + 1` when `base` is an `i64`?"
+prompt.distractors = [
+  "`i32`, because the literal decides the type.",
+  "`f64`, because mixed arithmetic uses floats.",
+  "There is no result; the operands must match."
+]
+answer.answer = "`i64`, the wider type of the two operands."
+context = "Two numbers of different types are widened to a common type before the operator runs."
+
+[[questions]]
+id = "casting-int-float"
+type = "MultipleChoice"
+prompt.prompt = "Do two integers promote to a float when combined with an operator?"
+prompt.distractors = [
+  "Yes, always, to keep the result precise.",
+  "Yes, but only for division.",
+  "Only when one operand is `u8`."
+]
+answer.answer = "No, that would lose precision without a word."
+context = "Two integers never promote to a float; a pair without a common integer type is reported as an error."
+
+[[questions]]
+id = "casting-as-class"
+type = "MultipleChoice"
+prompt.prompt = "What does `value as Box` give when the runtime type of `value` is not `Box`?"
+prompt.distractors = [
+  "An exception of type InvalidCastException.",
+  "A default Box with zeroed fields.",
+  "A compile error."
+]
+answer.answer = "none, because the reference is only kept when the type fits."
+context = "For a class or an interface, `as` gives the reference itself, or none when the runtime type does not fit."
+
+[[questions]]
+id = "casting-as-value"
+type = "MultipleChoice"
+prompt.prompt = "What happens with `value as Point` when `value` is a box of another value type?"
+prompt.distractors = [
+  "The result is none.",
+  "The result is a zeroed Point.",
+  "The box is silently unpacked to the Point's fields."
+]
+answer.answer = "It throws an InvalidCastException, because a value type has no none."
+context = "For a value type the box is unpacked; a box of another type throws."
+
+[[questions]]
+id = "casting-narrowing"
+type = "MultipleChoice"
+prompt.prompt = "Is there a cast that turns a wide number into a narrow one?"
+prompt.distractors = [
+  "Yes, `as` truncates the value.",
+  "Yes, with an explicit cast operator.",
+  "Yes, but only for floats."
+]
+answer.answer = "No, there is no explicit narrowing yet; a value that does not fit is an error."
+context = "A narrowing conversion is reported as a Type mismatch instead of guessing."

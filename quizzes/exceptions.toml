@@ -1,0 +1,59 @@
+[[questions]]
+id = "exceptions-finally"
+type = "MultipleChoice"
+prompt.prompt = "When does a `finally` block run?"
+prompt.distractors = [
+  "Only when an exception is thrown and not caught.",
+  "Only when the `try` block finishes normally.",
+  "Only when the function returns a value."
+]
+answer.answer = "On every path out of the try block, whether or not an exception was caught."
+context = "finally runs after normal completion, after a catch handles the exception, on return, break, continue and uncaught exceptions."
+
+[[questions]]
+id = "exceptions-catch-order"
+type = "MultipleChoice"
+prompt.prompt = "Two catch clauses match an exception: the first names `Exception`, the second names `ArgumentException`. Which one runs?"
+prompt.distractors = [
+  "The one with the more specific type, regardless of order.",
+  "Both run one after the other.",
+  "Neither; an overlapping catch is a compile error."
+]
+answer.answer = "The first matching clause in the order written, which is the `Exception` clause."
+context = "Catch clauses are checked in the order they are written, so more specific types belong before Exception."
+
+[[questions]]
+id = "exceptions-throw-type"
+type = "MultipleChoice"
+prompt.prompt = "Which values can be thrown?"
+prompt.distractors = [
+  "Any value, including a string.",
+  "Only numbers.",
+  "Any value that is a class instance."
+]
+answer.answer = "Only values that derive from System.Exception."
+context = "Throwing a plain string or number is a compile error."
+
+[[questions]]
+id = "exceptions-when"
+type = "MultipleChoice"
+prompt.prompt = "A catch clause has a `when` filter that returns false. What happens next?"
+prompt.distractors = [
+  "The exception is caught anyway.",
+  "The exception is swallowed and the program continues.",
+  "The filter is evaluated again after the stack unwinds."
+]
+answer.answer = "The runtime keeps searching the remaining clauses with the original exception."
+context = "Filters run while the runtime searches for a handler, before the stack unwinds."
+
+[[questions]]
+id = "exceptions-rethrow"
+type = "MultipleChoice"
+prompt.prompt = "How is a caught exception thrown again?"
+prompt.distractors = [
+  "With a bare `throw;`.",
+  "With `rethrow e;`.",
+  "By returning the exception from the catch block."
+]
+answer.answer = "With `throw e;`, since a bare throw is not parsed yet."
+context = "A bare throw without an expression is not implemented; write throw e to throw the caught exception again."

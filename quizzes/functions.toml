@@ -1,0 +1,71 @@
+[[questions]]
+id = "functions-named-arguments"
+type = "MultipleChoice"
+prompt.prompt = "Can a named argument skip an optional parameter that stands in the middle of the parameter list?"
+prompt.distractors = [
+  "No, optional parameters can only be left out at the end.",
+  "Yes, but only when the skipped parameter is of type `bool`.",
+  "No, a named argument must supply every parameter in order."
+]
+answer.answer = "Yes, a named argument can omit an optional parameter anywhere in the list."
+context = "In a positional call a default can only be left out at the end, but named arguments can skip it anywhere."
+
+[[questions]]
+id = "functions-params"
+type = "MultipleChoice"
+prompt.prompt = "Where may a params parameter (written with three dots) appear?"
+prompt.distractors = [
+  "Anywhere in the parameter list.",
+  "Only as the first parameter.",
+  "Only in a function without a return type."
+]
+answer.answer = "Only as the last parameter of a signature."
+context = "A params parameter is declared as an array of its element type, so the body reads it like any other array."
+
+[[questions]]
+id = "functions-out"
+type = "MultipleChoice"
+prompt.prompt = "What must an argument passed to an `out` parameter be?"
+prompt.distractors = [
+  "A literal number.",
+  "Any expression, such as `1 + 2`.",
+  "A function call."
+]
+answer.answer = "A variable."
+context = "The function assigns to the parameter, and the caller passes a variable; an arbitrary expression is not allowed."
+
+[[questions]]
+id = "functions-lambda-capture"
+type = "MultipleChoice"
+prompt.prompt = "A lambda assigns to a local `mut` variable of the function it is written in. What happens to that variable?"
+prompt.distractors = [
+  "Nothing; the lambda works on a copy.",
+  "The lambda becomes a compiler error.",
+  "The variable is only updated after the lambda returns."
+]
+answer.answer = "The outer variable is updated, because the lambda shares the variable."
+context = "A lambda shares the local variables of its function instead of copying their values at creation."
+
+[[questions]]
+id = "functions-static-lambda"
+type = "MultipleChoice"
+prompt.prompt = "What does a `static` lambda forbid?"
+prompt.distractors = [
+  "Parameters with types.",
+  "Returning a value.",
+  "Calling other functions."
+]
+answer.answer = "Capturing a local variable of the enclosing function."
+context = "Reading a captured variable from a static lambda is an error."
+
+[[questions]]
+id = "functions-delegate-mismatch"
+type = "MultipleChoice"
+prompt.prompt = "A function is assigned to a delegate variable, but its parameter types differ from the delegate's. What happens?"
+prompt.distractors = [
+  "The compiler converts the arguments automatically.",
+  "The assignment is accepted and fails at runtime.",
+  "The compiler picks the closest overload silently."
+]
+answer.answer = "It is a compile error that names both signatures."
+context = "A function assigned to a delegate must have the same parameter types and return type as the delegate."
