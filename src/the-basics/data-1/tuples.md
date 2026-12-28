@@ -30,6 +30,28 @@ func number() -> i32 {
 
 `number()` returns `42`. A tuple is a `ValueTuple` of the .NET runtime, so C# code can use the same values.
 
+## Named elements
+
+An element can have a name, written `name: value` in a tuple expression and `name: Type` in a tuple type. A named
+element is read by that name, and positional access stays available:
+
+```sc
+let point: (x: i32, y: i32) = (x: 1, y: 2);
+let sum = point.x + point.y;
+let first = point.Item1;
+```
+
+- Names must be unique within a tuple. A repeated name is an error.
+- A tuple expression with names must match the names of the declared tuple type. A tuple expression without names takes
+  the names of its declared type: `let p: (x: i32, y: i32) = (1, 2);` is valid, and `let p: (x: i32, y: i32) = (a: 1, b: 2);` is an error.
+- Names take part in compatibility. `(x: i32, y: i32)` and `(i32, i32)` are different types for a conversion.
+- The names are kept in the metadata of the return value, as `TupleElementNamesAttribute`, so another assembly reads them
+  back.
+- A named element can be read on a local variable, a parameter, a field of a type, or the result of a call to a function.
+  Names of parameters and fields of another assembly are not read yet.
+
+The element names do not change the runtime value. Such a tuple is still a `ValueTuple`.
+
 ## `sizeof`
 
 `sizeof(Type)` gives the size of an unmanaged type in bytes as an `i32`:
