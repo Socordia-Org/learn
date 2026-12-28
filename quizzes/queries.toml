@@ -1,0 +1,191 @@
+[[questions]]
+id = "queries-lazy"
+type = "MultipleChoice"
+prompt.prompt = "When does a query run?"
+prompt.distractors = [
+  "As soon as the query is written.",
+  "When the query is stored in a variable.",
+  "Once at program start, before the first call."
+]
+answer.answer = "When its result is enumerated."
+context = "A query is lazy like an iterator: the clauses run when the result is enumerated, not when it is written."
+
+[[questions]]
+id = "queries-select-required"
+type = "MultipleChoice"
+prompt.prompt = "Which clause must every query end with?"
+prompt.distractors = [
+  "`where`",
+  "`orderby`",
+  "`let`"
+]
+answer.answer = "`select`, or a clause that ends the query such as `aggregate` or `collect`."
+context = "Every query ends with a select. The aggregate and collect clauses take its place when they end the query."
+
+[[questions]]
+id = "queries-let-binds"
+type = "MultipleChoice"
+prompt.prompt = "For the values 1, 2, 3, what does `from x in values let y = x * 10 where y > 10 select y + x` return?"
+prompt.distractors = [
+  "11, 22, 33",
+  "22, 33",
+  "10, 20, 30"
+]
+answer.answer = "22, 33"
+context = "The let gives 10, 20, 30. The where keeps 20 and 30, and the select adds x, so the results are 22 and 33."
+
+[[questions]]
+id = "queries-where-order"
+type = "MultipleChoice"
+prompt.prompt = "How do several `where` clauses in one query combine?"
+prompt.distractors = [
+  "Only the last `where` is used.",
+  "They are joined with `||`.",
+  "They run in parallel and their results are merged."
+]
+answer.answer = "Each one filters the results of the ones before it, in the order written."
+context = "Several where clauses act as a chain of filters, so the order of the clauses is the order of the filtering."
+
+[[questions]]
+id = "queries-import"
+type = "MultipleChoice"
+prompt.prompt = "What must a file import before it uses a query?"
+prompt.distractors = [
+  "`import System.Threading;`",
+  "Nothing, queries are part of the language.",
+  "`import System.IO;`"
+]
+answer.answer = "`import System.Linq;`"
+context = "A query calls the Where and Select methods of the source, and those come from System.Linq."
+
+[[questions]]
+id = "queries-empty-sum"
+type = "MultipleChoice"
+prompt.prompt = "What does `aggregate sum` return for a query with no elements?"
+prompt.distractors = [
+  "An exception.",
+  "`null`.",
+  "An empty sequence."
+]
+answer.answer = "0"
+context = "The sum of no elements is 0. Unlike min, max and average, sum does not throw."
+
+[[questions]]
+id = "queries-group-into"
+type = "MultipleChoice"
+prompt.prompt = "After `group element by key into name`, which variables can the clauses after `into` see?"
+prompt.distractors = [
+  "The element and the key.",
+  "Every variable of the query.",
+  "Only the source."
+]
+answer.answer = "Only `name`."
+context = "The clauses after into see only the name, so a where can filter the groups and the select reads each group."
+
+[[questions]]
+id = "queries-first-no-results"
+type = "MultipleChoice"
+prompt.prompt = "What does `aggregate first` do when the query has no results?"
+prompt.distractors = [
+  "It returns the default value of the element type.",
+  "It returns `null`.",
+  "It returns an empty sequence."
+]
+answer.answer = "It throws."
+context = "Like min and max, first and last throw when there are no results."
+
+[[questions]]
+id = "queries-join-matches"
+type = "MultipleChoice"
+prompt.prompt = "An element of the outer source matches two elements of the joined source. How often does it appear in the result of a `join`?"
+prompt.distractors = [
+  "Once, with the first match.",
+  "Once, with both matches in a list.",
+  "Not at all, because a join needs one match."
+]
+answer.answer = "Twice, once for each match."
+context = "Each match gives its own result, so an element with two matches appears twice."
+
+[[questions]]
+id = "queries-group-join-empty"
+type = "MultipleChoice"
+prompt.prompt = "What happens to an outer element without a match in a group join (`join ... into group`)?"
+prompt.distractors = [
+  "It is removed from the result.",
+  "It throws an exception.",
+  "It is paired with `null`."
+]
+answer.answer = "It stays in the result with an empty sequence."
+context = "The group is the sequence of the matches of each outer element, so an element without a match gets an empty one."
+
+[[questions]]
+id = "queries-distinct-by"
+type = "MultipleChoice"
+prompt.prompt = "Which element does `distinct by key` keep when several elements share a key?"
+prompt.distractors = [
+  "The last one in the source.",
+  "The one with the smallest value.",
+  "None of them, so the key is dropped."
+]
+answer.answer = "The first one in the source."
+context = "distinct by keeps the first element of each key, in the order of the source."
+
+[[questions]]
+id = "queries-orderby-default"
+type = "MultipleChoice"
+prompt.prompt = "What direction does `orderby key` use when none is written, and what happens to equal keys?"
+prompt.distractors = [
+  "Descending, and equal keys are reversed.",
+  "Ascending, and equal keys are sorted in random order.",
+  "Descending, and equal keys keep no fixed order."
+]
+answer.answer = "Ascending, and the sort is stable so equal keys keep their order."
+context = "Without a direction the keys sort ascending, and the sort is stable."
+
+[[questions]]
+id = "queries-skip-take-order"
+type = "MultipleChoice"
+prompt.prompt = "In a query with `orderby`, `skip` and `take`, what do `skip` and `take` act on?"
+prompt.distractors = [
+  "The source before it is sorted.",
+  "The elements in the order they were written, before sorting.",
+  "Only the first clause of the query."
+]
+answer.answer = "The sorted results, so they page the sorted results."
+context = "Both run after the sorting, so they page the sorted results."
+
+[[questions]]
+id = "queries-chunk-short"
+type = "MultipleChoice"
+prompt.prompt = "Five elements go through `chunk 2`. What arrays does the query produce?"
+prompt.distractors = [
+  "Two arrays of two elements, and the fifth element is dropped.",
+  "Three arrays of exactly two elements each, with the last one padded to two.",
+  "One array of five elements."
+]
+answer.answer = "Two arrays of two elements and one array of one element."
+context = "The last array may be shorter than the size, so the remaining element forms its own array."
+
+[[questions]]
+id = "queries-average-empty"
+type = "MultipleChoice"
+prompt.prompt = "What does `aggregate average` return for a query with no elements?"
+prompt.distractors = [
+  "`0`, like sum.",
+  "`NaN`.",
+  "An empty sequence."
+]
+answer.answer = "It throws."
+context = "Like LINQ, min, max and average throw when there are no elements, unlike sum."
+
+[[questions]]
+id = "queries-collect-list"
+type = "MultipleChoice"
+prompt.prompt = "What type does `collect list` end the query with?"
+prompt.distractors = [
+  "`IEnumerable<T>`, which is lazy.",
+  "An immutable array.",
+  "A `Dictionary<K, V>`."
+]
+answer.answer = "A List<T>."
+context = "collect list ends the query with its results as a List<T>, while collect array gives an immutable array."

@@ -105,3 +105,5 @@ func plus_one(values: i32[]) -> IEnumerable<i32>
 
 - A query needs `import System.Linq;`, as a call of a LINQ method does.
 - A query over a source without a known element type is rejected.
+
+{{#quiz ../../quizzes/queries.toml}}
