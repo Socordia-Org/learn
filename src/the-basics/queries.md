@@ -46,6 +46,8 @@ A query is lazy like the sequences of an iterator: it runs when the result is en
 - `distinct by key` keeps the first element of each key, in the order of the source.
 - `aggregate sum` ends the query with the sum of its elements, and `aggregate count` with their number. They take the place
   of the `select`, and the sum of no elements is `0`.
+- `aggregate min` and `aggregate max` end the query with the smallest and largest element. `aggregate average` ends it with
+  the mean as an `f64`. Like LINQ, `min`, `max` and `average` throw when there are no elements.
 - `skip count` drops the first `count` elements, and `take count` keeps the first `count` elements. Both run after the
   sorting, so they page the sorted results.
 - `select value into name` continues the query over its results. The clauses after `into` see only `name`.
