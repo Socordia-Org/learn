@@ -78,6 +78,9 @@ func plus_one(values: i32[]) -> IEnumerable<i32>
 
 ## Limits
 
-- `group` is not implemented yet.
+- `group element by key` groups the elements by the key. The result is one group per key, in the order the keys first
+  appear. A group is a sequence of the elements with that key, and it has a `Key` property.
+- `group element by key into name` continues the query over the groups. The clauses after `into` see only `name`, so a
+  `where` can filter the groups and the `select` reads each group.
 - A query needs `import System.Linq;`, as a call of a LINQ method does.
 - A query over a source without a known element type is rejected.
