@@ -1,0 +1,59 @@
+[[questions]]
+id = "primitives-byte-suffix"
+type = "MultipleChoice"
+prompt.prompt = "Which literal suffix writes an unsigned 8-bit integer?"
+prompt.distractors = [
+  "`b`",
+  "`us`",
+  "`ul`"
+]
+answer.answer = "`ub`"
+context = "255ub is a u8; b on its own is the signed 8-bit suffix i8."
+
+[[questions]]
+id = "primitives-float-suffix"
+type = "MultipleChoice"
+prompt.prompt = "Which suffix makes a literal a double precision float?"
+prompt.distractors = [
+  "`f`",
+  "`h`",
+  "`l`"
+]
+answer.answer = "`d`, which gives f64."
+context = "3.14f is f32, 1.23h is f16 and 2.77d is f64."
+
+[[questions]]
+id = "primitives-case"
+type = "MultipleChoice"
+prompt.prompt = "Are literal suffixes case sensitive?"
+prompt.distractors = [
+  "Yes, `L` and `l` are different.",
+  "Yes, but only for the unsigned suffixes.",
+  "Yes, the upper-case form is reserved."
+]
+answer.answer = "No, literals are case insensitive."
+context = "The chapter notes that literals are case insensitive, so 10002222L and 10002222l are the same."
+
+[[questions]]
+id = "primitives-unsigned-long"
+type = "MultipleChoice"
+prompt.prompt = "Which suffix is used for an unsigned 64-bit integer?"
+prompt.distractors = [
+  "`l`",
+  "`ui`",
+  "`u64`"
+]
+answer.answer = "`ul`"
+context = "u64 is written with the suffix ul; l on its own is the signed i64 suffix."
+
+[[questions]]
+id = "primitives-obj"
+type = "MultipleChoice"
+prompt.prompt = "Which primitive type can hold any value?"
+prompt.distractors = [
+  "`string`",
+  "`i64`",
+  "`char`"
+]
+answer.answer = "`obj`"
+context = "obj is the type for any value; it has no literal of its own."

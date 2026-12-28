@@ -60,3 +60,5 @@ Several compiler features are controlled by built-in attributes:
 | `@AttributeUsage` | Restricts the targets of an attribute class. |
 
 A type used as an attribute has to resolve to an attribute class that derives from `System.Attribute`.
+
+{{#quiz ../../quizzes/attributes.toml}}

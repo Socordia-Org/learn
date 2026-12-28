@@ -1,0 +1,59 @@
+[[questions]]
+id = "accessibility-default"
+type = "MultipleChoice"
+prompt.prompt = "What is the accessibility of a member that has no modifier?"
+prompt.distractors = [
+  "private",
+  "internal",
+  "protected"
+]
+answer.answer = "public"
+context = "If no modifier is specified the default is public."
+
+[[questions]]
+id = "accessibility-internal"
+type = "MultipleChoice"
+prompt.prompt = "Which modifier makes a member visible only in the current assembly?"
+prompt.distractors = [
+  "`private`",
+  "`protected`",
+  "`public`"
+]
+answer.answer = "`internal`"
+context = "internal limits visibility to the current assembly."
+
+[[questions]]
+id = "accessibility-protected"
+type = "MultipleChoice"
+prompt.prompt = "Who can see a `protected` member?"
+prompt.distractors = [
+  "Only the owner type.",
+  "Every type of the assembly.",
+  "Everyone, as with public."
+]
+answer.answer = "Only the inheriting classes."
+context = "protected is only visible in inheriting classes."
+
+[[questions]]
+id = "accessibility-extern"
+type = "MultipleChoice"
+prompt.prompt = "Can an `extern` function have a body?"
+prompt.distractors = [
+  "Yes, the body is used as a fallback.",
+  "Yes, if it is marked public.",
+  "Yes, but only with an empty block."
+]
+answer.answer = "No; an extern function has no body, and writing one is an error."
+context = "An extern function is implemented outside the compiled assembly and its signature ends with a semicolon."
+
+[[questions]]
+id = "accessibility-internal-fields"
+type = "MultipleChoice"
+prompt.prompt = "Which field names mark internal state that the generated constructor leaves out?"
+prompt.distractors = [
+  "Names that start with an underscore `_`.",
+  "Names that end with `_internal`.",
+  "Names written in upper case."
+]
+answer.answer = "Names that start with two underscores `__`."
+context = "Fields whose names start with __ are excluded from the generated field constructor."

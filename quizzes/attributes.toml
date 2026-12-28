@@ -1,0 +1,59 @@
+[[questions]]
+id = "attributes-name-resolution"
+type = "MultipleChoice"
+prompt.prompt = "Which class does the attribute `@Marked(\"first\")` resolve to?"
+prompt.distractors = [
+  "`Marked`",
+  "`Attribute`",
+  "`MarkedCollection`"
+]
+answer.answer = "`MarkedAttribute`"
+context = "An attribute name resolves to an attribute class with the suffix Attribute."
+
+[[questions]]
+id = "attributes-base-class"
+type = "MultipleChoice"
+prompt.prompt = "What must an attribute class derive from?"
+prompt.distractors = [
+  "`System.Object`",
+  "`System.Exception`",
+  "Nothing; any class works."
+]
+answer.answer = "`System.Attribute`"
+context = "A type used as an attribute has to resolve to an attribute class that derives from System.Attribute."
+
+[[questions]]
+id = "attributes-arguments"
+type = "MultipleChoice"
+prompt.prompt = "How do the arguments of `@Marked(\"first\")` reach the attribute class?"
+prompt.distractors = [
+  "They are stored in a static field.",
+  "They are ignored at compile time.",
+  "They are passed to a method named Apply."
+]
+answer.answer = "They are passed to its constructor in order."
+context = "An attribute with arguments passes them to the constructor, and the values are written to the metadata."
+
+[[questions]]
+id = "attributes-usage"
+type = "MultipleChoice"
+prompt.prompt = "What does `@AttributeUsage` on an attribute class control?"
+prompt.distractors = [
+  "How often the attribute is evaluated at runtime.",
+  "The order in which attributes are applied.",
+  "The name the attribute has in the metadata."
+]
+answer.answer = "The targets where that attribute may be applied, such as AttributeTargets::Class."
+context = "AttributeUsage restricts the declarations an attribute may be applied to."
+
+[[questions]]
+id = "attributes-bare"
+type = "MultipleChoice"
+prompt.prompt = "Does `@ModuleInitializer` need constructor arguments?"
+prompt.distractors = [
+  "Yes, a function name.",
+  "Yes, the assembly name.",
+  "Yes, a target type."
+]
+answer.answer = "No, a bare attribute needs no constructor arguments."
+context = "A bare attribute such as @ModuleInitializer is written without arguments."

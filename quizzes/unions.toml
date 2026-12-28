@@ -1,0 +1,47 @@
+[[questions]]
+id = "unions-no-derivation"
+type = "MultipleChoice"
+prompt.prompt = "In `union Shape(Circle, Square);`, what happens to `Circle` and `Square`?"
+prompt.distractors = [
+  "They become subclasses of Shape.",
+  "They are copied into a new Shape type.",
+  "They are renamed to Shape cases."
+]
+answer.answer = "They stay the types they are; the union only says that either fits into it."
+context = "A union does not derive anything. Nothing is generated below the case types."
+
+[[questions]]
+id = "unions-construct"
+type = "MultipleChoice"
+prompt.prompt = "How is a value of a type union `Shape` built from a `Circle`?"
+prompt.distractors = [
+  "`Shape::new(circle)`",
+  "`Shape.Circle(circle)`",
+  "`(Shape)circle`"
+]
+answer.answer = "`Shape::new(circle)`, through the constructor for that case type."
+context = "The compiler emits one public constructor per case type."
+
+[[questions]]
+id = "unions-zero-value"
+type = "MultipleChoice"
+prompt.prompt = "What happens when a zero-initialized union is read through `ToString`?"
+prompt.distractors = [
+  "It returns the empty string.",
+  "It returns the text of the first case type.",
+  "It returns none without an error."
+]
+answer.answer = "The call passes on to the missing content, so a value has to be given before it is read."
+context = "A zero-initialized union has no content. Give it a value through a constructor first."
+
+[[questions]]
+id = "unions-memory-offset"
+type = "MultipleChoice"
+prompt.prompt = "In `let value: u32 = 0;` inside a memory union, what does `= 0` mean?"
+prompt.distractors = [
+  "The initial value of the field.",
+  "The size of the field in bytes.",
+  "The number of elements in the field."
+]
+answer.answer = "The field's offset in the struct, not an initializer."
+context = "The number after = is the FieldOffset; fields that share an offset overlap in memory."

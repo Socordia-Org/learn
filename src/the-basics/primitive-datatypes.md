@@ -20,3 +20,4 @@
 | 3.14f         | f32      | A floating point number                     | `f`         |
 | 2.77d         | f64      | A floating point number, double precision   | `d`         |
 
+{{#quiz ../../quizzes/primitive-datatypes.toml}}

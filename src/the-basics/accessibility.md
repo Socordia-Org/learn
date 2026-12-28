@@ -25,3 +25,5 @@ signature ends with a semicolon; writing a body is an error (`An extern function
 Fields whose names start with `__` are internal state rather than part of the public shape. They are excluded from the
 generated field constructor, so callers do not pass them, and a type may declare only such fields. See
 [Constructors](../extended/oop/constructors.md) for how they interact with generated constructors.
+
+{{#quiz ../../quizzes/accessibility.toml}}
