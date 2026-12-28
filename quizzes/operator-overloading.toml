@@ -11,6 +11,30 @@ answer.answer = "Side effects that make an operator surprising to use."
 context = "Operators should behave predictably; unexpected side effects make expressions harder to understand."
 
 [[questions]]
+id = "operators-tolerance"
+type = "MultipleChoice"
+prompt.prompt = "Which operator compares floating-point values within a tolerance?"
+prompt.distractors = [
+  "`==`",
+  "`~=`",
+  "`<=>`"
+]
+answer.answer = "`~==`"
+context = "`~==` is declared as `approx_equality` and is built in for `f64`, `f32` and `decimal`."
+
+[[questions]]
+id = "operators-implicit"
+type = "MultipleChoice"
+prompt.prompt = "When does an `implicit` conversion run?"
+prompt.distractors = [
+  "Only when the code calls `as`.",
+  "Only for values of a primitive type.",
+  "Only when the target is declared with `explicit`."
+]
+answer.answer = "Wherever a value of the source type is stored in a place of the target type."
+context = "An explicit conversion runs only with `as`; an implicit one also runs with `as`."
+
+[[questions]]
 id = "operators-equality"
 type = "MultipleChoice"
 prompt.prompt = "What happens if a type overloads equality but not inequality?"

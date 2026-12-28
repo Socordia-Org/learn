@@ -1,0 +1,59 @@
+[[questions]]
+id = "constructors-primary"
+type = "MultipleChoice"
+prompt.prompt = "What does the compiler generate for a primary constructor parameter such as `name: string`?"
+prompt.distractors = [
+  "A public field that can be written from outside the type.",
+  "A method named `name` that returns the value.",
+  "Nothing; the parameter is only visible inside the type body."
+]
+answer.answer = "A read-only property, a private backing field and a constructor that stores the argument."
+context = "A primary constructor parameter becomes a read-only property. Marking it `mut` makes the property writable."
+
+[[questions]]
+id = "constructors-mut"
+type = "MultipleChoice"
+prompt.prompt = "Which keyword makes a primary constructor parameter writable?"
+prompt.distractors = [
+  "`let`",
+  "`static`",
+  "`override`"
+]
+answer.answer = "`mut`"
+context = "A parameter marked `mut` generates a writable property; an unmarked one generates a read-only property."
+
+[[questions]]
+id = "constructors-destructor-timing"
+type = "MultipleChoice"
+prompt.prompt = "When does a destructor run?"
+prompt.distractors = [
+  "Only when the garbage collector collects the instance.",
+  "Only when the program exits.",
+  "Each time a method of the type is called."
+]
+answer.answer = "When the scope that declares the instance ends."
+context = "A destructor is not a finalizer: the compiler calls it at the end of the scope, in reverse declaration order."
+
+[[questions]]
+id = "constructors-finalizer-use"
+type = "MultipleChoice"
+prompt.prompt = "For what should a finalizer be used?"
+prompt.distractors = [
+  "Deterministic cleanup of managed objects.",
+  "Initializing the fields of a new instance.",
+  "Releasing a handle at the end of a scope."
+]
+answer.answer = "Releasing unmanaged state when the garbage collector collects the instance."
+context = "A finalizer only exists for unmanaged state. Deterministic cleanup belongs in the destructor."
+
+[[questions]]
+id = "constructors-same-name"
+type = "MultipleChoice"
+prompt.prompt = "What happens with a primary constructor parameter that has the same name as a field of the type?"
+prompt.distractors = [
+  "The parameter silently overwrites the field.",
+  "The field becomes read-only.",
+  "The parameter is ignored."
+]
+answer.answer = "It is a compiler error."
+context = "The generated constructor cannot assign the field past the parameter. A declared constructor can use `self.`."

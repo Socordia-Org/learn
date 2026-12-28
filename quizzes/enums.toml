@@ -11,6 +11,18 @@ answer.answer = "To give names to a set of numeric values."
 context = "An enum gives names to related numeric values."
 
 [[questions]]
+id = "enums-equality"
+type = "MultipleChoice"
+prompt.prompt = "How are two values of the same enum compared with `==`?"
+prompt.distractors = [
+  "By their member names as text.",
+  "By the address of the value in memory.",
+  "Two enum values cannot be compared."
+]
+answer.answer = "By their underlying numeric value."
+context = "Two values of the same enum compare with `==` and `!=` by their numeric value."
+
+[[questions]]
 id = "enums-values"
 type = "MultipleChoice"
 prompt.prompt = "What kind of values do the enum members in this chapter represent?"

@@ -1,0 +1,47 @@
+[[questions]]
+id = "structs-value-type"
+type = "MultipleChoice"
+prompt.prompt = "What does it mean that a struct is a value type?"
+prompt.distractors = [
+  "Its values are always stored on the heap.",
+  "It cannot hold fields.",
+  "It can only be created with `new`."
+]
+answer.answer = "The value lives where it is stored, not behind a reference."
+context = "A struct is allocated on the stack and copied on assignment; a class is reached through a reference."
+
+[[questions]]
+id = "structs-default-value"
+type = "MultipleChoice"
+prompt.prompt = "What does `default(Point)` give for a struct `Point`?"
+prompt.distractors = [
+  "`none`.",
+  "An error, because a struct has no default.",
+  "A value that shares its fields with every other `Point`."
+]
+answer.answer = "The zeroed value."
+context = "A struct never yields `none` from `default`; its fields are all zero."
+
+[[questions]]
+id = "structs-parameterless"
+type = "MultipleChoice"
+prompt.prompt = "A struct declares its own constructor. Can `Point::new()` still be called without arguments?"
+prompt.distractors = [
+  "No, a declared constructor replaces the parameterless one.",
+  "Yes, but only when all fields are of type `i32`.",
+  "No, the struct must then use a primary constructor."
+]
+answer.answer = "Yes, the parameterless constructor is always there and leaves the fields at zero."
+context = "A struct always has a parameterless constructor, even when it declares a constructor of its own."
+
+[[questions]]
+id = "structs-copy-parameter"
+type = "MultipleChoice"
+prompt.prompt = "A method changes a field of a struct parameter. What happens to the caller's value?"
+prompt.distractors = [
+  "It changes, because the parameter is a reference.",
+  "It changes only after the function returns.",
+  "The call is a compiler error."
+]
+answer.answer = "Nothing; the parameter is a copy and only that copy changes."
+context = "Changes to a struct made through a parameter are visible only inside the call."

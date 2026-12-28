@@ -9,3 +9,27 @@ prompt.distractors = [
 ]
 answer.answer = "A struct is a value type, while a class is a reference type."
 context = "Struct values are stored directly; class instances are accessed through references."
+
+[[questions]]
+id = "classes-sealed"
+type = "MultipleChoice"
+prompt.prompt = "What happens when a class inherits from a `sealed` class?"
+prompt.distractors = [
+  "The derived class overrides every member of the base class.",
+  "The base class becomes abstract.",
+  "Nothing; `sealed` only affects static members."
+]
+answer.answer = "It is a compiler error."
+context = "A sealed class cannot be used as a base class. The analyzer reports SOC031 for it."
+
+[[questions]]
+id = "classes-super"
+type = "MultipleChoice"
+prompt.prompt = "What does `super.Describe()` call inside an override?"
+prompt.distractors = [
+  "The override of the current class, so the method calls itself.",
+  "The override of the derived class.",
+  "The base class constructor."
+]
+answer.answer = "The base implementation, bypassing the override of the current class."
+context = "`super` reaches the base class directly, the same behavior as C#'s `base`."

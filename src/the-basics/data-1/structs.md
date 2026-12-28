@@ -104,3 +104,5 @@ func clear() -> i32 {
 
 A property runs on the same pointer, so `point.Doubled` and `point.Shifted = 4` work on a local and on a parameter
 alike.
+
+{{#quiz ../../../quizzes/structs.toml}}
