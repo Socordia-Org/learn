@@ -166,3 +166,5 @@ func textOfSeven() -> string {
     return value.ToString();
 }
 ```
+
+{{#quiz ../../../quizzes/strings.toml}}

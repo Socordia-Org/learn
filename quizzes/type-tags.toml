@@ -1,0 +1,59 @@
+[[questions]]
+id = "type-tags-when-checked"
+type = "MultipleChoice"
+prompt.prompt = "When are tags checked at runtime?"
+prompt.distractors = [
+  "At compile time only, never at runtime.",
+  "Every time the type is mentioned in the source.",
+  "Only when the program exits."
+]
+answer.answer = "When a value enters a tagged parameter or a tagged variable."
+context = "A violated tag throws at that point."
+
+[[questions]]
+id = "type-tags-applies-to"
+type = "MultipleChoice"
+prompt.prompt = "Does a tag on `i32[]` check each element of the array?"
+prompt.distractors = [
+  "Yes, every element must satisfy the tag.",
+  "Yes, but only the first element.",
+  "No, the array is not checked at all."
+]
+answer.answer = "No, a tag applies to the whole type and checks the array's length, not its elements."
+context = "not_empty i32[] checks the length, while a tag such as non_zero does not apply to i32[]."
+
+[[questions]]
+id = "type-tags-invalid"
+type = "MultipleChoice"
+prompt.prompt = "A tag such as `non_zero` is written on `i32[]`. What happens?"
+prompt.distractors = [
+  "The tag is ignored silently.",
+  "The tag is checked at runtime.",
+  "The compiler converts the array to a number."
+]
+answer.answer = "It is a compile error: Tag 'non_zero' does not apply."
+context = "A tag whose condition does not apply to the base type is reported at compile time."
+
+[[questions]]
+id = "type-tags-return"
+type = "MultipleChoice"
+prompt.prompt = "Is a tagged return type checked at the `return` statement?"
+prompt.distractors = [
+  "Yes, at the return statement itself.",
+  "Yes, but only in release builds.",
+  "No, and it is never checked."
+]
+answer.answer = "No; the check happens when the returned value enters a tagged variable."
+context = "A tagged return type is not checked at return, but is checked on assignment to a tagged variable."
+
+[[questions]]
+id = "type-tags-define"
+type = "MultipleChoice"
+prompt.prompt = "Which declaration defines a custom tag `port` that accepts values from 1 to 65535?"
+prompt.distractors = [
+  "`tag port(value: i32) where value >= 1 && value <= 65535;`",
+  "`type port = i32 where 1..65535;`",
+  "`attribute port(value: i32);`"
+]
+answer.answer = "`tag port(value: i32) where value >= 1 && value <= 65535;`"
+context = "A tag declaration names the tag, the value it checks and the condition."

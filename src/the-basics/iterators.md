@@ -204,3 +204,5 @@ Async iterators (`IAsyncEnumerable<T>` and `IAsyncEnumerator<T>`) use `async fun
 `yield break`; their syntax, `await for` consumption and `@EnumeratorCancellation` are covered in
 [Async/Await](async-await.md). Debug builds emit PDB sequence points at yields, and the editor offers hover
 documentation and semantic highlighting for `yield`.
+
+{{#quiz ../../quizzes/iterators.toml}}

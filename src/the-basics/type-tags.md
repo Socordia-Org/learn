@@ -76,3 +76,5 @@ tagged variable. Global variables declared at the top level are not checked.
 - An unknown tag reports `Unknown tag 'missing'`.
 - Two tags of the same name on one type report `Duplicate tag 'even'`.
 - A tag whose condition does not apply to the base type reports `Tag 'even' does not apply`.
+
+{{#quiz ../../quizzes/type-tags.toml}}

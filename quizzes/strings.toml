@@ -1,0 +1,59 @@
+[[questions]]
+id = "strings-length"
+type = "MultipleChoice"
+prompt.prompt = "How is the `Length` of a string read?"
+prompt.distractors = [
+  "`text.Length()`, with parentheses.",
+  "`text.Count`, because strings are collections.",
+  "`text.size`."
+]
+answer.answer = "`text.Length`, without parentheses, because it is a property."
+context = "Length is a property, so it is read without parentheses."
+
+[[questions]]
+id = "strings-join-type"
+type = "MultipleChoice"
+prompt.prompt = "Can `+` join a string with a number?"
+prompt.distractors = [
+  "No, only two strings can be joined.",
+  "Yes, but the number must come first.",
+  "Yes, but only with an explicit conversion."
+]
+answer.answer = "Yes, `+` joins a string with a value of any type, which is asked for its text."
+context = "The value on the other side of + is converted through ToString."
+
+[[questions]]
+id = "strings-interpolation"
+type = "MultipleChoice"
+prompt.prompt = "How is a value embedded in a string literal with an expression?"
+prompt.distractors = [
+  "`{expression}` without a dollar sign.",
+  "`%expression%`.",
+  "`#expression#`."
+]
+answer.answer = "With ${expression}."
+context = "A string can embed values with $name or ${expression}."
+
+[[questions]]
+id = "strings-dollar-escape"
+type = "MultipleChoice"
+prompt.prompt = "How is a dollar sign written before a name, so it is not interpolated?"
+prompt.distractors = [
+  "With a double dollar sign `$$name`.",
+  "With a double dollar sign `$$name`, which is not allowed.",
+  "It cannot be written inside a string."
+]
+answer.answer = "With a backslash before the dollar sign: `\\$name`."
+context = "A dollar sign followed by a name is interpolated unless it is escaped with a backslash."
+
+[[questions]]
+id = "strings-format-width"
+type = "MultipleChoice"
+prompt.prompt = "In `${name,6}`, what does the `,6` do?"
+prompt.distractors = [
+  "It repeats the value six times.",
+  "It selects the sixth character.",
+  "It limits the string to six characters."
+]
+answer.answer = "It sets a width of six, padding the text on the left."
+context = "The width comes after a comma; a negative width pads on the right."

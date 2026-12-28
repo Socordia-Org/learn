@@ -1,0 +1,71 @@
+[[questions]]
+id = "async-return-types"
+type = "MultipleChoice"
+prompt.prompt = "Which return type must an async function declare?"
+prompt.distractors = [
+  "`i32`, because the function returns a number.",
+  "`Thread`, because the function runs on one.",
+  "`IEnumerable<T>`, because the function produces a sequence."
+]
+answer.answer = "Task, Task<T>, ValueTask or ValueTask<T>."
+context = "Any other return type is a compile error."
+
+[[questions]]
+id = "async-await-result"
+type = "MultipleChoice"
+prompt.prompt = "What does `await` do with a `Task<i32>`?"
+prompt.distractors = [
+  "It blocks the thread until the task completes.",
+  "It returns the Task object itself.",
+  "It converts the task to an i32 without waiting."
+]
+answer.answer = "It waits without blocking the thread and yields the result of type i32."
+context = "await takes a task and yields its result; Task and ValueTask give no value."
+
+[[questions]]
+id = "async-await-outside"
+type = "MultipleChoice"
+prompt.prompt = "Can `await` be used in a function that is not `async`?"
+prompt.distractors = [
+  "Yes, it blocks the thread instead.",
+  "Yes, if the function returns Task.",
+  "Yes, but only inside a lambda."
+]
+answer.answer = "No, it is an error."
+context = "await outside an async function is reported as SOC028 and by the compiler."
+
+[[questions]]
+id = "async-await-for"
+type = "MultipleChoice"
+prompt.prompt = "What is `await for` used for?"
+prompt.distractors = [
+  "Starting several tasks at the same time.",
+  "Waiting for a single task and discarding its result.",
+  "Looping over an ordinary array on another thread."
+]
+answer.answer = "Consuming an asynchronous sequence in order, one element at a time."
+context = "await for walks an IAsyncEnumerable<T> in sequence; for await is the other spelling of the same loop."
+
+[[questions]]
+id = "async-iterator-return"
+type = "MultipleChoice"
+prompt.prompt = "Which return types does an async iterator use?"
+prompt.distractors = [
+  "`IEnumerable<T>` with `async func`.",
+  "`Task<IEnumerable<T>>`.",
+  "`Task<T>` with `yield return`."
+]
+answer.answer = "IAsyncEnumerable<T> or IAsyncEnumerator<T>."
+context = "An async iterator is an async func that produces values with yield return."
+
+[[questions]]
+id = "async-cancellation"
+type = "MultipleChoice"
+prompt.prompt = "Which parameter receives the token passed through `WithCancellation`?"
+prompt.distractors = [
+  "Any parameter of type CancellationToken.",
+  "The first parameter, always.",
+  "A parameter named `token`, always."
+]
+answer.answer = "A CancellationToken parameter marked with @EnumeratorCancellation."
+context = "The attribute is only allowed on a parameter of type CancellationToken."

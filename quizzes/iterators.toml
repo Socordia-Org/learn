@@ -1,0 +1,59 @@
+[[questions]]
+id = "iterators-lazy"
+type = "MultipleChoice"
+prompt.prompt = "When does the body of an iterator run?"
+prompt.distractors = [
+  "As soon as the iterator function is called.",
+  "When the iterator is declared.",
+  "Once at program start, before the first call."
+]
+answer.answer = "When the sequence is enumerated, and it continues after each yield return on the next step."
+context = "Values are produced lazily; work before a yield only happens once someone asks for the first value."
+
+[[questions]]
+id = "iterators-restart"
+type = "MultipleChoice"
+prompt.prompt = "Calling an iterator function twice gives two sequences. How do they relate?"
+prompt.distractors = [
+  "The second call continues where the first one stopped.",
+  "The second call returns an empty sequence.",
+  "Both calls share one enumerator."
+]
+answer.answer = "They are independent; each enumeration starts at the beginning."
+context = "Every new enumeration starts at the beginning, and locals keep their values per enumeration."
+
+[[questions]]
+id = "iterators-yield-break"
+type = "MultipleChoice"
+prompt.prompt = "What does `yield break` do?"
+prompt.distractors = [
+  "It skips the next value and continues.",
+  "It returns a value from the iterator.",
+  "It stops the program."
+]
+answer.answer = "It ends the sequence early; the remaining statements do not run."
+context = "After yield break, the next MoveNext returns false."
+
+[[questions]]
+id = "iterators-return"
+type = "MultipleChoice"
+prompt.prompt = "Can an iterator use a plain `return` statement?"
+prompt.distractors = [
+  "Yes, to return the last value.",
+  "Yes, but only in a function without a return type.",
+  "Yes, it ends the sequence the same way as yield break."
+]
+answer.answer = "No, use yield break to stop and yield return to produce a value."
+context = "The compiler rejects a return statement in an iterator."
+
+[[questions]]
+id = "iterators-finally"
+type = "MultipleChoice"
+prompt.prompt = "How often does a `finally` block in an iterator run?"
+prompt.distractors = [
+  "Once for every yield return.",
+  "Only when an exception is thrown.",
+  "Each time the enumerator is advanced."
+]
+answer.answer = "Once when the sequence ends, whether by completion, yield break, an exception or Dispose."
+context = "A finally block does not run at every yield."

@@ -153,3 +153,5 @@ argument is kept when the consumer passes no token; a non-default token from `Wi
 The compiler rejects an async iterator with an unsupported return type, a missing `yield`, an `out` parameter,
 `yield` inside a `catch` or `finally` block, or `await` inside `finally`. See [Iterators](iterators.md) for the
 synchronous iterator syntax and its limits.
+
+{{#quiz ../../quizzes/async-await.toml}}
