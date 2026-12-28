@@ -48,6 +48,8 @@ A query is lazy like the sequences of an iterator: it runs when the result is en
   of the `select`, and the sum of no elements is `0`.
 - `reverse` turns the results around after the sorting and paging, so it reverses the page the query selects. It is a
   clause only when a result such as `select` follows it.
+- `collect list` ends the query with its results as a `List<T>`. `collect array` ends it with an immutable array, and
+  `collect mut array` with a mutable array. Other collection names are not implemented yet.
 - `aggregate first` and `aggregate last` end the query with its first and last result. Like `min` and `max`, they throw
   when there are no results.
 - `chunk size` ends the query with arrays of at most `size` elements, and `chunk size into batch` continues it over each
