@@ -1,0 +1,75 @@
+# Queries
+
+A query reads a sequence the way a `for` loop does, and describes the result with clauses. It starts with `from` and ends
+with `select`. The compiler translates it into calls of the `Where` and `Select` methods of the source, so any type that
+offers them can be queried, as in C#.
+
+```sc
+import System;
+import System.Collections.Generic;
+import System.Linq;
+
+func evens(numbers: List<i32>) -> IEnumerable<i32>
+{
+    return
+    from n in numbers
+    where n % 2 == 0
+    select n;
+}
+```
+
+A query is lazy like the sequences of an iterator: it runs when the result is enumerated, not when it is written.
+
+## Clauses
+
+- `from name in source` names each element of the source. The name is visible in the clauses after it.
+- `from name: type in source` gives the element an explicit type. Without it the type comes from the source.
+- `let name = value` binds a name to a value computed from the elements before it. The clauses after it can use the name.
+- `where condition` keeps only the elements for which the condition is `true`.
+- `select value` is the result of the query. Every query ends with one.
+
+The clauses stand one under the other. The formatter puts each clause on its own line, one step in from the line that holds
+the query.
+
+## Binding with `let`
+
+A `let` gives a name to a value, so later clauses do not have to compute it again:
+
+```sc
+import System;
+import System.Collections.Generic;
+import System.Linq;
+
+func doubled_big(values: i32[]) -> IEnumerable<i32>
+{
+    return
+    from x in values
+    let y = x * 10
+    where y > 10
+    select y + x;
+}
+```
+
+For the values `1, 2, 3` the `let` gives `10, 20, 30`, the `where` keeps `20` and `30`, and the `select` returns `22` and
+`33`.
+
+## Queries as values
+
+A query is an expression, so it can be stored in a variable or passed as an argument:
+
+```sc
+import System;
+import System.Collections.Generic;
+import System.Linq;
+
+func plus_one(values: i32[]) -> IEnumerable<i32>
+{
+    return from x: i32 in values select x + 1;
+}
+```
+
+## Limits
+
+- Only `from`, `let`, `where` and `select` are available. `orderby`, `join`, `group` and `into` are not implemented yet.
+- A query needs `import System.Linq;`, as a call of a LINQ method does.
+- A query over a source without a known element type is rejected.

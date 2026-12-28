@@ -12,6 +12,7 @@
   * [Async/Await](the-basics/async-await.md)
   * [Exceptions](the-basics/exceptions.md)
   * [Iterators](the-basics/iterators.md)
+* [Queries](the-basics/queries.md)
   * [Type Tags](the-basics/type-tags.md)
   * [Data](the-basics/data-1/README.md)
     * [Casting](the-basics/data-1/casting.md)
