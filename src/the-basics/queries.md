@@ -24,6 +24,8 @@ A query is lazy like the sequences of an iterator: it runs when the result is en
 
 - `from name in source` names each element of the source. The name is visible in the clauses after it.
 - `from name: type in source` gives the element an explicit type. Without it the type comes from the source.
+- `from name at index in source` also binds `index` to the zero-based position of each element. The index is visible in
+  the clauses after it, like any other variable.
 - `let name = value` binds a name to a value computed from the elements before it. The clauses after it can use the name.
 - `where condition` keeps only the elements for which the condition is `true`.
 - `orderby key [ascending | descending], ...` sorts the elements. Later keys break the ties of earlier ones. Without a
