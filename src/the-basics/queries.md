@@ -26,7 +26,10 @@ A query is lazy like the sequences of an iterator: it runs when the result is en
 - `from name: type in source` gives the element an explicit type. Without it the type comes from the source.
 - `let name = value` binds a name to a value computed from the elements before it. The clauses after it can use the name.
 - `where condition` keeps only the elements for which the condition is `true`.
+- `orderby key [ascending | descending], ...` sorts the elements. Later keys break the ties of earlier ones. Without a
+  direction the keys sort ascending, and the sort is stable.
 - `select value` is the result of the query. Every query ends with one.
+- `select value into name` continues the query over its results. The clauses after `into` see only `name`.
 
 The clauses stand one under the other. The formatter puts each clause on its own line, one step in from the line that holds
 the query.
@@ -70,6 +73,6 @@ func plus_one(values: i32[]) -> IEnumerable<i32>
 
 ## Limits
 
-- Only `from`, `let`, `where` and `select` are available. `orderby`, `join`, `group` and `into` are not implemented yet.
+- `join` and `group` are not implemented yet.
 - A query needs `import System.Linq;`, as a call of a LINQ method does.
 - A query over a source without a known element type is rejected.
