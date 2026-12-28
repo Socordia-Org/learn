@@ -34,6 +34,13 @@ A query is lazy like the sequences of an iterator: it runs when the result is en
 - `join name in source on outer equals inner into group` is a group join. The name after `into` is the sequence of the
   matches of each outer element. An outer element without a match stays in the result with an empty sequence. The join
   variable is not visible after `into`.
+- `group element by key` groups the elements by the key. The result is one group per key, in the order the keys first
+  appear. A group is a sequence of the elements with that key, and it has a `Key` property.
+- `group element by key into name` continues the query over the groups. The clauses after `into` see only `name`, so a
+  `where` can filter the groups and the `select` reads each group.
+- `distinct by key` keeps the first element of each key, in the order of the source.
+- `skip count` drops the first `count` elements, and `take count` keeps the first `count` elements. Both run after the
+  sorting, so they page the sorted results.
 - `select value into name` continues the query over its results. The clauses after `into` see only `name`.
 
 The clauses stand one under the other. The formatter puts each clause on its own line, one step in from the line that holds
@@ -78,9 +85,5 @@ func plus_one(values: i32[]) -> IEnumerable<i32>
 
 ## Limits
 
-- `group element by key` groups the elements by the key. The result is one group per key, in the order the keys first
-  appear. A group is a sequence of the elements with that key, and it has a `Key` property.
-- `group element by key into name` continues the query over the groups. The clauses after `into` see only `name`, so a
-  `where` can filter the groups and the `select` reads each group.
 - A query needs `import System.Linq;`, as a call of a LINQ method does.
 - A query over a source without a known element type is rejected.
