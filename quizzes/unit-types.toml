@@ -1,0 +1,71 @@
+[[questions]]
+id = "units-purpose"
+type = "MultipleChoice"
+prompt.prompt = "What is a unit of measure type for?"
+prompt.distractors = [
+  "To make numbers faster at runtime.",
+  "To store text together with a number.",
+  "To convert every number to a float."
+]
+answer.answer = "To give a literal a typed unit, so that values of different units are not mixed up."
+context = "A unit type helps ensure that you are working with the right unit."
+
+[[questions]]
+id = "units-definition"
+type = "MultipleChoice"
+prompt.prompt = "How is a unit declared?"
+prompt.distractors = [
+  "`unit seconds: f32;`",
+  "`type seconds = f32;`",
+  "`unit seconds of f32 {}`"
+]
+answer.answer = "`unit seconds of f32;`"
+context = "A unit definition names the unit and its primitive type."
+
+[[questions]]
+id = "units-literal"
+type = "MultipleChoice"
+prompt.prompt = "How is a literal with the unit `seconds` written?"
+prompt.distractors = [
+  "`12.seconds`",
+  "`seconds(12)`",
+  "`12 seconds`"
+]
+answer.answer = "`12<seconds>`"
+context = "A unit literal writes the unit in angle brackets after the number."
+
+[[questions]]
+id = "units-prefix"
+type = "MultipleChoice"
+prompt.prompt = "Which prefix turns `kW` into a unit of its own without a declaration?"
+prompt.distractors = [
+  "`K` in front of the unit `W`, written as `KW`.",
+  "A suffix `_k` after `W`.",
+  "None; every prefixed unit must be declared."
+]
+answer.answer = "`k`, since the name is split into the prefix `k` and the unit `W` inside a prefixed family."
+context = "A unit name may carry a decimal prefix when the rest of the name is a member of a prefixed unit group."
+
+[[questions]]
+id = "units-same-type"
+type = "MultipleChoice"
+prompt.prompt = "Are `m2` and `m²` different units?"
+prompt.distractors = [
+  "Yes, `m²` is an area and `m2` is a volume.",
+  "Yes, and they cannot be used in the same program.",
+  "Yes, `m²` converts to `m2` with a rule."
+]
+answer.answer = "No, they are the same unit, so declaring both is a duplicate."
+context = "The superscript is a convenience for reading; the name is stored with the digits."
+
+[[questions]]
+id = "units-product"
+type = "MultipleChoice"
+prompt.prompt = "What unit does `m * m` give?"
+prompt.distractors = [
+  "`m`",
+  "`m*m` as a separate unit that cannot be compared to `m²`.",
+  "A compile error, because units cannot be multiplied."
+]
+answer.answer = "`m²`, which adds the powers of the same unit."
+context = "Units of the same name add their powers, and the result is named with the superscript."

@@ -1,0 +1,59 @@
+[[questions]]
+id = "conditional-short-circuit"
+type = "MultipleChoice"
+prompt.prompt = "In `value != 0 && 100 / value > 10`, why is the division safe when `value` is 0?"
+prompt.distractors = [
+  "The division by zero returns 0 instead of failing.",
+  "The compiler moves the division before the comparison.",
+  "The division is checked again at runtime after the comparison."
+]
+answer.answer = "The right side is not evaluated when the left side is false, so the division is never reached."
+context = "&& evaluates the left side first and skips the right side when the left side already decides the result."
+
+[[questions]]
+id = "conditional-or-skip"
+type = "MultipleChoice"
+prompt.prompt = "When does the right side of `||` get skipped?"
+prompt.distractors = [
+  "When the left side is false.",
+  "When the right side is a literal.",
+  "Never; both sides are always evaluated."
+]
+answer.answer = "When the left side is true."
+context = "A true left side of an || never evaluates its right side."
+
+[[questions]]
+id = "conditional-precedence"
+type = "MultipleChoice"
+prompt.prompt = "How is `a || b && c` grouped?"
+prompt.distractors = [
+  "`(a || b) && c`",
+  "It is a compile error without parentheses.",
+  "It depends on the types of a, b and c."
+]
+answer.answer = "`a || (b && c)`, because && binds tighter than ||."
+context = "Use parentheses when you mean the other grouping."
+
+[[questions]]
+id = "conditional-else-fallthrough"
+type = "MultipleChoice"
+prompt.prompt = "What happens after the `then` body of an `if` finishes without a return or break?"
+prompt.distractors = [
+  "The `else` body runs as well.",
+  "The program stops.",
+  "The `if` is repeated until the condition is false."
+]
+answer.answer = "The flow skips the else body and continues after the if."
+context = "Exactly one of the two bodies runs; the then body ends where the else body begins."
+
+[[questions]]
+id = "conditional-ternary"
+type = "MultipleChoice"
+prompt.prompt = "How is `x < 0 ? -1 : x == 0 ? 0 : 1` grouped?"
+prompt.distractors = [
+  "`(x < 0 ? -1 : x == 0) ? 0 : 1`",
+  "It is a compile error because the ternary cannot be nested.",
+  "`x < 0 ? (-1 : x) == 0 ? 0 : 1`"
+]
+answer.answer = "`x < 0 ? -1 : (x == 0 ? 0 : 1)`, because nested ternaries are right-associative."
+context = "The second ? sits in the else branch of the first one."

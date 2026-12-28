@@ -580,3 +580,5 @@ parsed yet, so variance is not supported on them or on generic unions.
   themselves. Generic interface names are supported, and mixins can declare their own type parameters
   (`mixin Producer<T>` / `includes Producer<i32>`).
 - The `memoize` macro accepts generic and other complex parameter and result types (for example `List<string>`).
+
+{{#quiz ../../../quizzes/generics.toml}}

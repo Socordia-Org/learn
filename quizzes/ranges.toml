@@ -1,0 +1,59 @@
+[[questions]]
+id = "ranges-inclusive"
+type = "MultipleChoice"
+prompt.prompt = "Which values does `1..4` contain?"
+prompt.distractors = [
+  "1, 2, 3",
+  "1, 2, 3, 4, 5",
+  "4, 5, 6, 7"
+]
+answer.answer = "1, 2, 3, 4, because `..` includes the upper bound."
+context = "Both bounds are included with .. and the upper bound is excluded with ..<."
+
+[[questions]]
+id = "ranges-exclusive"
+type = "MultipleChoice"
+prompt.prompt = "Which values does `1..<4` contain?"
+prompt.distractors = [
+  "1, 2, 3, 4",
+  "2, 3",
+  "1, 2, 3, 4, 5"
+]
+answer.answer = "1, 2, 3, because ..< excludes the upper bound."
+context = "The upper bound is excluded with ..<."
+
+[[questions]]
+id = "ranges-descending"
+type = "MultipleChoice"
+prompt.prompt = "What does `4..1` give?"
+prompt.distractors = [
+  "An empty range.",
+  "A compile error, because the lower bound is greater.",
+  "1, 2, 3, 4."
+]
+answer.answer = "4, 3, 2, 1, because a lower bound above the upper one counts down."
+context = "The values follow the order of the bounds."
+
+[[questions]]
+id = "ranges-empty"
+type = "MultipleChoice"
+prompt.prompt = "How many values does `2..<2` contain?"
+prompt.distractors = [
+  "One: the value 2.",
+  "Two: 2 and 2.",
+  "A compile error."
+]
+answer.answer = "None, because the only value would be the upper bound."
+context = "Equal bounds give one value with .. and none with ..<."
+
+[[questions]]
+id = "ranges-loop-allocation"
+type = "MultipleChoice"
+prompt.prompt = "Does `for x in 1..1000000` allocate an array holding every value?"
+prompt.distractors = [
+  "Yes, it builds the whole array first.",
+  "Yes, and it also needs a LINQ reference.",
+  "Only when the loop body is empty."
+]
+answer.answer = "No, the loop is lowered to a counter and allocates nothing."
+context = "A for loop over a written range does not build the array; it uses a start value, a step and a comparison."

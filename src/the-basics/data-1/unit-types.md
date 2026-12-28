@@ -163,3 +163,5 @@ rules for px {
     to cm(x: unit px): unit cm { return x / 960 * 2.54; } // 960 px per inch
 }
 ```
+
+{{#quiz ../../../quizzes/unit-types.toml}}

@@ -91,3 +91,5 @@ The condition is a boolean and the branches produce the expression's type. Neste
 `:` follow; a standalone postfix `?` such as `hello?` is a different operator.
 
 Throwing an exception leaves the current function; see [Exceptions](exceptions.md).
+
+{{#quiz ../../quizzes/conditional-flow.toml}}

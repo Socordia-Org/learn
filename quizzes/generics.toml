@@ -1,0 +1,83 @@
+[[questions]]
+id = "generics-inference"
+type = "MultipleChoice"
+prompt.prompt = "`let numbers: List<i32> = List::new();` is written without type arguments. How does the compiler know the element type?"
+prompt.distractors = [
+  "It guesses the type from the first call to Add.",
+  "It always uses `object`.",
+  "It is a compile error; the type arguments must always be written."
+]
+answer.answer = "The target type of the declaration names them, so they can be left out."
+context = "The type arguments can be left out when the target type already names them."
+
+[[questions]]
+id = "generics-unresolved"
+type = "MultipleChoice"
+prompt.prompt = "Why is `let list = List::new();` an error?"
+prompt.distractors = [
+  "Because `List` cannot be used without an import.",
+  "Because the constructor is private.",
+  "Because the variable is not mutable."
+]
+answer.answer = "Nothing names the element type, and the constructor takes no argument that could name it."
+context = "If neither the target type nor the constructor arguments determine the arguments, they have to be written out."
+
+[[questions]]
+id = "generics-constraint-class"
+type = "MultipleChoice"
+prompt.prompt = "What does `where T : class` require of the type argument?"
+prompt.distractors = [
+  "That it is a value type.",
+  "That it has a parameterless constructor.",
+  "That it implements an interface called `class`."
+]
+answer.answer = "That it is a reference type."
+context = "The class constraint is emitted as ReferenceTypeConstraint."
+
+[[questions]]
+id = "generics-constraint-new"
+type = "MultipleChoice"
+prompt.prompt = "Where must `new()` be written in a constraint clause?"
+prompt.distractors = [
+  "First, before the other constraints.",
+  "Anywhere in the clause.",
+  "In its own separate `where` clause."
+]
+answer.answer = "Last in its clause."
+context = "new() has to be written last in its clause."
+
+[[questions]]
+id = "generics-variance"
+type = "MultipleChoice"
+prompt.prompt = "Which variance modifier allows `IProducer<Dog>` to be used as `IProducer<Animal>`?"
+prompt.distractors = [
+  "`in T`",
+  "`inout T`",
+  "`static T`"
+]
+answer.answer = "`out T`, which is covariant."
+context = "A covariant parameter may only appear in output positions, such as return types."
+
+[[questions]]
+id = "generics-variance-target"
+type = "MultipleChoice"
+prompt.prompt = "Can a class or a function declare `out T`?"
+prompt.distractors = [
+  "Yes, on any type parameter.",
+  "Yes, but only on structs.",
+  "Yes, but only on functions with a return type."
+]
+answer.answer = "No, variance modifiers are only allowed on interface type parameters."
+context = "Writing out or in on a class, struct, mixin, function or method is reported as an error."
+
+[[questions]]
+id = "generics-default-argument"
+type = "MultipleChoice"
+prompt.prompt = "A class declares `Cache<K, V = string>`. What is `Cache<i32>` when the second argument is left out?"
+prompt.distractors = [
+  "`Cache<i32, i32>`",
+  "A compile error, because every argument must be written.",
+  "`Cache<i32, object>`"
+]
+answer.answer = "`Cache<i32, string>`, using the declared default."
+context = "Uses that leave the argument out receive the default."
