@@ -1,0 +1,35 @@
+[[questions]]
+id = "nominal-purpose"
+type = "MultipleChoice"
+prompt.prompt = "What does a nominal type do?"
+prompt.distractors = [
+  "It makes a number faster at runtime.",
+  "It turns a number into text.",
+  "It converts every number to a float."
+]
+answer.answer = "It wraps one value in a type of its own, so it cannot be mixed up with the plain number."
+context = "A nominal type has the same representation as its base, but the compiler treats it as a different type."
+
+[[questions]]
+id = "nominal-read-value"
+type = "MultipleChoice"
+prompt.prompt = "How do you read the number that a nominal type wraps?"
+prompt.distractors = [
+  "`customer.Get()`",
+  "`customer.value`",
+  "`(i64)customer`"
+]
+answer.answer = "`customer.Value`"
+context = "`.Value` is a read-only property that returns the wrapped number."
+
+[[questions]]
+id = "nominal-base-string"
+type = "MultipleChoice"
+prompt.prompt = "Which base type is NOT allowed for a nominal type?"
+prompt.distractors = [
+  "`i64`",
+  "`decimal`",
+  "`Guid`"
+]
+answer.answer = "`string`"
+context = "A nominal type can only wrap a number, decimal, Half or Guid."

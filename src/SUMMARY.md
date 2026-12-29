@@ -24,6 +24,7 @@
     * [Structs](the-basics/data-1/structs.md)
     * [Tuples](the-basics/data-1/tuples.md)
     * [Unit of Measure Types](the-basics/data-1/unit-types.md)
+    * [Nominal Types](the-basics/data-1/nominal-types.md)
 * [Mixins](mixins.md)
 * [Diagnostics](diagnostics.md)
 * [Accessibility](the-basics/accessibility.md)
