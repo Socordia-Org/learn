@@ -139,3 +139,24 @@ Every member needs a text value. The compiler reports these cases:
 - `String enum 'Color' cannot include mixins.` for an `includes` clause on a string enum.
 
 Pattern matching, `switch`, serialization and parsing from text are not part of string enums yet.
+
+## Bitfields
+
+A `bitfield` is an enumeration of flags. Each member is a literal value, usually one bit, and two members combine with
+`|` into a value of the bitfield's own type:
+
+```sc
+bitfield Flags {
+    Read = 1,
+    Write = 2,
+    Execute = 4
+}
+
+func combined() -> i32 {
+    let flags = Flags::Read | Flags::Write;
+    return flags; // 3
+}
+```
+
+`&` and `^` work on two values of the same bitfield in the same way. A plain `enum` does not take `|`: combining two of
+its values is a compile error (`No operator '|'`). Use `bitfield` when the values are meant to be combined.
