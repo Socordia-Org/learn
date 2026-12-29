@@ -1,0 +1,47 @@
+[[questions]]
+id = "pointers-type-syntax"
+type = "MultipleChoice"
+prompt.prompt = "Which type declares a pointer to an i32?"
+prompt.distractors = ["mut i32[]", "i32[]", "ref i32"]
+answer.answer = "i32*"
+context = "A pointer type is written with a * after the element type, as in C#."
+
+[[questions]]
+id = "pointers-index-counts-elements"
+type = "MultipleChoice"
+prompt.prompt = "For an i32* named buffer, what does buffer[2] move the address by?"
+prompt.distractors = ["2 bytes", "4 bytes", "the length of the block"]
+answer.answer = "Two i32 elements, which is eight bytes"
+context = "Pointer indexing counts elements. The index is multiplied by the size of the element type."
+
+[[questions]]
+id = "pointers-dereference-equals-index-zero"
+type = "MultipleChoice"
+prompt.prompt = "Which expression reads the same element as *buffer?"
+prompt.distractors = ["buffer[1]", "buffer[-1]", "buffer.length"]
+answer.answer = "buffer[0]"
+context = "*ptr reads the element the pointer points at, the same as ptr[0]."
+
+[[questions]]
+id = "pointers-stackalloc-lifetime"
+type = "MultipleChoice"
+prompt.prompt = "When does the block from stackalloc get freed?"
+prompt.distractors = ["When the program exits", "When the garbage collector runs", "When the block is read for the last time"]
+answer.answer = "When the method returns"
+context = "A stackalloc block lives on the stack, so it must not be used after the method returns."
+
+[[questions]]
+id = "pointers-stackalloc-mut-span"
+type = "MultipleChoice"
+prompt.prompt = "Which declaration gives a writable span of four i32 values?"
+prompt.distractors = ["let s = stackalloc i32[4];", "let s : System.ReadOnlySpan<i32> = stackalloc mut i32[4];", "let s : i32[] = stackalloc mut i32[4];"]
+answer.answer = "let s = stackalloc mut i32[4];"
+context = "stackalloc with mut gives a Span<T>. Without mut the block is read-only and infers a ReadOnlySpan<T>."
+
+[[questions]]
+id = "pointers-stackalloc-unmanaged-only"
+type = "MultipleChoice"
+prompt.prompt = "Which element type can stackalloc not use?"
+prompt.distractors = ["i32", "f64", "a struct with only numeric fields"]
+answer.answer = "string"
+context = "A stackalloc block holds unmanaged values only. A managed type such as string is a compile error."
