@@ -57,7 +57,20 @@ Several compiler features are controlled by built-in attributes:
 | `@ModuleInitializer` | Marks a function that runs when the assembly loads; see [Module Initializers](module-initializers.md). |
 | `@CallerArgumentExpression`, `@CallerArgumentName` | Fill a parameter with the caller's argument text or name; see [Functions](../the-basics/functions.md#caller-information). |
 | `@SuppressMessage` | Hides one diagnostic inside the declaration carrying the attribute; see [Diagnostics](../diagnostics.md#suppressing-a-diagnostic). |
+| `@ConstantExpected` | Requires the argument of a parameter to be a compile-time constant. A literal, a module constant or an enum member is accepted; a run-time value is an error at the argument. |
 | `@AttributeUsage` | Restricts the targets of an attribute class. |
+
+A parameter marked `@ConstantExpected` takes a value that the compiler knows before the program runs, such as a radix:
+
+```sc
+func format(value: i32, @ConstantExpected radix: i32) -> i32 {
+    return value + radix;
+}
+
+func main() {
+    let a = format(255, 16);     // allowed: a literal
+}
+```
 
 A type used as an attribute has to resolve to an attribute class that derives from `System.Attribute`.
 
