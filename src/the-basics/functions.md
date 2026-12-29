@@ -228,6 +228,25 @@ func main() {
 Only the last parameter of a signature may be a params parameter. The name is optional — `func ignore(...i32)` is the
 same parameter without a name, and the body cannot read it then.
 
+## Parameter destructuring
+
+A parameter can name the parts of a tuple instead of one value. The names in parentheses are bound in order from the
+argument before the body runs, the same as `let (x, y) = pair;` does in a body:
+
+```sc
+func difference((x, y): (i32, i32)) -> i32 {
+    return x - y;
+}
+
+func main() {
+    let d = difference((10, 4)); // 6
+}
+```
+
+The number of names must match the number of elements. A mismatch is a compile error at the parameter. Destructuring
+is the same for a tuple value in a `let` statement: `let (x, y) = pair;` works for a tuple variable as well as for a
+tuple literal.
+
 ## Out parameter
 
 An `out` parameter lets a function write into a variable of its caller. The function assigns to the parameter, and the

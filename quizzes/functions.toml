@@ -69,3 +69,15 @@ prompt.distractors = [
 ]
 answer.answer = "It is a compile error that names both signatures."
 context = "A function assigned to a delegate must have the same parameter types and return type as the delegate."
+
+[[questions]]
+id = "functions-parameter-destructuring"
+type = "MultipleChoice"
+prompt.prompt = "What does the parameter `(x, y): (i32, i32)` do when the function is called?"
+prompt.distractors = [
+  "It takes one i32 and gives it the name `x`.",
+  "It binds `x` and `y` to the same element, the first one.",
+  "It is a compile error, because a tuple cannot be a parameter."
+]
+answer.answer = "It binds `x` and `y` to the two elements of the tuple, in order."
+context = "A parameter in parentheses names the parts of its argument. The names are bound in order before the body runs."
