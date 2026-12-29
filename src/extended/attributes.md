@@ -58,6 +58,7 @@ Several compiler features are controlled by built-in attributes:
 | `@CallerArgumentExpression`, `@CallerArgumentName` | Fill a parameter with the caller's argument text or name; see [Functions](../the-basics/functions.md#caller-information). |
 | `@SuppressMessage` | Hides one diagnostic inside the declaration carrying the attribute; see [Diagnostics](../diagnostics.md#suppressing-a-diagnostic). |
 | `@ConstantExpected` | Requires the argument of a parameter to be a compile-time constant. A literal, a module constant or an enum member is accepted; a run-time value is an error at the argument. |
+| `@StringSyntax` | Marks a `string` parameter, field or return value with the syntax it holds, such as `"Regex"` or `"Json"`. The editor completes the names; an invalid regex literal passed to a `"Regex"` parameter is a warning. |
 | `@AttributeUsage` | Restricts the targets of an attribute class. |
 
 A parameter marked `@ConstantExpected` takes a value that the compiler knows before the program runs, such as a radix:
@@ -69,6 +70,18 @@ func format(value: i32, @ConstantExpected radix: i32) -> i32 {
 
 func main() {
     let a = format(255, 16);     // allowed: a literal
+}
+```
+
+A `string` marked `@StringSyntax` names the syntax of its text. The compiler emits the same mark as the C# `StringSyntaxAttribute`, so C# code reads it too:
+
+```sc
+func is_match(@StringSyntax("Regex") pattern: string, text: string) -> bool {
+    return true;
+}
+
+func main() {
+    let ok = is_match("(ab", "x");   // warning: not a valid regular expression
 }
 ```
 

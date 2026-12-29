@@ -57,3 +57,15 @@ prompt.distractors = [
 ]
 answer.answer = "No, a bare attribute needs no constructor arguments."
 context = "A bare attribute such as @ModuleInitializer is written without arguments."
+
+[[questions]]
+id = "attributes-string-syntax"
+type = "MultipleChoice"
+prompt.prompt = "What does `@StringSyntax(\"Regex\")` on a string parameter do?"
+prompt.distractors = [
+  "It converts the string to a regular expression at run time.",
+  "It stops the compiler from checking the string at all.",
+  "It makes the string parameter accept numbers."
+]
+answer.answer = "It marks the string as holding a regular expression, so the editor can help with it."
+context = "The compiler emits the same mark as the C# StringSyntaxAttribute, and an invalid regex literal is a warning."
