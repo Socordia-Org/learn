@@ -61,13 +61,49 @@ alt: Emma
 The ids are assigned by hand. Taking the id from the list size with `books.Count + 1` fails with an internal compiler
 error, so this part does not use it.
 
+## A repository interface
+
+The program does not use the list directly. An interface describes what the program needs from the storage, and a class
+implements it. `main` works with the interface, so the storage can change without touching the rest:
+
+```sc
+public interface IBookRepository {
+    func Add(book: Book) -> none;
+    func All() -> List<Book>;
+}
+```
+
+The in-memory class implements the interface with `: IBookRepository`. It creates the list in its constructor:
+
+```sc
+public class InMemoryBookRepository : IBookRepository {
+    let books: List<Book>;
+}
+
+implement InMemoryBookRepository {
+    constructor() {
+        books = List<Book>::new();
+    }
+
+    func Add(book: Book) -> none {
+        books.Add(book);
+    }
+
+    func All() -> List<Book> {
+        return books;
+    }
+}
+```
+
+`addBook` now takes an `IBookRepository`, so it accepts any class that implements the interface. The output does not
+change.
+
 ## Planned
 
 The next parts store the books in a database. The plan:
 
-- A repository interface with the operations to add, list and remove a book.
-- The in-memory list as the first implementation of the interface.
-- A LiteDB implementation of the same interface, behind a repository class, so `main` does not change.
+- A LiteDB implementation of `IBookRepository`, so `main` does not change apart from the class it creates.
+- The remove operation, once the database part works.
 
 Storing `Book` in LiteDB did not work in the tests: the saved title and year came back empty, both with `let mut` fields
 and with auto properties. The likely cause is that the compiler does not write properties into the assembly metadata
