@@ -4,7 +4,7 @@ An iterator is a function that produces a sequence one value at a time instead o
 The body writes `yield return` for each value, and the compiler turns the function into a state machine that remembers
 where the last call stopped.
 
-> **Status:** iterators are available for free functions, instance methods, generic functions, generic instance methods,
+> **Status: stable.** Iterators are available for free functions, instance methods, generic functions, generic instance methods,
 > and iterators on generic declaring types. They return `IEnumerable<T>`, `IEnumerator<T>`, `IEnumerable` or
 > `IEnumerator`, require language version 3, and target framework `net10.0` or later. Lambda iterators are not
 > supported yet; see [Limits](#limits). Async iterators return `IAsyncEnumerable<T>` or `IAsyncEnumerator<T>` and are described in

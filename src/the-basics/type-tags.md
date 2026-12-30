@@ -3,7 +3,7 @@
 A type tag attaches a condition to a type. When a value enters a tagged parameter or a tagged variable, the compiler
 checks that condition at runtime and throws if it is violated. Tags are written before the type they qualify.
 
-> **Status:** custom and generic tags, multiple tags on one type, and the standard tags from `Socordia.Base` are
+> **Status: stable.** Custom and generic tags, multiple tags on one type, and the standard tags from `Socordia.Base` are
 > implemented. Tags are checked when a value enters a tagged parameter or variable; return values are checked when
 > assigned to a tagged variable, and top-level/global tagged variables are not checked. An unknown tag, a duplicate tag
 > or a tag that does not apply to the type is a compile error.

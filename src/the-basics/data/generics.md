@@ -4,7 +4,7 @@ A generic type is a type with one or more type arguments, such as `List<string>`
 wherever a type name is expected, and generic classes and structs can be declared in Socordia itself. The type
 arguments are resolved at compile time and the members of the type are used with those arguments substituted.
 
-> **Status:** generic types can be used (`List<string>`, `Dictionary<string, i32>`, …), generic classes, structs and
+> **Status: stable.** Generic types can be used (`List<string>`, `Dictionary<string, i32>`, …), generic classes, structs and
 > interfaces (`class Box<T>`, `interface IBox<T>`) can be declared, and their type parameters can carry `where`
 > constraints. Interface type parameters can be declared covariant or contravariant (`out T`, `in T`). Generic
 > functions and methods (including methods of .NET types such as `System.HashCode` and `System.Array`) and generic

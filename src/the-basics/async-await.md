@@ -4,7 +4,7 @@ An `async` function returns a task that completes later, and `await` waits for a
 same syntax drives asynchronous sequences: an async iterator yields values one at a time, and `await for` (also written
 `for await`) walks such a sequence.
 
-> **Status:** `async`/`await` for `Task`, `Task<T>`, `ValueTask` and `ValueTask<T>` is implemented. It requires target
+> **Status: stable.** `async`/`await` for `Task`, `Task<T>`, `ValueTask` and `ValueTask<T>` is implemented. It requires target
 > framework `net11.0` or later; a project targeting `net10.0` gets an error saying async/await needs `net11.0` or later.
 > Async iterators (`IAsyncEnumerable<T>` / `IAsyncEnumerator<T>` with `yield return`) and `await for` are implemented
 > as well. `await` outside an `async` function is an error (SOC028), and an `async` function that never awaits reports

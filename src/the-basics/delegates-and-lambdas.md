@@ -119,5 +119,5 @@ func returned() -> i32 {
 
 `returned()` returns `5`.
 
-> **Status:** expression and block lambdas, shared closures, `static` lambdas, untyped parameters with a target type and
+> **Status: stable.** Expression and block lambdas, shared closures, `static` lambdas, untyped parameters with a target type and
 > lambdas inside loops and nested lambdas are implemented.

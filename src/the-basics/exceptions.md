@@ -3,7 +3,7 @@
 Exceptions report errors without threading an error value through every return type. Code throws an exception, and a
 matching `catch` block handles it. A `finally` block runs whether or not an exception was caught.
 
-> **Status:** `try`, `catch` and `finally`, multiple typed `catch` clauses, catch filters
+> **Status: stable.** `try`, `catch` and `finally`, multiple typed `catch` clauses, catch filters
 > (`catch (...) when (...)`), and `throw` of exception values are implemented. Exception classes derive from
 > `System.Exception`. A bare `throw;` rethrow is not implemented yet, and `throw` only accepts an exception type,
 > not a string or number.
