@@ -120,3 +120,8 @@ The project file then holds the reference:
 
 `dotnet restore` downloads the package into the NuGet cache, and `dotnet build` uses it. The chapter on the library
 sample shows how the program uses the package.
+
+## Exercises
+
+1. Create a new project with the template and build it. Which SDK version does the template pin, and which one builds?
+2. Add the LiteDB package from the NuGet section to a project and build it. Which file records the package reference?
