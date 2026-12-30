@@ -101,6 +101,17 @@ for x in 3..1 total = total + x;
 The loop variable lives in the block that encloses the loop. A name that is already taken there is reported, so a loop
 never shares a variable with the code around it by accident.
 
+The loop variable is read-only. The body can read it, but assigning to it or changing it with a compound operator is an
+error. Copy the value into a `let mut` variable when the body needs to change it:
+
+```sc
+for x in 1..3 {
+    let mut total = x;
+    total = total + 1;   // fine: total is a mutable copy
+    // x = x + 1;        // error: Variable 'x' is not mutable
+}
+```
+
 A range of units (`1<cm>..5<cm>`) is not supported yet; the bounds have to be integers.
 
 ## For over a collection
