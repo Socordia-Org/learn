@@ -488,6 +488,42 @@ more book is a single entry in the literal, not a new line that calls `Add`.
 
 This part is not checked against the compiler yet, like the parts before it. The collection expression for a dictionary
 of delegates is the one to check first, see the status above.
+## Part 12: editing a book
+
+A book is changed by its id. The repository interface has no method for it, so the edit uses the two it has: `Remove`
+deletes the old book, and `Add` stores the new one under the same id:
+
+```sc
+func editFromInput(repo: IBookRepository) -> none {
+    println("id of the book to edit:");
+    let id = System.Int32::Parse(System.Console::ReadLine());
+    let found = repo.FindById(id);
+    if (found is Some<Book> book) {
+        println("new title:");
+        let title = System.Console::ReadLine();
+        println("new year:");
+        let year = System.Int32::Parse(System.Console::ReadLine());
+        repo.Remove(id);
+        addBook(repo, id, title, year, book.Kind);
+        println("edited " + id);
+        return;
+    }
+    println("no book with id " + id);
+}
+```
+
+The lookup uses the pattern `found is Some<Book> book` from part 4. The book is only removed after the new values are
+read, so a missing book leaves the list unchanged.
+
+The kind stays as it was: the edit reads only the title and the year, and passes `book.Kind` on. Changing the kind would
+need one more question to the user, which this part leaves out.
+
+The edit is one more entry in the command table of part 11. Only the function and the entry `("6", editFromInput)` are
+new; the loop does not change.
+
+Two things are not checked yet, like the parts before. The edit depends on `Remove`, which is still open, see the note
+at the end of this page. And the reading of the id happens before the lookup, so an id that is not a number stops the
+program, as it does in the other commands.
 ## Planned
 
 Removing a book by id in LiteDB is still open: the chapter does not show it yet, because the Delete call
