@@ -60,6 +60,7 @@ A query is lazy like the sequences of an iterator: it runs when the result is en
 - `skip count` drops the first `count` elements, and `take count` keeps the first `count` elements. Both run after the
   sorting, so they page the sorted results.
 - `select value into name` continues the query over its results. The clauses after `into` see only `name`.
+- `any? condition` ends the query with `true` when at least one element matches `condition`, and `false` otherwise. It lowers to `Any(predicate)`, so it works on empty sources too.
 
 The clauses stand one under the other. The formatter puts each clause on its own line, one step in from the line that holds
 the query.
@@ -107,3 +108,4 @@ func plus_one(values: i32[]) -> IEnumerable<i32>
 - A query over a source without a known element type is rejected.
 
 {{#quiz ../../quizzes/queries.toml}}
+
