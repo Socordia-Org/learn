@@ -43,9 +43,7 @@ length, while a tag such as `non_zero` does not apply to `i32[]` and is rejected
 
 A tag declaration names the tag, the value it checks, and the condition. The syntax is:
 
-```ebnf
-<tag_declaration> ::= "tag" <name> <type_parameters>? "(" <name> ":" <typename> ")" "where" <expression> ";"
-```
+The grammar is in the [grammar reference](../reference/grammar.md).
 
 ```sc
 tag port(value: i32) where value >= 1 && value <= 65535;

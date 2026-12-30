@@ -4,12 +4,7 @@ An array can hold multiple values of a specific type. The memory must be preallo
 
 The structure of a variable of array type:
 
-```ebnf
-<array_type> ::= <typename> "[" ","* "]"
-<array_entry> ::= <expression> | ".." <expression>
-<expression_list> ::= <array_entry> "," <expression_list> | <array_entry>
-<array_expression> ::= "[" (<expression_list>)? "]"
-```
+The grammar is in the [grammar reference](../../reference/grammar.md).
 
 Simple Example:
 

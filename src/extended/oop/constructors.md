@@ -3,18 +3,11 @@
 A type declares its lifecycle members in its body, next to its fields and methods. An `implement` block works as well and
 is useful to add them later, for example to a type of another file:
 
-```ebnf
-<constructor> ::= <modifiers> "constructor" "(" <parameters> ")" <function_body>
-<destructor>  ::= <modifiers> "destructor" <function_body>
-<finalizer>   ::= <modifiers> "finalizer" <function_body>
-```
+The grammar is in the [grammar reference](../../reference/grammar.md).
 
 A constructor can also be written as part of the type declaration itself, the way C# does it:
 
-```ebnf
-<primary_parameter> ::= "mut"? <name> ":" <typename>
-<primary_constructor> ::= "(" (<primary_parameter> ("," <primary_parameter>)*)? ")"
-```
+The grammar is in the [grammar reference](../../reference/grammar.md).
 
 The three members below are deliberately different things.
 

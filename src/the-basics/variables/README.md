@@ -6,12 +6,7 @@ A variable can hold a value. Variables are by default immutable to prevent from 
 
 The syntatic structure of a variable definition:
 
-```ebnf
-<name> ::= [a-zA-Z_][a-zA-Z0-9_]*
-<expression> ::= <literal> | ...
-<variable_declaration> ::= "let" "mut"? <name> (":" <typename>)? = <expression> ";"
-<destructuring_declaration> ::= "let" "mut"? "(" <name> ("," <name>)+ ")" "=" <expression> ";"
-```
+The grammar is in the [grammar reference](../../reference/grammar.md).
 
 Sample of a variable definition:
 
@@ -39,9 +34,7 @@ You can only assign mutable variables. If you try to change an immutable variabl
 
 The syntactic structure of assignments:
 
-```ebnf
-<assignment> ::= <name> "=" <expression> ";"
-```
+The grammar is in the [grammar reference](../../reference/grammar.md).
 
 A simple example:
 

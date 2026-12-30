@@ -112,7 +112,7 @@ Bei jeder Änderung an einem Kapitel wird der Qdrant-Eintrag mit aktualisiert
 ## Phase 5: Didaktik
 
 - [ ] Jede Seite folgt demselben Schema: Wozu, kleinstes Beispiel, Varianten, typische Fehler, Übung, Quiz.
-- [ ] Beispiele vor Grammatik; EBNF wandert in die Referenz.
+- [x] Beispiele vor Grammatik; EBNF wandert in die Referenz. Alle 25 Blöcke stehen in `src/reference/grammar.md`, die Kapitel verlinken darauf. Einige Sätze vor den Links sind noch nicht umgeschrieben.
 - [ ] Interna (Metadaten, `get_X`, CIL-Namen, Cilica) nach „Unter der Haube“.
 - [ ] Status einheitlich kennzeichnen: stabil, experimentell, geplant. Geplantes gehört in die Proposals.
 - [ ] Durchgehendes Beispielprojekt „Bibliotheksverwaltung“, das von Teil 2 bis 7 wächst.

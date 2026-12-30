@@ -4,10 +4,7 @@
 A struct is something like a wrapper for different values. It is a value type and allocated on the stack (in .NET, this can differ for other backends). A struct can only contain values. 
 
 The syntactic structure of a struct:
-```ebnf
-<struct_value> ::= "let" <name> ":" <typename> ";"
-<struct_declaration> ::= <modifier>? "struct" <name> (<primary_constructor>)? (("{" <struct_value>* "}") | ";")
-```
+The grammar is in the [grammar reference](../../reference/grammar.md).
 
 A struct may carry a primary constructor, and a struct without members ends with a semicolon:
 

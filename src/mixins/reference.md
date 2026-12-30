@@ -2,54 +2,7 @@
 
 ## Grammar
 
-```ebnf
-<mixin_parameter>    ::= <name> ":" <type> ("=" <constant>)?
-<mixin_parameters>   ::= <mixin_parameter> "," <mixin_parameters> | <mixin_parameter>
-<mixin_target>       ::= "class" | "struct" | "union" | "enum" | "interface"
-<mixin_target_list>  ::= <mixin_target> "," <mixin_target_list> | <mixin_target>
-<mixin_requirement>  ::= <typename_list> ";"
-                       | "func" <name> "(" <parameters> ")" ("->" <type>)? ";"
-                       | "prop" <name> ":" <type> ("{" <any_token>* "}")? ";"
-                       | "let" <name> ":" <type> ";"
-<mixin_requirement_list> ::= <mixin_requirement> ("," <mixin_requirement>)* ";"
-<mixin_member>       ::= <attribute> | "implements" <typename_list> ";" | <implement_block>
-                       | <field> | <property> | <function> | <mixin_rule>
-                       | <mixin_doc> | <mixin_logic>
-
-<mixin_type_parameters> ::= "<" <name> ("," <name>)* ">"
-
-<mixin_declaration>  ::= <modifiers> "mixin" <name> <mixin_type_parameters>?
-                         ("(" <mixin_parameters> ")")?
-                         ("for" <mixin_target_list>)? ("requires" <mixin_requirement_list>)*
-                         ("includes" <mixin_list>)?
-                         "{" <mixin_member>* "}"
-
-<mixin_reference>    ::= <name> ("<" <typename_list> ">")? ("(" <arguments> ")")?
-<mixin_list>         ::= <mixin_reference> "," <mixin_list> | <mixin_reference>
-<includes_clause>    ::= "includes" <mixin_list>
-
-<mixin_rule>         ::= "$rule" "(" <name> "," <rule_selector> ("," <rule_selector>)* ")" "{" <any_token>* "}"
-<rule_selector>      ::= <typename> | "*:" <typename> | "?" <mixin_target> | "*[]" | "*"
-<field_code>         ::= "$code" "(" <name> "," <expression> ")"
-<mixin_doc>          ::= "$doc" "(" <string> ")"
-<mixin_logic>        ::= "$let" <name> "=" <expression> ";"
-                       | "$const" <name> "=" <expression> ";"
-                       | ("$if" | "$when") <expression> "{" <any_token>* "}"
-                       | "$else" ("if" | "when")? <expression>? "{" <any_token>* "}"
-                       | "$init" <parameters>? "{" <any_token>* "}"
-                       | "$factory" <name> <parameters>? "{" <any_token>* "}"
-                       | "$" <loop_kind> <loop_options>? "{" <any_token>* "}"
-                       | "$" <transform> "(" <expression> ("," <expression>)* ")"
-<loop_kind>          ::= "fields" | "properties" | "methods" | "parameters" | "constructors"
-                       | "indexers" | "attributes" | "constants"
-<loop_options>       ::= "(" (<string> | <loop_option> ("," <loop_option>)*) ")"
-<loop_option>        ::= ("where" | "order" | "descending" | "separator") ":" <expression>
-
-<placeholder>        ::= "$field" | "$property" | "$name" | "$type" | "$memberType" | "$kind" | "$index"
-                       | "$count" | "$first" | "$last" | "$isStatic" | "$isReadOnly" | "$isMutable" | "$attributes"
-                       | "$attributeText" | "$arguments" | "$value" | "$elementType"
-                       | "$" <name> ("|" <transform> ("(" <arguments> ")")?)?
-```
+The grammar is in the [grammar reference](../reference/grammar.md).
 
 The `includes` clause belongs in the declaration of a class, struct, union, enum and interface, and in an `implement`
 block. `class`, `struct`, `interface`, `enum` and `union` all read it, and an `implement` block also reads it for an

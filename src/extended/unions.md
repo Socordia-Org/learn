@@ -7,9 +7,7 @@ casting. Socordia uses the same declaration form as C#:
 > [Disjunction Type](disjunction-types.md) like `string | i32`.
 
 
-```ebnf
-<union_declaration> ::= <modifier>* "union" <name> "(" <type> ("," <type>)* ")" ";"
-```
+The grammar is in the [grammar reference](../reference/grammar.md).
 
 ```sc
 class Circle {

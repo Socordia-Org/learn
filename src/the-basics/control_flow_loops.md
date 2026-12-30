@@ -8,9 +8,7 @@ The while loop is a head-controlled loop. That means that the body will only be 
 
 Here is the syntactic structure:
 
-```ebnf
-<while_loop> ::= "while" <condition> "{" <body> "}"
-```
+The grammar is in the [grammar reference](../reference/grammar.md).
 
 Here is a simple example:
 
@@ -32,9 +30,7 @@ The do-while loop is a foot-controlled loop. The body will always be executed an
 
 The structure:
 
-```ebnf
-<do-while> ::= "do" <statements> "while" <condition> ";"
-```
+The grammar is in the [grammar reference](../reference/grammar.md).
 
 A simple example that counts up and always runs the body at least once:
 
@@ -56,9 +52,7 @@ A for loop walks a range, which is the way to repeat code a given number of time
 
 The definition of a for-loop:
 
-```ebnf
-<for_loop> ::= "for" <name> (":" <type>)? "in" (<range> | <expression>) <body-statement>
-```
+The grammar is in the [grammar reference](../reference/grammar.md).
 
 A simple example to repeat code:
 
@@ -157,11 +151,7 @@ When loops are nested, `break` and `continue` act on the innermost loop by defau
 
 The structure:
 
-```ebnf
-<label> ::= <name> ":"
-<labeled_loop> ::= <label> "while" <condition> "{" <body> "}"
-<jump> ::= ("break" | "continue") [<name>] ";"
-```
+The grammar is in the [grammar reference](../reference/grammar.md).
 
 A simple example that leaves both loops when the inner one reaches 2:
 

@@ -3,10 +3,7 @@
 An interface describes a contract between different objects. If a class implements an interface the instantiator knows that all members are implemented. You can also inherit from other interfaces to combine many interfaces into one name. Interface names should start with an `I`.
 
 The syntax of an interface:
-```ebnf
-<interface_list> ::= <name> "," <interface_list> | <name>
-<interface_declaration> ::= <modifiers> "interface" <name> (":" <interface_list>)? "{" <declarations> "}"
-```
+The grammar is in the [grammar reference](../../reference/grammar.md).
 
 Here a little example:
 

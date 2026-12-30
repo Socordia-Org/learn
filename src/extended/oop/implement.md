@@ -3,10 +3,7 @@
 The `implement` block separates data from functionality. Use it to add functions and properties to a type. It can also extend existing types from other assemblies; the functions and properties added this way are called `extension members` (`extension methods` and `extension properties`).
 
 The structure of an implement block:
-```ebnf
-<typeOrTypeRange> ::= <typename> | <typename> ".." <typeOrTypeRange> | <typename> "," <typeOrTypeTange>
-<implement> ::= "implement" <typeOrTypeRange> (<functionBlock> | <includes_clause> (<functionBlock> | ";"))
-```
+The grammar is in the [grammar reference](../../reference/grammar.md).
 
 The implement block can also be used to save code. If you use a typerange instead a typename all functions will be expanded to all types of the range. To use the expanded type in the function you can use the `SELF` type.
 
@@ -84,9 +81,7 @@ extensions fit equally well, the call is an error:
 
 An indexer lets an instance be read with `[]`, like an array, and it is declared inside an `implement` block with the name `this`. The index parameters go into the parentheses, and the `get` accessor returns the element.
 
-```ebnf
-<indexer> ::= "func" "this" "(" <parameters> ")" "->" <typename> "{" <get_block> "}"
-```
+The grammar is in the [grammar reference](../../reference/grammar.md).
 
 ```sc
 class Box {

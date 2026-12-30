@@ -18,23 +18,7 @@ public class Counter {
 
 The syntax of a class:
 
-```ebnf
-<inheritances> ::= <typename> "," <inheritances> | <typename>
-<field> ::= <modifiers> "let" "mut"? <name> (":" <typename> ("=" <expression>)? | "=" <expression>) ";"
-
-<function_body> ::= "{" <statements> "}"
-
-<get_block> ::= "get" (<function_body> | ";")
-<set_block> ::= "set" (<function_body> | ";")
-<get_and_set_block> ::= <get_block> <set_block>
-
-<property> ::= <modifiers> "prop" <name> ":" <typename> ("=>" <expression> ";" | "{" (<get_block> | <get_and_set_block> | <set_block>) "}")
-
-<class_members> ::= <field> | <property> | <function> | <constructor> | <destructor> | <finalizer>
-<!-- The body of a class also accepts <function>, the same as an implement block. -->
-<class_body> ::= "{" <class_members>* "}"
-<class_declaration> ::= <modifiers> "class" <name> ("(" <parameters> ")")? (":" <inheritances>)? <includes_clause>? (<class_body> | ";")
-```
+The grammar is in the [grammar reference](../../reference/grammar.md).
 
 A type without members needs no braces. The semicolon ends it, the same way it ends a declaration without a body
 elsewhere:

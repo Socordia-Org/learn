@@ -6,9 +6,7 @@
 A delegate declaration is a type safe function pointer. It names a signature, and every function or lambda with that
 signature can be stored in a variable of the delegate type:
 
-```ebnf
-<delegateDecl> .= <modifiers> "delegate" <signature> ";"
-```
+The grammar is in the [grammar reference](../reference/grammar.md).
 
 ```sc
 public delegate Transform(value: i32) -> i32;

@@ -4,11 +4,7 @@ An enumeration can give a specific range of numbers a name.
 
 The structure of an enumeration:
 
-```ebnf
-<enum_value> ::= <number>
-<enum_member> ::= <name> ("=" <enum_value>)?
-<enum_declaration> ::= <modifiers> "enum" <name> "{" (<enum_member> ("," <enum_member>)* ","?)? "}"
-```
+The grammar is in the [grammar reference](../../reference/grammar.md).
 
 A simple example:
 

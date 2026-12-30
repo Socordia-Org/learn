@@ -14,9 +14,7 @@ where the last call stopped.
 
 The syntax of the two yield statements is:
 
-```ebnf
-<yield_statement> ::= "yield" ("return" <expression> | "break") ";"
-```
+The grammar is in the [grammar reference](../reference/grammar.md).
 
 A simple sequence:
 

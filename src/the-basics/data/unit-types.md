@@ -4,9 +4,7 @@ A unit of measure type can gives a literal a typed unit. So you can use it to en
 
 To define a simple unit type:
 
-```ebnf
-<unit_def> ::= "unit" <name> "of" <primitiveType> ";"
-```
+The grammar is in the [grammar reference](../../reference/grammar.md).
 
 A simple example for a definition and usage of an unit type:
 ```sc

@@ -38,9 +38,7 @@ If-statements allow you to branch the flow of control.
 
 Here is the syntactic structure of a full if-statement:
 
-```ebnf
-<if_statement> ::= "if" <condition> "{" <trueBody> "}" ("else" "{" <falseBody> "}")?
-```
+The grammar is in the [grammar reference](../reference/grammar.md).
 
 If only one statement is given for the body the curly braces can be left out.
 

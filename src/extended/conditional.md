@@ -5,9 +5,7 @@ ternary `? :` gives a value in a single line.
 
 ## If-Statements
 
-```ebnf
-<if_statement> ::= "if" <condition> "{" <trueBody> "}" ("else" "{" <falseBody> "}")?
-```
+The grammar is in the [grammar reference](../reference/grammar.md).
 
 ```sc
 func main() {

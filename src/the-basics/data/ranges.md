@@ -26,9 +26,7 @@ comparison), so `for x in 1..1000000` allocates nothing and needs no LINQ refere
 You can use a type by a custom name. This is called a type alias. (Currently type aliases are bound to the whole assembly/program)
 
 The definition:
-```ebnf
-<type_alias> ::= "using" <identifier> "as" <identifier> ";"
-```
+The grammar is in the [grammar reference](../../reference/grammar.md).
 
 Example:
 

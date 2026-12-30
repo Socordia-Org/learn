@@ -6,17 +6,7 @@ A piece of code can be combined as a function. A function can expect parameters 
 
 The syntactic structure of a function:
 
-```ebnf
-<parameter> ::= "out"? <name> ":" <typename> ("=" <expression>)?
-<params_parameter> ::= "..." (<name> ":" <typename> | <typename>)
-<parameter_list> ::= <parameter> ("," <parameter>)* ("," <params_parameter>)? | <params_parameter>
-<type_parameter> ::= <name> ("=" <typename>)?
-<type_parameters> ::= "<" <type_parameter> ("," <type_parameter>)* ">"
-<type_constraint> ::= <name> ":" <typename>
-<function_definition> ::= <modifier>* "func" <name> <type_parameters>? "(" <parameter_list>? ")"
-                          ("->" <typename>)? ("where" <type_constraint> ("," <type_constraint>)*)?
-                          ("{" <body> "}" | "=>" <expression> ";")
-```
+The grammar is in the [grammar reference](../reference/grammar.md).
 
 A quick example:
 
