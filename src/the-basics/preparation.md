@@ -102,3 +102,21 @@ dotnet run
 
 A project uses another project with a `<ProjectReference>` and a NuGet package with a `<PackageReference>`, both in an
 `<ItemGroup>`. The Visual Studio Code extension adds them with **Add Project Reference** and **Add NuGet Package**.
+
+The command line adds a package to the project file for you. This adds the database library LiteDB to the `Bibliothek`
+project of the [sample solution](https://github.com/Socordia-Org/learn-solution):
+
+```shell
+dotnet add package LiteDB --version 5.0.21
+```
+
+The project file then holds the reference:
+
+```xml
+<ItemGroup>
+  <PackageReference Include="LiteDB" Version="5.0.21" />
+</ItemGroup>
+```
+
+`dotnet restore` downloads the package into the NuGet cache, and `dotnet build` uses it. The chapter on the library
+sample shows how the program uses the package.
