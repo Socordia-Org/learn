@@ -231,6 +231,40 @@ func filter(books: List<Book>, test: BookPredicate) -> List<Book> {
 `main` passes `oldBook` to `filter` and prints the result. The rule is written as a named function, not as a lambda,
 because a lambda that calls a database search is not used in this part.
 
+## Part 6: a type tag for the id
+
+An id must be positive. A [type tag](type-tags.md) states that in the type of the parameter, so the check does not have to
+be written by hand in every function:
+
+```sc
+func addBook(repo: IBookRepository, id: positive i32, title: string, year: i32, kind: Genre) -> none {
+    let book = Book::new();
+    book.Id = id;
+    book.Title = title;
+    book.Year = year;
+    book.Kind = kind;
+    repo.Add(book);
+}
+```
+
+When a value violates the tag, the call throws an `ArgumentException`. The caller catches it with `try`:
+
+```sc
+func tryBadId() -> none {
+    try {
+        addBook(InMemoryBookRepository::new(), 0, "Null", 2000, Genre::Novel);
+        println("kein Fehler");
+    } catch (e: ArgumentException) {
+        println("abgelehnt: Id muss positiv sein");
+    }
+}
+```
+
+The program prints `abgelehnt: Id muss positiv sein` for id 0.
+
+The tag is not a nominal type. A `positive i32` is still an `i32`, so `book.Id` takes it without a conversion. A nominal
+type for ids is not used here, because the released SDK does not build it.
+
 ## Planned
 
 The next parts store the books in a database. The plan:
