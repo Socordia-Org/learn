@@ -183,19 +183,22 @@ func FindById(id: i32) -> Option<Book> {
 }
 ```
 
-The caller reads the value with the `?` operator. `?` unwraps the option and continues with the value. If the option is
-`None`, it throws an `InvalidOperationException` instead of returning `None`, so the caller catches it to give a fallback:
+The caller checks the option with `IsSome()`. Inside the check, the `?` operator takes the value out of the option, in place
+of `Unwrap()`:
 
 ```sc
 func titleOf(repo: IBookRepository, id: i32) -> string {
-    try {
-        let found = repo.FindById(id)?;
-        return found.Title;
-    } catch (e: InvalidOperationException) {
-        return "nicht gefunden";
+    let found = repo.FindById(id);
+    if found.IsSome() {
+        let book = found?;
+        return book.Title;
     }
+    return "nicht gefunden";
 }
 ```
+
+The `?` operator throws an `InvalidOperationException` when the option is `None`. The `IsSome()` check keeps that case out
+of the call.
 
 The program prints `Ueber die Freundschaft` for id 3 and `nicht gefunden` for id 9.
 
