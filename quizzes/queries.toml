@@ -201,3 +201,15 @@ prompt.distractors = [
 ]
 answer.answer = "`false`"
 context = "any? ends the query with true when at least one element matches the condition. No value is below zero, so the result is false. It lowers to Any(predicate)."
+
+[[questions]]
+id = "queries-take-while"
+type = "MultipleChoice"
+prompt.prompt = "For the values 1, 2, 3, 1, what does `take while v < 3` keep?"
+prompt.distractors = [
+  "1, 2, 3, 1",
+  "1, 2",
+  "1"
+]
+answer.answer = "1, 2"
+context = "take while keeps the elements until the first one that fails the condition, here 3. The later 1 is dropped too."

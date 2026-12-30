@@ -61,6 +61,10 @@ A query is lazy like the sequences of an iterator: it runs when the result is en
   sorting, so they page the sorted results.
 - `select value into name` continues the query over its results. The clauses after `into` see only `name`.
 - `any? condition` ends the query with `true` when at least one element matches `condition`, and `false` otherwise. It lowers to `Any(predicate)`, so it works on empty sources too.
+- `all? condition` ends the query with `true` when every element matches `condition`, and `false` otherwise. It lowers to `All(predicate)`.
+- `contains value` ends the query with `true` when the results hold `value`. It lowers to `Contains(value)`, and the value is converted to the element type.
+- `take while condition` keeps the elements while `condition` holds and stops at the first one that fails. `skip while condition` drops them the same way and keeps the rest.
+- `collect set` ends the query with a `HashSet<T>`, which removes duplicates.
 
 The clauses stand one under the other. The formatter puts each clause on its own line, one step in from the line that holds
 the query.
