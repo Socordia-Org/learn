@@ -78,3 +78,8 @@ and in the build.
 
 A diagnostic with the default `none` is off until an `.editorconfig` turns it on. Style rules such as `SOC018` are
 usually handled by the formatter, so they are often left at their default.
+
+## Exercises
+
+1. Write a function with an unused variable and find the diagnostic ID the compiler reports for it.
+2. Set that diagnostic to rror in an .editorconfig file. Does the build still succeed?

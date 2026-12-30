@@ -502,3 +502,7 @@ public mixin Named requires IComparable, func Clone() -> Self, prop Count: i32, 
   `Mixin 'Equality' requires 'IComparable', which 'Point' does not implement.`; a missing member reports
   `Mixin 'Named' requires 'prop Count: i32', which 'Person' does not provide.`
 
+## Exercises
+
+1. Write a mixin Labelled for classes that adds a Label function in an implement SELF block, and include it in a class with a field X.
+2. Add a second Label function with a different name to the mixin. Does the class still compile?

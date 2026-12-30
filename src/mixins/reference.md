@@ -126,3 +126,8 @@ or check whether a particular loop applies to the target type.
 - Record-specific mixin behavior is not planned. The standard `Record` mixin and the ordinary mixin constructs cover
   types that include it.
 - There is no template debugger yet.
+
+## Exercises
+
+1. Name the three places where the includes clause is read, according to the section above.
+2. Include the mixin Hashing in an num. Which error does the compiler report, and why?
