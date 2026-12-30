@@ -70,3 +70,10 @@ func main() {
 
 As from the example above you can see that we create an immutable instance of `Dog` and set it to the variable `animal`. We can check if an instance is of a specific type with the `is` operator which returns a boolean.
 So, if the instance created is of type `Dog` we print a specific message to the console otherwise we print an error message.
+
+## Exercises
+
+1. Declare a class `Shape` with a `virtual` method `Describe` that returns `"shape"`, and a class `Square` that
+   overrides it to return `"square"`. Call `Describe` through a variable of type `Shape`.
+2. Remove the `override` keyword from `Square` and compile. Does the compiler accept it? Then describe which member
+   `Square` declares, and check the output of the call from exercise 1.

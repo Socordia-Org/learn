@@ -59,3 +59,9 @@ func main() {
 
 An event is a CLR event with `add_` and `remove_` accessors, so C# code and imported assemblies can subscribe to it and
 Socordia can subscribe to events from those assemblies.
+
+## Exercises
+
+1. Declare a delegate `Changed` with one `i32` parameter and an event `Tick` of that type in a class `Counter`. Raise the
+   event in a method and subscribe a function that prints the value.
+2. Unsubscribe the function again with `-=`, and raise the event once more. What happens?

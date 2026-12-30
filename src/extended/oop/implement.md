@@ -156,3 +156,8 @@ class Person includes Mirror {
     let mut Name: string;
 }
 ```
+
+## Exercises
+
+1. Declare a struct `Point` with the field `X`, and add a method `Double` in an `implement` block that returns `X * 2`.
+2. Call `Double` on a point with the value `4` and print the result.
