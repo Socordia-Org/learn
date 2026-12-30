@@ -387,10 +387,10 @@ The menu is not verified yet: the example has not been built with the released S
 simple, so a wrong number stops the program.
 ## Part 10: a table of commands instead of an if chain
 
-Part 9 picks a command with a chain of `if` and `else if`. Every new command adds another branch, and the loop has to be
-read to find which text runs which code. A table fixes that: each command text is a key, and the value is the function
-that runs it. The value type is a delegate, `Action<IBookRepository>`, which takes the repository and returns nothing,
-see [Delegates and Lambdas](delegates-and-lambdas.md).
+Part 9 picks a command with a chain of `if` and `else if`. Every new command adds another branch. A table fixes that: the
+key is the text of the command, and the value is the function that runs it. The value type is a delegate,
+`Action<IBookRepository>`, which takes the repository and returns nothing, see
+[Delegates and Lambdas](delegates-and-lambdas.md).
 
 A function is passed where an `Action` is expected, as `oldBook` is passed to `filter` in part 5:
 
@@ -399,69 +399,40 @@ let action: Action<IBookRepository> = listBooks;
 action(repo);
 ```
 
-A dictionary maps each text to such a function. The type is `Dictionary<string, Action<IBookRepository>>`, see
+A dictionary maps each description to such a function. The type is `Dictionary<string, Action<IBookRepository>>`, see
 [Generics](../the-basics/data/generics.md):
 
 ```sc
 func buildCommands() -> Dictionary<string, Action<IBookRepository>> {
     let commands = Dictionary<string, Action<IBookRepository>>::new();
-    commands.Add("1", listBooks);
-    commands.Add("2", addFromInput);
-    commands.Add("3", removeFromInput);
-    commands.Add("4", findFromInput);
-    commands.Add("5", showOldBooks);
+    commands.Add("list all books", listBooks);
+    commands.Add("add a book", addFromInput);
     return commands;
 }
 ```
 
-The loop looks the choice up instead of branching on it. The quit choice stays outside the table, because quitting has to
-end the loop and an `Action` cannot do that:
-
-```sc
-func runMenu(repo: IBookRepository) -> none {
-    let commands = buildCommands();
-    let mut running = true;
-    while running {
-        printMenu();
-        let choice = System.Console::ReadLine();
-        if choice == "0" {
-            running = false;
-        } else if commands.ContainsKey(choice) {
-            let command = commands[choice];
-            command(repo);
-        } else {
-            println("unknown choice: " + choice);
-        }
-    }
-}
-```
+The loop looks the command up by its description instead of branching on the choice. The quit choice stays outside the
+table, because quitting has to end the loop and an `Action` cannot do that.
 
 Adding a command now means one line in `buildCommands` and one function. The loop does not change.
 
-The menu does not use a lookup for the quit choice, because it is the only choice that changes the loop. The other
-choices are the same functions as in part 9, so `listBooks` and `addFromInput` are not rewritten.
+The table is not built with the released SDK yet, see the status above.
 
-The table is built once, before the loop starts. Its functions are stored as values, so a command can be added later
-without touching the loop.
-
-The table is not built with the released SDK yet. The `Action<...>` values and the dictionary indexer `commands[choice]`
-are not checked against the compiler, see the status above.
 ## Part 11: filling the table in one expression
 
-Part 10 adds each command with `Add`. Five commands means five calls, and each call repeats the name of the table. A
-collection expression `[...]` builds the collection from its target type instead. The target here is the return type of
-`buildCommands`, see [Collection expressions](../the-basics/variables/arrays.md#collection-expressions):
+Part 10 adds each command with `Add`. A collection expression `[...]` builds the collection from its target type instead,
+see [Collection expressions](../the-basics/variables/arrays.md#collection-expressions). The target here is the return type
+of `buildCommands`:
 
 ```sc
 func buildCommands() -> Dictionary<string, Action<IBookRepository>> {
-    return [("1", listBooks), ("2", addFromInput), ("3", removeFromInput), ("4", findFromInput), ("5", showOldBooks)];
+    return [("list all books", listBooks), ("add a book", addFromInput), ("find a book by id", findFromInput)];
 }
 ```
 
-Each entry is a tuple `(key, value)`. The compiler passes a pair to `Add(key, value)` of the dictionary. The table has
-no `::new()` and no `Add`, but it still works the same way: the keys are the choice texts and the values are the functions.
+Each entry is a tuple `(description, action)`. The compiler passes a pair to `Add(key, value)` of the dictionary.
 
-The same form fills a list. A `List<Book>` takes one entry per element, and each entry is passed to `Add(value)`:
+A `List<Book>` takes one entry per element, and each entry is passed to `Add(value)`:
 
 ```sc
 func seedBooks() -> List<Book> {
@@ -469,8 +440,7 @@ func seedBooks() -> List<Book> {
 }
 ```
 
-`bookOf` is a helper that creates one book. It takes the same arguments as `addBook` and returns the book, so a list
-literal can hold it:
+`bookOf` creates one book and returns it, so a list literal can hold it:
 
 ```sc
 func bookOf(id: i32, title: string, year: i32, kind: Genre) -> Book {
@@ -483,11 +453,8 @@ func bookOf(id: i32, title: string, year: i32, kind: Genre) -> Book {
 }
 ```
 
-The list literal is built when the function runs, so it creates a new list on each call. Adding one more command or one
-more book is a single entry in the literal, not a new line that calls `Add`.
+This part is not checked against the compiler yet, like the parts before it.
 
-This part is not checked against the compiler yet, like the parts before it. The collection expression for a dictionary
-of delegates is the one to check first, see the status above.
 ## Part 12: editing a book
 
 A book is changed by its id. The repository interface has no method for it, so the edit uses the two it has: `Remove`
@@ -513,64 +480,49 @@ func editFromInput(repo: IBookRepository) -> none {
 ```
 
 The lookup uses the pattern `found is Some<Book> book` from part 4. The book is only removed after the new values are
-read, so a missing book leaves the list unchanged.
+read, so a missing book leaves the list unchanged. The kind stays as it was.
 
-The kind stays as it was: the edit reads only the title and the year, and passes `book.Kind` on. Changing the kind would
-need one more question to the user, which this part leaves out.
+The edit is one more entry in the table of part 11, with the description `"edit a book"`.
 
-The edit is one more entry in the command table of part 11. Only the function and the entry `("6", editFromInput)` are
-new; the loop does not change.
+The edit depends on `Remove`, which is still open, see the note at the end of this page.
 
-Two things are not checked yet, like the parts before. The edit depends on `Remove`, which is still open, see the note
-at the end of this page. And the reading of the id happens before the lookup, so an id that is not a number stops the
-program, as it does in the other commands.
-## Part 13: the menu text comes from the table
+## Part 13: the menu numbers come from the table
 
-Part 11 and 12 put the actions in the table, but the text of the menu was still written out by hand. Adding a command meant
-two edits: one line in the table and one line in the printed menu. The table can hold the text too. Each value becomes a
-`MenuItem`, a class with two fields: the label and the action.
+The menu shows each description with a number. The number is the place of the description in the table, counted from 1.
+The table keys are the descriptions, so the number is not stored anywhere:
 
 ```sc
-public class MenuItem {
-    let Label: string;
-    let Run: Action<IBookRepository>;
-}
-
-implement MenuItem {
-    constructor(label: string, run: Action<IBookRepository>) {
-        Label = label;
-        Run = run;
-    }
-}
-```
-
-The table then holds the items, and `MenuItem::new` gives the label and the action in one place:
-
-```sc
-func buildCommands() -> Dictionary<string, MenuItem> {
-    return [("1", MenuItem::new("list all books", listBooks)), ("2", MenuItem::new("add a book", addFromInput))];
-}
-```
-
-The menu is printed from the same table, so it does not repeat the text:
-
-```sc
-func printMenu(commands: Dictionary<string, MenuItem>) -> none {
-    for key in commands.Keys {
-        println(key + ") " + commands[key].Label);
+func printMenu(commands: Dictionary<string, Action<IBookRepository>>) -> none {
+    let mut number = 1;
+    for label in commands.Keys {
+        println(number + ") " + label);
+        number = number + 1;
     }
     println("0) quit");
 }
 ```
 
-The loop calls the action through the item, `command.Run(repo)`, and checks the quit choice as before.
+When the user types a number, the loop finds the description at that place and runs its action:
 
-A dictionary does not promise an order for its keys. The menu should show the choices in order, so the order of the keys
-is not left to the dictionary. For a small menu like this one, the table is read in the order it was built, which the
-example does not rely on. If the order matters, sort the keys first.
+```sc
+func labelAt(commands: Dictionary<string, Action<IBookRepository>>, number: i32) -> string {
+    let mut place = 1;
+    for label in commands.Keys {
+        if place == number {
+            return label;
+        }
+        place = place + 1;
+    }
+    return "";
+}
+```
 
-Not checked yet, like the parts before it: the record of the menu item, the `Keys` loop, and the call through
-`command.Run`. See the status above.
+A new command gets the next number on its own, so the menu does not need a second edit.
+
+The place of a description depends on the order of `commands.Keys`. A dictionary does not promise an order, so the
+numbers are only stable if the order is. This example does not rely on it and treats the order as unspecified.
+
+Not checked yet, like the parts before it: the `Keys` loop and the lookup by place. See the status above.
 ## Planned
 
 Removing a book by id in LiteDB is still open: the chapter does not show it yet, because the Delete call
