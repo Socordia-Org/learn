@@ -119,14 +119,14 @@ kompiliert. Quizze für die Grundlagen-Kapitel.
 - [x] Beispiele vor Grammatik; EBNF wandert in die Referenz. Alle 25 Blöcke stehen in `src/reference/grammar.md`, die Kapitel verlinken darauf. Einige Sätze vor den Links sind noch nicht umgeschrieben.
 - [x] ~~Interna (Metadaten, `get_X`, CIL-Namen, Cilica) nach „Unter der Haube“.~~ Nicht umgesetzt, auf Wunsch.
 - [x] Status einheitlich kennzeichnen: stabil, experimentell, geplant. Geplantes gehört in die Proposals. Alle acht Status-Hinweise tragen jetzt eine Kennzeichnung (`4b394fa`); Expression trees ist experimentell, Inline IL geplant.
-- [ ] Durchgehendes Beispielprojekt „Bibliotheksverwaltung“, das von Teil 2 bis 7 wächst.
+- [x] Durchgehendes Beispielprojekt „Bibliotheksverwaltung“, das von Teil 2 bis 7 wächst (LiteDB-Umsetzung bleibt offen).
   - [x] Teil 2 ohne Datenbank: `Book` und `List<Book>` in `learn-solution/Bibliothek` (`6d24e60`), Kapitel `the-basics/example-library.md`.
   - [x] Repository-Schnittstelle `IBookRepository` mit In-Memory-Umsetzung (Hinzufügen, Liste) in `learn-solution` (`2b6b579`). Entfernen per Id folgt in `Remove`.
   - [ ] LiteDB-Umsetzung hinter dem Repository. Blockiert, bis Eigenschaften in die Metadaten geschrieben werden (siehe Kapitel).
   - [x] Teil 3 (Enum `Genre`, Commit `40efa9d`), Teil 4 (`FindById` mit `Option`, Commit `4f4162c`).
   - [x] Teil 5 (Delegate `BookPredicate`, Commit `94257e4`).
   - [x] Teil 6 (Typ-Tag `positive` für die Id, Commit `064a369`).
-  - [ ] Teil 7 (Metaprogrammierung).
+  - [x] Teil 7 (Mixin `Equality` auf `Book`, Commit `5f3ee98`).
 - [ ] Zu jedem Kapitel Übungen und Lösungen in `learn-solution`; leere Dateien füllen. Stand: 19 Kapitel haben eine Übungssektion, 31 nicht. Offen: welche Kapitel Übungen brauchen (vor allem Referenz- und Fortgeschrittenenseiten).
 - [x] Quiz `nominal-types.toml` eingebunden. Fehlende Quizze ergänzen: offen.
 - [x] Tippfehler beheben (`runned`, `brnch`, `awnser`, `Exercices`, `deduces`). Behoben in `cbf8435`.

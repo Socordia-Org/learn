@@ -265,6 +265,30 @@ The program prints `abgelehnt: Id muss positiv sein` for id 0.
 The tag is not a nominal type. A `positive i32` is still an `i32`, so `book.Id` takes it without a conversion. A nominal
 type for ids is not used here, because the released SDK does not build it.
 
+## Part 7: comparing books with a mixin
+
+Two books are equal when all their fields are equal. Writing `Equals` and `==` by hand for every field is repetitive, so
+the class includes the standard mixin `Equality`, see [Using a mixin](../mixins/using.md):
+
+```sc
+public class Book includes Equality {
+    let mut Id: i32;
+    let mut Title: string;
+    let mut Year: i32;
+    let mut Kind: Genre;
+}
+```
+
+The mixin generates `==` over all fields, so `main` can compare two books directly:
+
+```sc
+func sameBook(a: Book, b: Book) -> bool {
+    return a == b;
+}
+```
+
+The program prints `gleich: True` for two books with the same fields.
+
 ## Planned
 
 The next parts store the books in a database. The plan:
