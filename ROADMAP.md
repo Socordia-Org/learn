@@ -124,6 +124,23 @@ kompiliert. Quizze für die Grundlagen-Kapitel.
 - [x] Quiz `nominal-types.toml` eingebunden. Fehlende Quizze ergänzen: offen.
 - [x] Tippfehler beheben (`runned`, `brnch`, `awnser`, `Exercices`, `deduces`). Behoben in `cbf8435`.
 
+## Ungeprüfte Aussagen in den Übungen
+
+Diese Punkte sind geschrieben, aber nicht bestätigt. Sie bleiben markiert, bis sie zur Laufzeit oder mit einem
+lauffähigen Projekt gemessen sind. Das Bibliotheksprojekt in `learn-solution` läuft mit `dotnet run`, damit sind Laufzeitfragen messbar. Ein separates
+Temp-Konsolenprojekt fiel dagegen auf den C#-Compiler zurück (`CS5001`), Ursache ungeklärt.
+
+- [ ] **Standard-Mixins** (`mixins/standard.md`), Aufgabe 2: Ergibt `Near` bei einem Abstand von 2 mit `Tolerance(3)` `true`?
+- [ ] **Type-Tags** (`type-tags.md`), Aufgabe 2: Welche Exception wirft `connect(0)` zur Laufzeit?
+- [ ] **System-Makros** (`extended/system-macros.md`), Aufgabe 2: Welche Änderung verlangt der Compiler nach dem Entfernen von `#todo`?
+- [ ] **Coming from C#** (`the-basics/coming-from-csharp.md`), Aufgabe 2: Begründung des fehlenden `import` für `List<i32>`.
+- [ ] **Preparation** (`the-basics/preparation.md`), Aufgaben 1 und 2: Template-Projekt anlegen und Paketreferenz prüfen.
+- [ ] **Diagnostics** (`diagnostics.md`), Aufgabe 2: Bricht ein `.editorconfig` mit `error` den Build?
+- [ ] **Mixins definieren** (`mixins/defining.md`), Aufgabe 2: Kompiliert eine zweite Funktion mit anderem Namen im Mixin?
+- [ ] **Expression-Trees** (`the-basics/expression-trees.md`): keine Übung, die Lösung braucht `--lang-version experimental`, das Projekt setzt es nicht.
+- [ ] **Module** (`the-basics/modules.md`): Aufgabe 2 geprüft (Kompilieren über zwei Dateien), Laufzeit nicht.
+- [ ] **Zeiger** (`the-basics/pointers.md`) und **Nominal-Types** (`the-basics/data/nominal-types.md`): keine Übung. Die Lösungen bauen mit dem Projekt-SDK nicht (Ursache für Zeiger ungeklärt, `nominal` ist im ausgelieferten SDK nicht vorhanden).
+
 ## Offene Punkte im Compiler
 
 Beim Prüfen der Beispiele gefunden (Debug-Build vom 30.12.2026). Vor der Dokumentation entscheiden, ob der
