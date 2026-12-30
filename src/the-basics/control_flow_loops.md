@@ -177,6 +177,19 @@ func main() {
 A label must name a loop that encloses the jump. Using a label that does not exist is a compile error.
 
 
+## Typical errors
+
+`break` and `continue` only work inside a loop. Used anywhere else, the compiler reports `Break is only in loops allowed`:
+
+```sc
+func main() {
+    break; // error: Break is only in loops allowed
+}
+```
+
+A `while` loop stops when its condition is false. A condition that is always `true` never ends the loop, and the code
+after it is unreachable, which the compiler reports with SOC006.
+
 ## Exercises
 
 1. Write a program to calculate the factorial of a given number with a while loop.

@@ -102,4 +102,18 @@ func clear() -> i32 {
 A property runs on the same pointer, so `point.Doubled` and `point.Shifted = 4` work on a local and on a parameter
 alike.
 
+## Typical errors
+
+A struct without a constructor that matches the arguments gives `No constructor of 'Point' matches the given arguments`.
+Pass one value for each field, or use `Point::new()` for the zeroed value.
+
+A parameter is a copy, so a field change in a function does not reach the caller. A field declared with `let` cannot be
+changed from outside, and the compiler reports `Field 'X' is not mutable`. Declare the field with `let mut` when it has to
+change.
+
+## Exercises
+
+1. Declare a struct `Size` with the fields `Width` and `Height`, and create one with the values `3` and `4`.
+2. Write a function that takes a `Size` and returns its area, then call it with the struct from the first exercise.
+
 {{#quiz ../../../quizzes/structs.toml}}
