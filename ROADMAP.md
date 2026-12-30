@@ -96,17 +96,17 @@ Bei jeder Änderung an einem Kapitel wird der Qdrant-Eintrag mit aktualisiert
 
 ## Phase 4: Lücken schließen
 
-- [ ] **Erstes Projekt** (`preparation.md`): ein empfohlener Installationsweg, Projekt aus dem Template anlegen,
+- [x] **Erstes Projekt** (`preparation.md`): ein empfohlener Installationsweg, Projekt aus dem Template anlegen,
   Projektdatei erklären, bauen und starten, Referenzen und NuGet-Pakete. Befehle auf einem sauberen System prüfen.
-- [ ] **`match` und Pattern Matching:** Ausdruck und Anweisung, Konstanten, Bereiche, `_`, Guards, Typmuster,
+- [x] **`match` und Pattern Matching:** Ausdruck und Anweisung, Konstanten, Bereiche, `_`, Guards, Typmuster,
   Verengung des Typs, Vollständigkeitsprüfung. Quelle: `PatternMatchingTests.cs` im Compiler.
-- [ ] **`Option` und `Result`:** `Some`, `None`, `Ok`, `Err`, `Unwrap`, `UnwrapOr`, `Map`; Abgrenzung zu `none`
+- [x] **`Option` und `Result`:** `Some`, `None`, `Ok`, `Err`, `Unwrap`, `UnwrapOr`, `Map`; Abgrenzung zu `none`
   und Exceptions. Quelle: `Socordia.Base/Values` und die Fixtures `option.scs`, `result.scs`.
-- [ ] **Module und Namespaces:** `module`, `import`, Stern-Import, Zusammenspiel mehrerer Dateien und Assemblies.
-- [ ] **Umstieg von C#:** Gegenüberstellung der Syntax, Unterschiede im Verhalten (unveränderlich als Standard,
+- [x] **Module und Namespaces:** (Import-Regeln offen, siehe Seite) `module`, `import`, Stern-Import, Zusammenspiel mehrerer Dateien und Assemblies.
+- [x] **Umstieg von C#:** Gegenüberstellung der Syntax, Unterschiede im Verhalten (unveränderlich als Standard,
   Destruktoren, Konstruktoren mit `::new`, `match` statt `switch`), was noch fehlt, Zusammenarbeit mit .NET.
-- [ ] **Testen und Debuggen:** MSTest-Template, Debugger in VS Code.
-- [ ] **Queries:** Beispiele für `any?`, `all?`, `contains?`, `take while`, `skip while`, `collect`. Vorlage:
+- [x] **Testen und Debuggen:** (Debugger-Verhalten nicht geprüft, siehe Seite) MSTest-Template, Debugger in VS Code.
+- [x] **Queries:** Beispiele für `any?`, `all?`, `contains?`, `take while`, `skip while`, `collect`. Vorlage:
   `query-quantifiers.scs`.
 
 ## Phase 5: Didaktik

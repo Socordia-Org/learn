@@ -53,6 +53,52 @@ Instead of installing the SDK into your .NET SDK, you can pin a version per proj
 
 During restore and build MSBuild resolves the SDK from NuGet and downloads `Socordia.Sdk` in exactly that version into the NuGet package cache. This needs no administrator rights and no global installation, and different projects can use different SDK versions. The version has to be published on [nuget.org](https://www.nuget.org/packages/Socordia.Sdk). In VS Code the command **Socordia: Update SDK Version** sets the pinned version to the newest one.
 
-## 4. Building and Running
+## 4. Your first project
 
-To build an executable use the `viking build` command in the project folder. If you have selected the .Net target you can run it directly with `dotnet TestConsole.dll`. To combine those steps together you can simply use `viking run`. 
+Create a console project from the template. The template is named `console`, and `-lang Socordia` selects the language:
+
+```shell
+dotnet new console -lang Socordia -n HelloSoc
+cd HelloSoc
+```
+
+The folder contains a project file and one source file:
+
+```xml
+<Project Sdk="Socordia.Sdk/0.3.2">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+
+</Project>
+```
+
+`OutputType` set to `Exe` makes the project a program with a `main` function. `TargetFramework` selects the .NET version,
+here `net11.0`, and `Sdk` names the Socordia SDK, with the version that this project uses.
+
+```sc
+func main()
+{
+    print("Hello World");
+}
+```
+
+Build and run it with the .NET CLI from the project folder:
+
+```shell
+dotnet build
+dotnet run
+```
+
+`dotnet run` prints `Hello World`.
+
+> 💡 The template may pin an older SDK version than the newest one. If the build reports that a task does not accept a
+> parameter such as `TreatWarningsAsErrors`, change the version in the `Sdk` attribute to the newest one published on
+> [nuget.org](https://www.nuget.org/packages/Socordia.Sdk), as in [Pin the version](#pin-the-version).
+
+## Referencing libraries and packages
+
+A project uses another project with a `<ProjectReference>` and a NuGet package with a `<PackageReference>`, both in an
+`<ItemGroup>`. The Visual Studio Code extension adds them with **Add Project Reference** and **Add NuGet Package**.

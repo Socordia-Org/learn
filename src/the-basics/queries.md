@@ -53,6 +53,39 @@ A query is lazy like the sequences of an iterator: it runs when the result is en
 The clauses stand one under the other. The formatter puts each clause on its own line, one step in from the line that holds
 the query.
 
+## Examples of the quantifiers and collections
+
+The clauses `any?`, `all?` and `contains?` end a query with a `bool`. `take while` and `skip while` stop at the first
+element that fails the condition, and `collect` turns the results into a collection:
+
+```sc
+import System;
+import System.Collections.Generic;
+import System.Linq;
+
+func quantifiers(values: i32[]) -> bool {
+    let anyBig = from v in values any? v > 2;
+    let allPositive = from v in values all? v > 0;
+    let holdsTwo = from v in values contains? 2;
+    return anyBig && allPositive && holdsTwo;
+}
+
+func prefix(values: i32[]) -> i32[] {
+    return from v in values take while v < 3 collect mut array;
+}
+
+func rest(values: i32[]) -> i32[] {
+    return from v in values skip while v < 3 collect mut array;
+}
+
+func bigOnes(values: i32[]) -> List<i32> {
+    return from v in values where v > 1 collect list;
+}
+```
+
+For `values` of `[1, 2, 3, 1]`, `prefix` returns `[1, 2]`, because `take while` stops at the first `3`. `rest` returns
+`[3, 1]`: `skip while` drops the `1` and the `2`, and keeps everything from the first element that fails the condition.
+
 ## Binding with `let`
 
 A `let` gives a name to a value, so later clauses do not have to compute it again:

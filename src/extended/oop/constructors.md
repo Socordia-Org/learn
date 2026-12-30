@@ -1,6 +1,7 @@
 # Constructors, Destructors and Finalizers
 
-A type declares its lifecycle members in an `implement` block, next to its other members:
+A type declares its lifecycle members in its body, next to its fields and methods. An `implement` block works as well and
+is useful to add them later, for example to a type of another file:
 
 ```ebnf
 <constructor> ::= <modifiers> "constructor" "(" <parameters> ")" <function_body>
@@ -25,9 +26,7 @@ runtime find it without any extra registration.
 ```sc
 public class Resource {
     let Name: string;
-}
 
-implement Resource {
     public constructor(name: string) {
         Name = name;
     }
@@ -101,7 +100,9 @@ The destructor releases what the instance holds. It is **not** a finalizer: the 
 that declares the instance ends, and it never runs on its own.
 
 ```sc
-implement Resource {
+public class Resource {
+    let Name: string;
+
     destructor {
         // release the handle here
     }
@@ -115,9 +116,7 @@ it, in reverse declaration order. This also happens on an early exit from the bl
 ```sc
 public class Resource {
     let Name: string;
-}
 
-implement Resource {
     constructor(name: string) {
         Name = name;
     }
@@ -145,7 +144,9 @@ A finalizer runs when the garbage collector collects the instance. It is its own
 the runtime's `Finalize` override (protected and virtual), so the collector calls exactly this one.
 
 ```sc
-implement Resource {
+public class Resource {
+    let Name: string;
+
     finalizer {
         // last chance to release unmanaged state
     }
