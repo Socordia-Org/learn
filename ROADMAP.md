@@ -124,7 +124,8 @@ kompiliert. Quizze für die Grundlagen-Kapitel.
   - [x] Repository-Schnittstelle `IBookRepository` mit In-Memory-Umsetzung (Hinzufügen, Liste) in `learn-solution` (`2b6b579`). Entfernen per Id folgt in `Remove`.
   - [ ] LiteDB-Umsetzung hinter dem Repository. Blockiert, bis Eigenschaften in die Metadaten geschrieben werden (siehe Kapitel).
   - [x] Teil 3 (Enum `Genre`, Commit `40efa9d`), Teil 4 (`FindById` mit `Option`, Commit `4f4162c`).
-  - [ ] Teile 5 bis 7 (Abstraktion, Typsicherheit, Metaprogrammierung).
+  - [x] Teil 5 (Delegate `BookPredicate`, Commit `94257e4`).
+  - [ ] Teile 6 und 7 (Typsicherheit, Metaprogrammierung).
 - [ ] Zu jedem Kapitel Übungen und Lösungen in `learn-solution`; leere Dateien füllen. Stand: 19 Kapitel haben eine Übungssektion, 31 nicht. Offen: welche Kapitel Übungen brauchen (vor allem Referenz- und Fortgeschrittenenseiten).
 - [x] Quiz `nominal-types.toml` eingebunden. Fehlende Quizze ergänzen: offen.
 - [x] Tippfehler beheben (`runned`, `brnch`, `awnser`, `Exercices`, `deduces`). Behoben in `cbf8435`.

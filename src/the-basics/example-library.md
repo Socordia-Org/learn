@@ -197,6 +197,40 @@ func titleOf(repo: IBookRepository, id: i32) -> string {
 
 The program prints `Ueber die Freundschaft` for id 3 and `nicht gefunden` for id 9.
 
+## Part 5: filtering with a delegate
+
+A filter takes the rule as a parameter. The rule has a name, `BookPredicate`, which is a delegate with one `Book` and a
+`bool` result, see [Delegates and Lambdas](delegates-and-lambdas.md):
+
+```sc
+public delegate BookPredicate(book: Book) -> bool;
+```
+
+A function that matches the signature can be passed as the rule. `oldBook` is such a function:
+
+```sc
+public func oldBook(book: Book) -> bool {
+    return book.Year < 1900;
+}
+```
+
+`filter` keeps every book for which the rule returns `true`, and calls the rule like any function:
+
+```sc
+func filter(books: List<Book>, test: BookPredicate) -> List<Book> {
+    let result = List<Book>::new();
+    for book in books {
+        if test(book) {
+            result.Add(book);
+        }
+    }
+    return result;
+}
+```
+
+`main` passes `oldBook` to `filter` and prints the result. The rule is written as a named function, not as a lambda,
+because a lambda that calls a database search is not used in this part.
+
 ## Planned
 
 The next parts store the books in a database. The plan:
