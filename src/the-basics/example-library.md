@@ -385,6 +385,67 @@ func main() {
 
 The menu is not verified yet: the example has not been built with the released SDK. Its input handling is also
 simple, so a wrong number stops the program.
+## Part 10: a table of commands instead of an if chain
+
+Part 9 picks a command with a chain of `if` and `else if`. Every new command adds another branch, and the loop has to be
+read to find which text runs which code. A table fixes that: each command text is a key, and the value is the function
+that runs it. The value type is a delegate, `Action<IBookRepository>`, which takes the repository and returns nothing,
+see [Delegates and Lambdas](delegates-and-lambdas.md).
+
+A function is passed where an `Action` is expected, as `oldBook` is passed to `filter` in part 5:
+
+```sc
+let action: Action<IBookRepository> = listBooks;
+action(repo);
+```
+
+A dictionary maps each text to such a function. The type is `Dictionary<string, Action<IBookRepository>>`, see
+[Generics](../the-basics/data/generics.md):
+
+```sc
+func buildCommands() -> Dictionary<string, Action<IBookRepository>> {
+    let commands = Dictionary<string, Action<IBookRepository>>::new();
+    commands.Add("1", listBooks);
+    commands.Add("2", addFromInput);
+    commands.Add("3", removeFromInput);
+    commands.Add("4", findFromInput);
+    commands.Add("5", showOldBooks);
+    return commands;
+}
+```
+
+The loop looks the choice up instead of branching on it. The quit choice stays outside the table, because quitting has to
+end the loop and an `Action` cannot do that:
+
+```sc
+func runMenu(repo: IBookRepository) -> none {
+    let commands = buildCommands();
+    let mut running = true;
+    while running {
+        printMenu();
+        let choice = System.Console::ReadLine();
+        if choice == "0" {
+            running = false;
+        } else if commands.ContainsKey(choice) {
+            let command = commands[choice];
+            command(repo);
+        } else {
+            println("unknown choice: " + choice);
+        }
+    }
+}
+```
+
+Adding a command now means one line in `buildCommands` and one function. The loop does not change.
+
+The menu does not use a lookup for the quit choice, because it is the only choice that changes the loop. The other
+choices are the same functions as in part 9, so `listBooks` and `addFromInput` are not rewritten.
+
+The table is built once, before the loop starts. Its functions are stored as values, so a command can be added later
+without touching the loop.
+
+The table is not built with the released SDK yet. The `Action<...>` values and the dictionary indexer `commands[choice]`
+are not checked against the compiler, see the status above.
 ## Planned
 
 Removing a book by id in LiteDB is still open: the chapter does not show it yet, because the Delete call
