@@ -111,6 +111,10 @@ Bei jeder Änderung an einem Kapitel wird der Qdrant-Eintrag mit aktualisiert
 
 ## Phase 5: Didaktik
 
+**Entschieden:** Schema zuerst für die Grundlagen (Teil 1 und 2), danach prüfen. Beispielprojekt „Bibliotheksverwaltung“.
+Interna in ein eigenes Kapitel am Ende. Statuskasten am Seitenanfang. Lösungen nur für Übungen, die der Compiler
+kompiliert. Quizze für die Grundlagen-Kapitel.
+
 - [ ] Jede Seite folgt demselben Schema: Wozu, kleinstes Beispiel, Varianten, typische Fehler, Übung, Quiz.
 - [x] Beispiele vor Grammatik; EBNF wandert in die Referenz. Alle 25 Blöcke stehen in `src/reference/grammar.md`, die Kapitel verlinken darauf. Einige Sätze vor den Links sind noch nicht umgeschrieben.
 - [ ] Interna (Metadaten, `get_X`, CIL-Namen, Cilica) nach „Unter der Haube“.

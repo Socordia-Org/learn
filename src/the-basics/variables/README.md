@@ -4,7 +4,7 @@
 
 A variable can hold a value. Variables are by default immutable to prevent from changing the value. If you want to change the value later you can declare the variable as mutable with `mut`.
 
-The syntatic structure of a variable definition:
+The syntactic structure of a variable definition:
 
 The grammar is in the [grammar reference](../../reference/grammar.md).
 
@@ -52,6 +52,35 @@ _ = compute();
 ```
 
 The dropped result does not trigger an unused-value warning.
+
+## Typical errors
+
+Assigning to a variable that was declared without `mut` is the most common mistake. The compiler reports it with
+diagnostic SOC037:
+
+```sc
+func main() {
+    let count = 1;
+    count = 2; // error SOC037: 'count' is immutable; declare it with 'let mut' to assign it.
+}
+```
+
+Elements of an array follow the same rule. An array declared as `i32[]` is read-only, even when the variable is `let mut`:
+
+```sc
+func main() {
+    let primes : i32[] = [2, 3, 5];
+    primes[1] = 7; // error: Cannot assign to an element of an immutable array
+}
+```
+
+An unused variable is not an error, but the compiler warns about it with SOC005. Use `_` to drop a value on purpose.
+
+## Exercises
+
+1. Declare a variable `total` that holds the sum of `2` and `3`, and print it. Why does the program fail if you write
+   `total = 5;` afterwards without `mut`?
+2. Declare an array of three numbers that you can change, and set its middle element to `9`.
 
 ## Scope and cleanup
 
