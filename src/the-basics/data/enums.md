@@ -94,11 +94,11 @@ emits them as extension methods and properties of a generated holder class (for 
 
 Only functions and properties can be added to an enum or another type from a referenced assembly. A property has no
 backing field on the foreign type, so it needs its type and at least one accessor with a body (`get { ... }` or
-`set { ... }`). See [The implement construct](../../extended/oop/classes.md#the-implement-construct) for extension
+`set { ... }`). See [The implement construct](../../extended/oop/implement.md) for extension
 members on other types.
 
 A mixin can also add extension members to an enum, either with `enum Color includes SomeMixin` or with
-`implement Color includes SomeMixin`. See [Mixins](../../mixins.md#using-a-mixin) for the mixin syntax, target
+`implement Color includes SomeMixin`. See [Mixins](../../mixins/using.md) for the mixin syntax, target
 kinds and restrictions on enum targets.
 
 Exercises

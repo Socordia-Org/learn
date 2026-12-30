@@ -169,7 +169,7 @@ func square(n: i32) -> i32 {
 
 `memoize` supports a function with exactly one parameter and a result. Both types can be primitives such as `i32`,
 `string` or `bool`, or complex generic types such as `List<string>` or `Dictionary<string, i32>`; the cache is a
-`Dictionary<key, result>` built from them (see [Generics](../the-basics/data-1/generics.md)). The function must be pure,
+`Dictionary<key, result>` built from them (see [Generics](../the-basics/data/generics.md)). The function must be pure,
 meaning its result depends only on its argument, because the cache is not cleared.
 
 ```sc

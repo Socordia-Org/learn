@@ -83,16 +83,16 @@ Bei jeder Änderung an einem Kapitel wird der Qdrant-Eintrag mit aktualisiert
 | 8. Low-Level | Pointer, Memory Unions, Inline IL, Module Initializers |
 | 9. Referenz | Grammatik, Operator-Rangfolge, Diagnostics, Compiler, Unter der Haube |
 
-- [ ] **Funktionen aufteilen:** Funktionen und Parameter; Aufrufe (benannte Argumente, Caller-Information);
+- [x] **Funktionen aufteilen:** Funktionen und Parameter; Aufrufe (benannte Argumente, Caller-Information);
   Delegates und Lambdas; Expression Trees.
-- [ ] **Klassen aufteilen:** Klassen und Properties; Vererbung (`override`, `sealed`, `self`, `super`); Events;
+- [x] **Klassen aufteilen:** Klassen und Properties; Vererbung (`override`, `sealed`, `self`, `super`); Events;
   Extensions (`implement`); Indexer und verschachtelte Typen.
-- [ ] **Mixins aufteilen:** Benutzen; Definieren; `$`-Sprache; Regeln (`$rule`/`$code`); Standard-Mixins;
+- [x] **Mixins aufteilen:** Benutzen; Definieren; `$`-Sprache; Regeln (`$rule`/`$code`); Standard-Mixins;
   Referenz (Grammatik, Expansion, Diagnosen, Grenzen).
-- [ ] Ordner passend benennen (`data-1` ersetzen).
-- [ ] `SUMMARY.md` umstellen, Quiz-Pfade und Anker-Links anpassen.
-- [ ] Alte URLs mit `[output.html.redirect]` in `book.toml` weiterleiten.
-- [ ] `mdbook build` und Lychee ohne Fehler.
+- [x] Ordner passend benennen (`data-1` ersetzen).
+- [x] `SUMMARY.md` umstellen, Quiz-Pfade und Anker-Links anpassen.
+- [x] ~~Alte URLs mit `[output.html.redirect]` in `book.toml` weiterleiten.~~ Entfällt auf Wunsch.
+- [x] `mdbook build` ohne Fehler, Datei- und Anker-Links gegen den Build geprüft. Lychee noch nicht ausgeführt.
 
 ## Phase 4: Lücken schließen
 

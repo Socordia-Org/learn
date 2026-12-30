@@ -63,7 +63,7 @@ public interface IBox<T>
 
 A class implements it with concrete type arguments or its own (`public class TypedBox<T> : IBox<T>`), and `where`
 clauses constrain the parameters like on a class or struct. See
-[Generics](../../the-basics/data-1/generics.md#generic-interfaces) for examples.
+[Generics](../../the-basics/data/generics.md#generic-interfaces) for examples.
 
 An interface of the runtime can also have type arguments, such as `System.IEquatable<T>`. A type names the concrete
 interface after `:` and supplies a member with the substituted signature:
@@ -96,11 +96,11 @@ Type parameters can carry variance modifiers: `interface IProducer<out T>` is co
 `interface IConsumer<in T>` is contravariant. A covariant interface may be widened from a derived type argument to a
 base type argument (`IProducer<Dog>` to `IProducer<Animal>`), a contravariant interface the other way round. The
 modifier is only valid when the parameter is used in matching positions. See
-[Generics](../../the-basics/data-1/generics.md#variance) for examples and diagnostics.
+[Generics](../../the-basics/data/generics.md#variance) for examples and diagnostics.
 
 A generic type of the runtime can also be widened to one of its generic interfaces; `List<string>` is usable as
 `IEnumerable<string>` and, through covariance, as `IEnumerable<obj>`. See
-[Generics](../../the-basics/data-1/generics.md) for the full usage syntax and current limits.
+[Generics](../../the-basics/data/generics.md) for the full usage syntax and current limits.
 
 ## Exercices
 
