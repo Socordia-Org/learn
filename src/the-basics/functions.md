@@ -387,3 +387,53 @@ func returned() -> i32 {
 
 > **Status:** expression and block lambdas, shared closures, `static` lambdas, untyped parameters with a target type and
 > lambdas inside loops and nested lambdas are implemented.
+
+## Expression trees
+
+An expected `Expression<Func<...>>` receives the lambda as a tree of its body instead of a delegate. The tree describes
+the computation, and it runs only when the program compiles and calls it. This feature is experimental, so the project
+selects `experimental` as its language version:
+
+```sc
+import System.Linq.Expressions;
+
+func addsTwo() -> i32 {
+    let tree: Expression<Func<i32, i32>> = (n: i32) => n + 2;
+    let run = tree.Compile();
+    return run(5);
+}
+```
+
+`addsTwo()` returns `7`. Building the tree does not evaluate the body.
+
+A variable of the enclosing function is read through its box, so the tree sees its current value when it runs:
+
+```sc
+func readsCurrent() -> i32 {
+    let mut offset: i32 = 10;
+    let tree: Expression<Func<i32, i32>> = (n: i32) => n + offset;
+    offset = 20;
+    let run = tree.Compile();
+    return run(5);
+}
+```
+
+`readsCurrent()` returns `25`.
+
+The short form `Expression<T>` takes an ordinary expression of type `T` as the body of a parameterless lambda:
+
+```sc
+func shortForm() -> i32 {
+    let tree: Expression<i32> = 2 + 3;
+    let run = tree.Compile();
+    return run();
+}
+```
+
+`shortForm()` returns `5`.
+
+The tree supports parameters, captured variables, integer and `bool` literals, the operators `+`, `-`, `*` and `/`, the
+comparisons `==`, `!=`, `<`, `<=`, `>` and `>=`, and the unary minus `-x`. Block lambdas, `await` and calls are reported
+as errors at the expression. Calls in a tree and the interop with C# query providers are not available yet.
+
+Without `experimental`, the compiler reports `expression trees is experimental; select LangVersion 'experimental' to use it`.
