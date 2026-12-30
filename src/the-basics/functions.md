@@ -432,8 +432,49 @@ func shortForm() -> i32 {
 
 `shortForm()` returns `5`.
 
-The tree supports parameters, captured variables, integer and `bool` literals, the operators `+`, `-`, `*` and `/`, the
-comparisons `==`, `!=`, `<`, `<=`, `>` and `>=`, and the unary minus `-x`. Block lambdas, `await` and calls are reported
-as errors at the expression. Calls in a tree and the interop with C# query providers are not available yet.
+The short form also works as a parameter type and as a return type, and a .NET method with an `Expression<Func<T>>` parameter accepts it too. The argument is not evaluated at the call; the
+function receives its tree:
+
+```sc
+func describe(tree: Expression<i32>) -> string {
+    return tree.Body.ToString();
+}
+
+func example() -> string {
+    let input: i32 = 1;
+    return describe(input + 2);
+}
+```
+
+An overload that takes the value itself wins over one that takes a tree, so with `pick(value: i32)` and
+`pick(value: Expression<i32>)` the call `pick(1 + 1)` calls the first one. `pick(() => 1 + 1)` selects the tree.
+
+The tree supports the same code as an ordinary lambda for the following constructs:
+
+- Parameters, captured variables, literals and `none`.
+- Arithmetic, comparison, bit and logical operators, conversions with `as`, and `condition ? a : b`.
+- Field and property access, indexing and array literals.
+- Calls of functions, static and instance methods and delegates, and object creation with `Type::new(...)`.
+- Nested lambdas. A parameter of type `Expression<...>` receives a nested lambda as a quoted tree.
+- Block lambdas with variables, assignments, `if`, `while`, `do`, `for`, `break`, `continue`, `return` and `throw`.
+
+```sc
+func sumBelow(limit: i32) -> i32 {
+    let tree: Expression<Func<i32, i32>> = (n: i32) => {
+        let mut total: i32 = 0;
+        for x in 0..<n {
+            total += x;
+        }
+        return total;
+    };
+    let run = tree.Compile();
+    return run(limit);
+}
+```
+
+`sumBelow(5)` returns `10`.
+
+`await`, `try`, `match`, `raise`, generic method calls and extension method calls cannot be used in an expression tree
+and are reported at their position.
 
 Without `experimental`, the compiler reports `expression trees is experimental; select LangVersion 'experimental' to use it`.
