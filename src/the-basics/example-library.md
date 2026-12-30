@@ -43,9 +43,9 @@ func main() {
 
     for book in books {
         if book.Year < 1900 {
-            println("alt: " + book.Title);
+            println("old: " + book.Title);
         } else {
-            println("neu: " + book.Title);
+            println("new: " + book.Title);
         }
     }
 }
@@ -54,8 +54,8 @@ func main() {
 The output is:
 
 ```text
-neu: Dune
-alt: Emma
+new: Dune
+old: Emma
 ```
 
 The ids are assigned by hand. Taking the id from the list size with `books.Count + 1` fails with an internal compiler
@@ -150,7 +150,7 @@ func describe(kind: Genre) -> string {
     if kind == Genre::Essay {
         return "Essay";
     }
-    return "anderes Genre";
+    return "other genre";
 }
 ```
 
@@ -193,14 +193,14 @@ func titleOf(repo: IBookRepository, id: i32) -> string {
     if (found is Some<Book> book) {
         return book.Value.Title;
     }
-    return "nicht gefunden";
+    return "not found";
 }
 ```
 
 `book.Value` reads the value of the `Some` case. The `?` operator gives the value directly, but it throws an
 `InvalidOperationException` on `None`, so it is only safe after a check.
 
-The program prints `Ueber die Freundschaft` for id 3 and `nicht gefunden` for id 9.
+The program prints `On Friendship` for id 3 and `not found` for id 9.
 
 ## Part 5: filtering with a delegate
 
@@ -257,15 +257,15 @@ When a value violates the tag, the call throws an `ArgumentException`. The calle
 ```sc
 func tryBadId() -> none {
     try {
-        addBook(InMemoryBookRepository::new(), 0, "Null", 2000, Genre::Novel);
-        println("kein Fehler");
+        addBook(InMemoryBookRepository::new(), 0, "Zero", 2000, Genre::Novel);
+        println("no error");
     } catch (e: ArgumentException) {
-        println("abgelehnt: Id muss positiv sein");
+        println("rejected: id must be positive");
     }
 }
 ```
 
-The program prints `abgelehnt: Id muss positiv sein` for id 0.
+The program prints `rejected: id must be positive` for id 0.
 
 The tag is not a nominal type. A `positive i32` is still an `i32`, so `book.Id` takes it without a conversion. A nominal
 type for ids is not used here, because the released SDK does not build it.
@@ -292,7 +292,7 @@ func sameBook(a: Book, b: Book) -> bool {
 }
 ```
 
-The program prints `gleich: True` for two books with the same fields.
+The program prints `same: True` for two books with the same fields.
 
 ## Planned
 
