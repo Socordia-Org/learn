@@ -154,6 +154,49 @@ func describe(kind: Genre) -> string {
 }
 ```
 
+## Part 4: finding a book with Option
+
+A search may find nothing, so the repository returns an `Option<Book>` instead of a book. `Option` comes from
+`Socordia.Base.Values`, see [Option and Result](option-and-result.md):
+
+```sc
+import Socordia.Base.Values;
+
+public interface IBookRepository {
+    func Add(book: Book) -> none;
+    func All() -> List<Book>;
+    func Remove(id: i32) -> none;
+    func FindById(id: i32) -> Option<Book>;
+}
+```
+
+The in-memory class returns `Some` when it finds the book and `None` otherwise:
+
+```sc
+func FindById(id: i32) -> Option<Book> {
+    for book in books {
+        if book.Id == id {
+            return Option<Book>::Some(book);
+        }
+    }
+    return Option<Book>::None();
+}
+```
+
+The caller checks the option with `IsSome()` before it reads the value with `Unwrap()`:
+
+```sc
+func titleOf(repo: IBookRepository, id: i32) -> string {
+    let found = repo.FindById(id);
+    if found.IsSome() {
+        return found.Unwrap().Title;
+    }
+    return "nicht gefunden";
+}
+```
+
+The program prints `Ueber die Freundschaft` for id 3 and `nicht gefunden` for id 9.
+
 ## Planned
 
 The next parts store the books in a database. The plan:
