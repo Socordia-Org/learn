@@ -26,4 +26,9 @@ Fields whose names start with `__` are internal state rather than part of the pu
 generated field constructor, so callers do not pass them, and a type may declare only such fields. See
 [Constructors](../extended/oop/constructors.md) for how they interact with generated constructors.
 
+## Exercises
+
+1. Write a free function with no modifier and call it from `main`. Why does it work without `public`?
+2. Declare an `extern` function with a signature and no body. What error do you get when you add a body to it?
+
 {{#quiz ../../quizzes/accessibility.toml}}

@@ -152,8 +152,24 @@ let values: i64[] = [0, ..small, 3];
 Without a target type, the element type is inferred from all scalar and spread entries. When the entries do not have
 a common element type, write the array type explicitly; incompatible element types are reported as an error.
 
+## Typical errors
+
+An array declared as `i32[]` is read-only. Changing one of its elements fails with `Cannot assign to an element of an
+immutable array`, even when the variable itself is `let mut`. Declare it as `mut i32[]` to change its elements:
+
+```sc
+func main() {
+    let primes: i32[] = [2, 3, 5];
+    primes[0] = 1; // error: Cannot assign to an element of an immutable array
+}
+```
+
+Assigning an array to a variable of a single number type fails with `Type mismatch: declared 'i32' but value is
+'ImmutableArray`1'`. The array type has to match the declaration.
+
 ## Exercises
 
 1. Declare an array containing the first ten prime numbers and print it to the console.
+2. Declare a mutable array of three numbers and set its last element to `0`.
 
 {{#quiz ../../../quizzes/arrays.toml}}
