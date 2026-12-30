@@ -213,3 +213,14 @@ prompt.distractors = [
 ]
 answer.answer = "1, 2"
 context = "take while keeps the elements until the first one that fails the condition, here 3. The later 1 is dropped too."
+[[questions]]
+id = "queries-collect-dict"
+type = "MultipleChoice"
+prompt.prompt = "What does `collect dict (key, value)` end the query with?"
+prompt.distractors = [
+  "A `List<(TKey, TValue)>` of pairs.",
+  "An immutable array of the keys.",
+  "A `HashSet<T>` of the elements."
+]
+answer.answer = "A `Dictionary<TKey, TValue>`."
+context = "collect dict lowers to ToDictionary(keySelector, valueSelector), where the tuple gives the key first and the value second. Two elements with the same key throw."
