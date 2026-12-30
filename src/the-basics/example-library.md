@@ -183,22 +183,22 @@ func FindById(id: i32) -> Option<Book> {
 }
 ```
 
-The caller checks the option with `IsSome()`. Inside the check, the `?` operator takes the value out of the option, in place
-of `Unwrap()`:
+The caller tests the option with `is` and binds the value in the same condition. `is` checks the case `Some<Book>` and gives
+the value the name `book`, so no separate `IsSome()` and `Unwrap()` are needed. See
+[Pattern Matching](pattern-matching.md#testing-with-is):
 
 ```sc
 func titleOf(repo: IBookRepository, id: i32) -> string {
     let found = repo.FindById(id);
-    if found.IsSome() {
-        let book = found?;
-        return book.Title;
+    if (found is Some<Book> book) {
+        return book.Value.Title;
     }
     return "nicht gefunden";
 }
 ```
 
-The `?` operator throws an `InvalidOperationException` when the option is `None`. The `IsSome()` check keeps that case out
-of the call.
+`book.Value` reads the value of the `Some` case. The `?` operator gives the value directly, but it throws an
+`InvalidOperationException` on `None`, so it is only safe after a check.
 
 The program prints `Ueber die Freundschaft` for id 3 and `nicht gefunden` for id 9.
 
