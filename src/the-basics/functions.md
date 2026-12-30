@@ -260,3 +260,30 @@ func main() {
 
 An `out` argument has to be a variable, not an arbitrary expression. Out parameters work on free functions, members and
 interface members. Iterator and async-iterator functions cannot have one; see [Iterators](iterators.md#limits).
+
+## Typical errors
+
+A call has to pass every argument the function declares. The compiler reports a missing argument with SOC041:
+
+```sc
+func add(a: i32, b: i32) -> i32 {
+    return a + b;
+}
+
+func main() {
+    let s = add(1); // error SOC041: 'add' takes 2 argument(s) but 1 were given.
+}
+```
+
+The argument has to match the parameter type. A `string` passed to an `i32` parameter gives
+`No matching overload of 'double' for the given argument types`.
+
+A function without a return type returns nothing. Assigning its result to a variable with a type gives
+`Type mismatch: declared 'string' but value is 'Void'`. Declare a return type if the function should return a value.
+
+An unknown function name gives `Function missing not found`. Check the spelling and the imports.
+
+## Exercises
+
+1. Write a function `area` that takes a width and a height and returns their product.
+2. Write a function `greet` that takes a name with a default of `"guest"` and prints it. Call it once without an argument.
