@@ -20,7 +20,9 @@ func main() {
     print(toMinutes(duration)); // convert the duration to minutes and print with the unit type 
 }
 
-func toMinutes(value: unit seconds) -> unit minutes => value / 60;
+func toMinutes(value: unit seconds) -> unit minutes {
+    return value / 60;
+}
 ```
 
 ### Unit groups
@@ -40,7 +42,7 @@ func weigh() -> unit mass { let two: unit mass = 2<kg>; return two; }
 ```
 
 The group name is not a type of its own: a `unit mass` value is a `kg` value, so it converts like any other unit. A group
-whose list is followed by `prefixed` also allows a prefix on its members (see above). The group name works in every
+whose list is followed by `prefixed` also allows a prefix on its members (see [Prefix units](#prefix-units)). The group name works in every
 module that imports the one that declares the group, so `unit mass` is usable in a program that only references the library.
 
 Units are always written after `unit`. A plain name in a type position only names a .NET type, so `A` or `B`, which are
@@ -60,7 +62,7 @@ rules for seconds {
 
 Each rule is a function. Its parameter is the source unit and its return type is the target unit. `to` and `from` only describe the direction. The `from` rule is optional: without it, there is no conversion back.
 
-> **Status:** This syntax is a draft and not implemented yet.
+`to` converts from the unit of the rule to the other one, and `from` converts back. Without a `from` rule, there is no conversion back.
 
 ### Composite units
 

@@ -1,13 +1,4 @@
 # Inline IL
 
-You can provide directly IL code by using the `inline` block. 
-
-```sc
-static func main'()
-{
-    inline
-    {
-    	
-    }
-}
-```
+> **Status:** not supported yet. The compiler rejects an `inline` block, so the example that was on this page does not
+> compile. This page will describe the syntax once it is implemented.

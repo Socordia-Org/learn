@@ -85,6 +85,8 @@ implement Bits
 A compound assignment such as `p += q` calls the overloaded `add_assign` of the type when it declares one; `-=`, `*=`
 and `/=` use `sub_assign`, `mul_assign` and `div_assign`.
 
+Conversions are declared with `implicit` and `explicit`, as described in [Casting](../the-basics/data-1/casting.md#custom-conversions).
+
 ## Comparing floating-point values with `~==`
 
 Floating-point values rarely compare equal after arithmetic, so `0.1 + 0.2 == 0.3` is `false`. The `~==` operator

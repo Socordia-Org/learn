@@ -36,7 +36,7 @@ func greet(name: string) {
 greet("Bob");
 ```
 
-To give a return type, you put `->` before the type. If you don't provide a return type it will be automaticly deduces. If the function has multiple return statements in branches the compiler tries to find the nearest common type except for System.ValueType and System.Object.
+To give a return type, you put `->` before the type. A function without a return type returns nothing, so a `return` with a value needs a declared type.
 
 ```sc
 func getMyLovedNumber() -> i32 {
@@ -46,26 +46,30 @@ func getMyLovedNumber() -> i32 {
 let lovedNumber = getMyLovedNumber(); // this will be 2
 ```
 
-You can also use a shorthand syntax to define a function that directly return its body:
+You can also use a shorthand syntax to define a function that directly returns its body. The `:` gives the return type:
 
 ```sc
-func awnser() => 42;
+func answer(): i32 -> 42;
 ```
 
-This sample declares a discriminated union and automaticly deduces the type for the function `deducingTest`. The return type will be deduces to `Expr`.
+A union declares a type that holds one of several classes. Here the return type `Expr` is the union, and each branch returns one of its classes:
 
 ```sc
-type Expr = | Literal()
-            | Unary();
+class Literal {}
+class Unary {}
 
-func deducingTest() {
-    if true {
+union Expr(Literal, Unary);
+
+func create(nested: bool) -> Expr {
+    if nested {
         return Unary::new();
     }
-    
+
     return Literal::new();
 }
 ```
+
+The union is explained in [Unions](../extended/unions.md).
 
 For default values, just define them in the head of the function like so:
 

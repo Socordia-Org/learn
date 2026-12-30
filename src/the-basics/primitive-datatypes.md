@@ -12,7 +12,7 @@
 | 1024us        | u16      | unsigned 16-bit (short) integer             | `us`        |
 | 10241024u     | u32      | unsigned 32-bit integer                     | `u` or `ui` |
 | 10002222ul    | u64      | unsigned 64-bit (long) integer              | `ul`        |
-| 255b          | i8       | signed 8-bit integer                        | `b`         |
+| 127b          | i8       | signed 8-bit integer (-128 to 127)          | `b`         |
 | -1024s        | i16      | signed 16-bit (short) integer               | `s`         |
 | 10241024      | i32      | signed 32-bit integer                       |             |
 | -10002222L    | i64      | signed 64-bit (long) integer                | `l`         |

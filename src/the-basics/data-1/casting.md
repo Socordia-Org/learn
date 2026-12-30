@@ -44,7 +44,7 @@ The conversion happens at every place a value is stored, and at every operator t
 ```scs
 public class Counter
 {
-    let Count: i64;
+    let mut Count: i64;
 }
 
 func twice(value: i64) -> i64
@@ -210,8 +210,35 @@ func boxed(value: Point) -> obj
 - **`char`.** It is not one of the numeric types, so it is not converted anywhere.
 - **A number and a unit.** A `f64` does not become a unit of measure type on its own; a unit literal such as `12<km/h>`
   or a conversion rule between two units is needed instead.
-- **A custom implicit operator.** Declaring an `implicit` operator on a type is not read by the compiler yet, so a
-  user-defined implicit conversion does not run.
+
+## Custom conversions
+
+A type declares its own conversions with `operator func implicit` and `operator func explicit`. An `implicit` conversion
+runs wherever a value of the source type is stored in a place of the target type, so `let w: Wrap = 2.5;` calls it. An
+`explicit` conversion runs only with `as`, so the same assignment is a type mismatch:
+
+```scs
+public struct Wrap
+{
+    let V: f64;
+}
+
+implement Wrap
+{
+    operator func implicit(v: f64) -> Wrap
+    {
+        return Wrap::new(v);
+    }
+}
+
+func wrapped() -> f64
+{
+    let w: Wrap = 2.5; // the implicit operator runs
+    return w.V;
+}
+```
+
+The conversion operators are described in [Operator Overloading](../../extended/operator-overloading.md#conversions).
 
 ## Known limitations
 

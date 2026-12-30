@@ -14,7 +14,7 @@ The structure of a variable of array type:
 Simple Example:
 
 ```sc
-let primes : i32[] = [2, 3, 5, 8, 11, 13];
+let primes : i32[] = [2, 3, 5, 7, 11, 13];
 ```
 
 An array type without `mut` is an immutable array. Its items cannot be changed, so `i32[]` is the type of a value that is

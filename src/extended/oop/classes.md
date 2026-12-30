@@ -52,7 +52,7 @@ A property carries the type of its value and one or two accessors. The getter re
 
 ```sc
 public class Box {
-    let Raw: i32;
+    let mut Raw: i32;
 }
 
 implement Box {
@@ -264,7 +264,7 @@ when a parameter hides its name, or to pass or return the instance itself:
 
 ```sc
 public class Account {
-    let Value: i32;
+    let mut Value: i32;
 }
 
 implement Account {
@@ -292,7 +292,7 @@ C#'s `base`:
 
 ```sc
 public class Counter {
-    let Value: i32;
+    let mut Value: i32;
 }
 
 implement Counter {
@@ -495,6 +495,6 @@ class Person includes Mirror {
 1. What is the difference between a class and a struct?
 2. Create a class hierarchie for any car brand you know. With the property `color` and one virtual function `GetDescription`.
 3. Create some instances of your classes and call the `GetDescription` member function. Does this print what you expect?
-4. Rewrite the class hierarchie from the sample above with [Discrimated Unions](../unions.md)
+4. Rewrite the class hierarchie from the sample above with [Unions](../unions.md)
 
 {{#quiz ../../../quizzes/classes.toml}}
