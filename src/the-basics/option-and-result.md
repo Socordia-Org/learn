@@ -82,6 +82,30 @@ func doubledNumber(text: string) -> Result<i32, string> {
 }
 ```
 
+## Using an option or a result as a condition
+
+An `Option<T>` converts implicitly to `bool`: it is `true` when a value is present. A `Result<T, E>` is `true` when it is
+a success. So an `if` can test the value directly, without `IsSome()` or `IsSuccess()`:
+
+```sc
+let x = Option<i32>::Some(12);
+if x {
+    println("has value");
+}
+```
+
+The same holds for a result:
+
+```sc
+let ok = Result<i32, string>::Ok(3);
+if ok {
+    println("success");
+}
+```
+
+The conversion is only used by `if`. A `while` or `do` condition still needs a real `bool`, so write `IsSome()` or
+`IsSuccess()` there. The conversion is implicit, so a bool written in the same place works as before.
+
 ## Option, Result, none and exceptions
 
 | Situation | Use |
