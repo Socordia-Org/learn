@@ -1,5 +1,8 @@
 # Expression trees
 
+> **Status: experimental.** The compiler reports expression trees as experimental and needs the language version
+> `experimental`. The details can change before the feature is stable. See the [proposals](https://github.com/Socordia-Org/Proposals)
+> for what is planned.
 
 An expected `Expression<Func<...>>` receives the lambda as a tree of its body instead of a delegate. The tree describes
 the computation, and it runs only when the program compiles and calls it. This feature is experimental, so the project

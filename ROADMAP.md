@@ -118,7 +118,7 @@ kompiliert. Quizze für die Grundlagen-Kapitel.
 - [ ] Jede Seite folgt demselben Schema: Wozu, kleinstes Beispiel, Varianten, typische Fehler, Übung, Quiz.
 - [x] Beispiele vor Grammatik; EBNF wandert in die Referenz. Alle 25 Blöcke stehen in `src/reference/grammar.md`, die Kapitel verlinken darauf. Einige Sätze vor den Links sind noch nicht umgeschrieben.
 - [ ] Interna (Metadaten, `get_X`, CIL-Namen, Cilica) nach „Unter der Haube“.
-- [ ] Status einheitlich kennzeichnen: stabil, experimentell, geplant. Geplantes gehört in die Proposals.
+- [ ] Status einheitlich kennzeichnen: stabil, experimentell, geplant. Geplantes gehört in die Proposals. Begonnen: Statuskasten auf der Seite Expression trees (experimentell, aus `LanguageFeatures`). Die übrigen Seiten mit Status-Hinweis folgen.
 - [ ] Durchgehendes Beispielprojekt „Bibliotheksverwaltung“, das von Teil 2 bis 7 wächst.
 - [ ] Zu jedem Kapitel Übungen und Lösungen in `learn-solution`; leere Dateien füllen.
 - [x] Quiz `nominal-types.toml` eingebunden. Fehlende Quizze ergänzen: offen.
