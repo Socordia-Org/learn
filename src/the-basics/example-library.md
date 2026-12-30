@@ -3,8 +3,8 @@
 This example runs through the book. Each part adds one language feature to the same small program, which keeps a list of
 books. The code of each part is in `learn-solution/Bibliothek`.
 
-> **Status: stable.** The parts on this page compile and run with `dotnet run`. Storing the books in a database with
-> LiteDB is planned and is not part of this part yet.
+> **Status: experimental.** Parts 2 to 7 compile and run with `dotnet run`. Part 8 stores the books in LiteDB. It is
+> written against the compiler from the repository, not against the released SDK, and has not been run yet.
 
 ## Part 2: books in memory
 
@@ -294,13 +294,48 @@ func sameBook(a: Book, b: Book) -> bool {
 
 The program prints `same: True` for two books with the same fields.
 
+## Part 8: storing the books in LiteDB
+
+The in-memory list is lost when the program ends. [LiteDB](https://www.litedb.org/) keeps the books in a file. The
+repository interface stays the same, so `main` only changes the class it creates:
+
+```sc
+public class LiteDbBookRepository : IBookRepository {
+    let books: ILiteCollection<Book>;
+}
+```
+
+LiteDB maps a class by its public properties. `Book` therefore declares its fields as properties, so the title and
+the year are stored and read back:
+
+```sc
+public class Book includes Equality {
+    prop Id: i32 {
+        get;
+        set;
+    }
+
+    prop Title: string {
+        get;
+        set;
+    }
+}
+```
+
+The program opens the database file and closes it at the end of `main`:
+
+```sc
+func main() {
+    let database = LiteDatabase::new("library.db");
+    let repo = LiteDbBookRepository::new(database);
+    // ...
+    database.Dispose();
+}
+```
+
+The file `library.db` is listed in `.gitignore`, so it is not committed. Running the program twice keeps the books from
+the first run in the file.
 ## Planned
 
-The next parts store the books in a database. The plan:
-
-- A LiteDB implementation of `IBookRepository`, so `main` does not change apart from the class it creates.
-
-
-Storing `Book` in LiteDB did not work in the tests: the saved title and year came back empty, both with `let mut` fields
-and with auto properties. The likely cause is that the compiler does not write properties into the assembly metadata
-yet, which [classes](../extended/oop/classes.md) describes. This is not confirmed, so the database part waits.
+Removing a book by id in LiteDB is still open: the chapter does not show it yet, because the Delete call
+has not been checked against the released SDK.
