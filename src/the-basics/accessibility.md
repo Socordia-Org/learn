@@ -15,6 +15,29 @@ Socordia can protect code elements from external access. The keywords controllin
 
 If no modifier is specified the default is public. Free functions are static and public by default.
 
+## Private members
+
+The owner of a `private` member is its type. The class body and every `implement` block of the type in the same assembly
+can use the member, including the lambdas written there. Any other use is the compiler error SOC039, also from a free
+function in the same file and from a subclass:
+
+```sc
+public class Vault {
+    private let Secret: i32;
+    constructor(s: i32) { Secret = s; }
+}
+
+implement Vault {
+    public func Matches(other: Vault) -> bool { return other.Secret == Secret; }
+}
+
+func main() {
+    let v = Vault::new(5);
+    println(v.Secret); // error SOC039: 'Secret' is private to 'Vault' and cannot be used from here.
+}
+```
+
+Another assembly can use neither `private` nor `internal` members.
 ## Extern functions
 
 An `extern` function declares a function that is implemented outside the compiled assembly. It has no body and its
