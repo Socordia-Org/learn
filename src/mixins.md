@@ -802,8 +802,8 @@ A mixin declares a property the way a type does. `Aggregates` brings `IsZero`, s
 
 ```sc
 public class Counter includes Aggregates {
-    let A: i32;
-    let B: i32;
+    let mut A: i32;
+    let mut B: i32;
 }
 
 func isEmpty(counter: Counter) -> bool {
@@ -899,8 +899,8 @@ for a call through `object`, and the box still reaches the member of the type th
 
 ```sc
 public struct Point includes Serialize, Deserialize {
-    let X: i32;
-    let Y: i32;
+    let mut X: i32;
+    let mut Y: i32;
 }
 
 func roundTrip(p: Point) -> string {
@@ -942,8 +942,8 @@ is not covered — the text of a field is an expression, so it cannot be walked 
 
 ```sc
 public class Person includes Record {
-    let Name: string;
-    let Age: i32;
+    let mut Name: string;
+    let mut Age: i32;
 }
 ```
 
@@ -976,8 +976,8 @@ once `Freeze()` has been called.
 
 ```sc
 public struct Point includes Packable {
-    let X: i32;
-    let Y: i32;
+    let mut X: i32;
+    let mut Y: i32;
 }
 
 func roundTrip(p: Point) -> i32 {
@@ -998,13 +998,13 @@ where it ends:
 
 ```sc
 public struct Size includes Packable {
-    let Width: i32;
-    let Height: i32;
+    let mut Width: i32;
+    let mut Height: i32;
 }
 
 public struct Box includes Packable {
-    let Name: string;
-    let Dim: Size;
+    let mut Name: string;
+    let mut Dim: Size;
 }
 
 func roundTrip(box: Box) -> i32 {

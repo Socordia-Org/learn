@@ -1,6 +1,6 @@
 # Conditional Flow
 
-What would a program be without any decisions? Really boring. There are two kinds of conditional statements available in Socordia, `if` and `switch`. But what is a condition and conditional control flow? Let's figure it out.
+What would a program be without any decisions? Really boring. Socordia has the `if` statement for choosing between code paths, and the [`match` expression](../extended/conditional.md#match) for choosing by the value of a subject. But what is a condition and conditional control flow? Let's figure it out.
 
 ## Conditions
 

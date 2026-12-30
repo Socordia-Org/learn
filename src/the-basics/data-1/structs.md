@@ -61,7 +61,7 @@ class:
 
 ```sc
 public struct Counter {
-    let N: i32;
+    let mut N: i32;
 }
 
 implement Counter {

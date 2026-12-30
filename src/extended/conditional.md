@@ -1,64 +1,111 @@
 # Conditional
 
-### Switch Statements
+This page covers the two ways to choose between code paths: the `if` statement and the `match` expression. The
+ternary `? :` gives a value in a single line.
 
-Our Switch Statements got a lot of rework from normal switch statements you see in other languages. Normal features from the switch statement behave as expected
+## If-Statements
 
-```sc
-switch element {
-    case value: { print("its the value"); break; }
-    default: print("its not the value :c");
-}
+```ebnf
+<if_statement> ::= "if" <condition> "{" <trueBody> "}" ("else" "{" <falseBody> "}")?
 ```
 
-The example is great for one of our new features. Do you see how annoying it is that we had to use curly braces just because we need a break? For these things, we can just type break before our case like so
-
 ```sc
-switch element {
-    break case value: print("its the value");
-    default: print("its not the value :c");
-}
-```
+func main() {
+    let isHappy = true;
 
-But look! What if we want an `if` clause after the first `case` so that it only gets executed when the first `case` failed and couldn't break. Yeah, _normally_ we would end the `switch`, then make the `if` statement and then put the `default` code in the `else` branch. But doesn't that sound complicated? Yes, cause it is! In Socordia, you can just put `if` statements into a `switch` statement and also break in them like so
-
-```sc
-switch element {
-    break case value: print("its the value");
-    break if myFunction(element): print("my function likes it :D");
-    default: print("its not the value :c");
-}
-```
-
-Ok, but we got even more to show you. For example, you can check **two values** in one `case` by just typing
-
-```sc
-switch element {
-    break case value: print("its the value");
-    break if myFunction(element): print("my function likes it :D");
-    break case value1 || value2: print("its one of those values");
-    default: print("its not the value :c");
-}
-```
-
-But what's when you want to check a method of the element? And the element changes? For example `switch (getRandomUUID()) { /*...*/ }` Of course we have a solution for that! The `when` keyword
-
-```sc
-switch element {
-    break case value: print("its the value");
-    break if myFunction(element): print("my function likes it :D");
-    break case value1 || value2: print("its one of those values");
-    when >= 17: {
-        print("element is greater or equal to 17.");
-        break;
+    if isHappy {
+        print("You are happy.");
     }
-    break when isCool(): print("converts to if element.isCool()");
-    default: print("its not the value :c");
+    else {
+        print("You are not happy");
+    }
 }
 ```
 
-### Exercices
+Exactly one of the two bodies runs.
 
-1. Why you would use an switch-statement instead of an if-statement?
+## Ternary expression
+
+A conditional expression chooses between two values with `? :`:
+
+```sc
+func label(count: i32) -> string {
+    return count > 0 ? "positive" : "not positive";
+}
+```
+
+Nested ternaries are right-associative, so `x < 0 ? -1 : x == 0 ? 0 : 1` reads `x < 0 ? -1 : (x == 0 ? 0 : 1)`.
+
+## Match
+
+`match` chooses a branch by the value of its subject. Each arm has a pattern and a value. The `_` arm matches everything
+that no other arm matched:
+
+```sc
+public func describe(value: i32) -> string {
+    let text = match value {
+        0 => "zero",
+        1..10 => "small",
+        _ => "other",
+    };
+    return text;
+}
+```
+
+A pattern can be a constant, a range (`1..10`), a tuple, a property pattern, or a type pattern for a union.
+
+`match` can also be a statement. Its arms are written with `case`, and `default` is the fallback:
+
+```sc
+public func classify(value: i32) -> i32 {
+    match (value) {
+        case 0:
+            return 10;
+        case 1..10:
+            return 20;
+        default:
+            return 30;
+    }
+}
+```
+
+### Guards
+
+An arm can carry a `when` condition. The arm only matches when the pattern fits and the condition is `true`. If the
+condition is `false`, the next arm is tried:
+
+```sc
+public func guard(v: i32) -> i32 {
+    let r = match v {
+        _ when v > 10 => 1,
+        _ => 2,
+    };
+    return r;
+}
+```
+
+### Exhaustiveness
+
+A `match` that has to produce a value must cover every case. For `bool` that means `true` and `false`, for an enum every
+member, and for a union every variant. Without a `default` or `_` arm the compiler reports the missing values:
+
+```sc
+public enum Color { Red, Green, Blue }
+
+public func paint(c: Color) -> i32 {
+    let r = match c {
+        Color::Red => 1,
+        Color::Green => 2,
+        Color::Blue => 3,
+    };
+    return r;
+}
+```
+
+If `Blue` is left out, the compiler reports `missing values: Blue`.
+
+## Exercices
+
+1. Why would you use a `match` instead of an `if` statement with several `else` branches?
 
 {{#quiz ../../quizzes/conditional.toml}}

@@ -7,7 +7,7 @@ Bei jeder Änderung an einem Kapitel wird der Qdrant-Eintrag mit aktualisiert
 
 ## Phase 1: Fehler beheben
 
-- [ ] **Alte Union-Syntax ersetzen** (`src/the-basics/functions.md`, `type Expr = | Literal() | Unary();`).
+- [x] **Alte Union-Syntax ersetzen** (`src/the-basics/functions.md`, `type Expr = | Literal() | Unary();`).
   Neue Fassung, mit dem Compiler geprüft:
 
   ```sc
@@ -27,30 +27,30 @@ Bei jeder Änderung an einem Kapitel wird der Qdrant-Eintrag mit aktualisiert
 
   Der Rückgabetyp muss dastehen, siehe [Offene Punkte im Compiler](#offene-punkte-im-compiler).
   Den Satz zur Typableitung an dieser Stelle entfernen.
-- [ ] In `src/extended/oop/classes.md` die Übung „Discrimated Unions“ in „Unions“ umformulieren.
-- [ ] **`queries.md` reparieren.** Commit `c6f98d7` hat Bindestriche entfernt: `->` in den Signaturen, die
+- [x] In `src/extended/oop/classes.md` die Übung „Discrimated Unions“ in „Unions“ umformulieren.
+- [x] **`queries.md` reparieren.** Commit `c6f98d7` hat Bindestriche entfernt: `->` in den Signaturen, die
   Listenpunkte der Klauseln und Wörter wie `zero-based`. Mit `c6f98d7~1` vergleichen und nur die Zeichen
   zurückholen, die neuen Klauseln bleiben. `quizzes/queries.toml` aus demselben Commit mit prüfen.
-- [ ] **Widerspruch in `system-macros.md` auflösen.** Richtig ist: Das SDK referenziert `Socordia.Base` in jedem
+- [x] **Widerspruch in `system-macros.md` auflösen.** Richtig ist: Das SDK referenziert `Socordia.Base` in jedem
   Projekt automatisch, die System-Makros sind dort ohne Deklaration verfügbar. Nur beim direkten Aufruf des
   Compilers braucht es `--reference Socordia.Base.dll`. Den letzten Absatz entsprechend ersetzen und mit einem
   echten SDK-Projekt nachprüfen.
-- [ ] **Widerspruch bei `implicit` auflösen.** `operator func implicit` kompiliert bei Zuweisung und Argument,
+- [x] **Widerspruch bei `implicit` auflösen.** `operator func implicit` kompiliert bei Zuweisung und Argument,
   `casting.md` ist also veraltet.
   - Den Punkt „A custom implicit operator“ unter „What is not converted“ streichen.
   - In `casting.md` einen Abschnitt „Eigene Konvertierungen“ mit `implicit` und `explicit` anlegen.
   - Die Erklärung steht nur dort, `operator-overloading.md` verlinkt darauf.
   - Vorher Laufzeitverhalten und `explicit` mit `as` testen. Dabei auch die Aussage prüfen, dass es keine
     Verengung von Zahlen gibt.
-- [ ] **`rules for` aktualisieren** (`unit-types.md`): Hinweis „draft and not implemented“ entfernen, Beispiel
+- [x] **`rules for` aktualisieren** (`unit-types.md`): Hinweis „draft and not implemented“ entfernen, Beispiel
   ausführen und `to`/`from` beschreiben. Auch den Verweis „see above“ beim Präfix korrigieren (steht weiter unten).
-- [ ] `conditional.md`: `switch` wird nicht geparst. Seite durch `match` ersetzen (Phase 4).
-- [ ] `func awnser() => 42;` in `functions.md` auf die unterstützte Form `func answer(): i32 -> 42;` ändern und
+- [x] `conditional.md`: `switch` wird nicht geparst. Seite durch `match` ersetzt, Quiz angepasst, Token aus dem Compiler entfernt.
+- [x] `func awnser() => 42;` in `functions.md` auf die unterstützte Form `func answer(): i32 -> 42;` ändern und
   die Grammatik anpassen.
-- [ ] `unit-types.md`: `toMinutes(...) => value / 60` kompiliert nicht.
-- [ ] `primitive-datatypes.md`: Beispiel `255b` durch `127b` ersetzen und eine Spalte „Wertebereich“ ergänzen.
-- [ ] `inline-il.md`: Beispiel kompiliert nicht. Syntax klären, sonst Seite entfernen.
-- [ ] `arrays.md`: `8` aus der Primzahlliste entfernen.
+- [x] `unit-types.md`: `toMinutes(...) => value / 60` kompiliert nicht.
+- [x] `primitive-datatypes.md`: Beispiel `255b` durch `127b` ersetzen und eine Spalte „Wertebereich“ ergänzen.
+- [x] `inline-il.md`: Beispiel kompiliert nicht. Syntax klären, sonst Seite entfernen.
+- [x] `arrays.md`: `8` aus der Primzahlliste entfernen.
 
 ## Phase 2: Beispiele absichern
 
@@ -59,6 +59,15 @@ Bei jeder Änderung an einem Kapitel wird der Qdrant-Eintrag mit aktualisiert
   - Prüfen, ob `scripts/mdbook-textmate.mjs` solche Zusätze am Codeblock verträgt.
   - Festlegen, woher die CI den Compiler bekommt (SDK-Paket oder Build aus dem Socordia-Repository).
 - [ ] Ein Label für Codeblöcke verwenden (`sc`).
+
+**Stand (30.12.2026):**
+
+- Entschieden: Der Compiler wird aus dem Socordia-Repository gebaut, nicht aus dem Paket. Das Paket `Socordia.Sdk` 0.3.2 enthält `SocordiaC.dll` ohne `runtimeconfig.json` und startet deshalb nicht.
+- Entschieden: Die 121 nicht kompilierenden Blöcke werden korrigiert, nicht markiert.
+- Gemessen mit dem Repo-Compiler und `Socordia.Base` als Referenz: 274 `sc`/`scs`-Blöcke, davon 160 kompilieren, 114 nicht.
+- Korrigiert: Zwölf Blöcke hatten Felder ohne `mut`, die im Konstruktor zugewiesen werden. Sie stehen jetzt mit `let mut`. Keine Regression, 153 vorher, 160 jetzt.
+- Offen: Die 114 Blöcke. Die größten Gruppen: 36 „Type not found“ (Platzhalter wie `NoTypeName`, fehlende Imports), 6 `for`-Fehler, 3 Iterator- und 3 Async-Rückgabetypen, die der Compiler ablehnt.
+- Offen: Die CI-Prüfung selbst ist noch nicht gebaut.
 
 ## Phase 3: Neue Reihenfolge und Aufteilung
 

@@ -89,7 +89,7 @@ import System.Collections.Generic;
 
 class Counter
 {
-    let Value: i32;
+    let mut Value: i32;
 }
 
 implement Counter

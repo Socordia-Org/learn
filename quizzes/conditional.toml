@@ -1,11 +1,11 @@
 [[questions]]
-id = "conditional-switch"
+id = "conditional-match"
 type = "MultipleChoice"
-prompt.prompt = "Why might you use a switch statement instead of a chain of if statements?"
+prompt.prompt = "Why might you use a `match` instead of a chain of `if` statements?"
 prompt.distractors = [
-  "A switch can only test boolean values.",
-  "A switch always evaluates every branch.",
-  "A switch is required whenever a condition uses a variable."
+  "A `match` can only test boolean values.",
+  "A `match` always evaluates every arm.",
+  "A `match` is required whenever a condition uses a variable."
 ]
-answer.answer = "It can group multiple cases for the same value in one construct."
-context = "A switch groups cases, conditions and a default branch around the switched value."
+answer.answer = "It checks one subject against several patterns in one construct, and the compiler reports when a case is missing."
+context = "A match chooses the first arm whose pattern fits the subject. For a bool, enum or union the compiler checks that every case is covered."

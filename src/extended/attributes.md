@@ -32,7 +32,7 @@ class Early
 @AttributeUsage(AttributeTargets::Class)
 class MarkedAttribute : Attribute
 {
-    let Message: string;
+    let mut Message: string;
 
     func new(message: string) {
         self.Message = message;
