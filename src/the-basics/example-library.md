@@ -3,8 +3,9 @@
 This example runs through the book. Each part adds one language feature to the same small program, which keeps a list of
 books. The code of each part is in `learn-solution/Bibliothek`.
 
-> **Status: experimental.** Parts 2 to 7 compile and run with `dotnet run`. Part 8 stores the books in LiteDB. It is
-> written against the compiler from the repository, not against the released SDK, and has not been run yet.
+> **Status: experimental.** Parts 2 to 7 compile and run with `dotnet run`. Part 8 is written, but saving the books in
+> LiteDB does not work yet: the title and year come back empty, because the compiler does not emit the properties of
+> Book as metadata that LiteDB reads.
 
 ## Part 2: books in memory
 
