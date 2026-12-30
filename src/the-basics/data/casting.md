@@ -249,3 +249,8 @@ The conversion operators are described in [Operator Overloading](../../extended/
   is an error with no way around it yet.
 
 {{#quiz ../../../quizzes/casting.toml}}
+
+## Exercises
+
+1. Write a function that declares a variable i64 with the value 3 and returns it. Explain why the i32 literal is accepted.
+2. Assign an i64 variable to an i32 declaration. Which error does the compiler report and why?

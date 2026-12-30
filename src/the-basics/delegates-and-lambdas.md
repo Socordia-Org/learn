@@ -121,3 +121,8 @@ func returned() -> i32 {
 
 > **Status: stable.** Expression and block lambdas, shared closures, `static` lambdas, untyped parameters with a target type and
 > lambdas inside loops and nested lambdas are implemented.
+
+## Exercises
+
+1. Declare a delegate Transform that takes an i32 and returns an i32, and a function 	riple that matches it.
+2. Write pplyTo, which takes a Transform and a value, and call it with 	riple and 4. Which value does it return?
