@@ -477,4 +477,4 @@ func sumBelow(limit: i32) -> i32 {
 `await`, `try`, `match`, `raise`, generic method calls and extension method calls cannot be used in an expression tree
 and are reported at their position.
 
-Without `experimental`, the compiler reports `expression trees is experimental; select LangVersion 'experimental' to use it`.
+Lambdas as trees are experimental: without `experimental`, the compiler reports `expression trees is experimental; select LangVersion 'experimental' to use it`. The short form `Expression<T>` needs no language version.
