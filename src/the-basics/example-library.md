@@ -306,8 +306,8 @@ public class LiteDbBookRepository : IBookRepository {
 }
 ```
 
-LiteDB maps a class by its public properties. `Book` therefore declares its fields as properties, so the title and
-the year are stored and read back:
+LiteDB maps a class by its public properties. `Book` therefore declares its fields as properties. This is the intent:
+the title and the year should be stored and read back. At the moment they come back empty, see the status above:
 
 ```sc
 public class Book includes Equality {
@@ -336,6 +336,55 @@ func main() {
 
 The file `library.db` is listed in `.gitignore`, so it is not committed. Running the program twice keeps the books from
 the first run in the file.
+## Part 9: a menu on the console
+
+The program so far runs a fixed demo. A menu lets a user work with the books: list them, add one, remove one, find one by
+id, and show the old ones. The menu takes the repository, so it works with the in-memory list and with LiteDB alike.
+
+The menu reads a line with `System.Console::ReadLine()` and branches on the text:
+
+```sc
+func runMenu(repo: IBookRepository) -> none {
+    let mut running = true;
+    while running {
+        printMenu();
+        let choice = System.Console::ReadLine();
+        if choice == "1" {
+            listBooks(repo);
+        } else if choice == "0" {
+            running = false;
+        } else {
+            println("unknown choice: " + choice);
+        }
+    }
+}
+```
+
+The loop keeps running until the user chooses `0`. Each choice is a function of its own, so `runMenu` stays short.
+
+Reading a number works the same way: the text is converted with `System.Int32::Parse`. A value that is not a number throws
+an exception, which the menu does not catch yet:
+
+```sc
+func findFromInput(repo: IBookRepository) -> none {
+    println("id to find:");
+    let id = System.Int32::Parse(System.Console::ReadLine());
+    println(titleOf(repo, id));
+}
+```
+
+`main` runs the menu after the demo, and closes the database only after the menu ends:
+
+```sc
+func main() {
+    // ... the demo of part 8 ...
+    runMenu(repo);
+    database.Dispose();
+}
+```
+
+The menu is not verified yet: the example has not been built with the released SDK. Its input handling is also
+simple, so a wrong number stops the program.
 ## Planned
 
 Removing a book by id in LiteDB is still open: the chapter does not show it yet, because the Delete call
