@@ -9,6 +9,7 @@ the computation, and it runs only when the program compiles and calls it. This f
 selects `experimental` as its language version:
 
 ```sc
+import System;
 import System.Linq.Expressions;
 
 func addsTwo() -> i32 {

@@ -387,3 +387,7 @@ library mixin carries its `where` clauses in the template, so they are checked w
 
 Still missing: the `ignore_fields: bool` parameter of `Serialize`.
 
+## Exercises
+
+1. Create a class Counter with the fields X and Y and include the mixins Equality, Hashing and Tolerance(3).
+2. Compare two counters whose coordinates differ by 2. Is Near true, and why?

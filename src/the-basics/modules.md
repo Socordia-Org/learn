@@ -54,3 +54,8 @@ The rules for `import` are not described here in full yet. Compiling two files o
 a type of the other module without an `import`, and a wrong `import` is not reported. The diagnostic `SOC001` describes
 a type that is used from a module that is not imported, but no test checks it yet. Until that is settled, write an
 `import` for every namespace you use.
+
+## Exercises
+
+1. Put a class Square into the module Geometry.Shapes and call it from a file in the module App. Which name does the class have from outside?
+2. Move the class into the root namespace by removing the module line. Does the call from App still compile?

@@ -165,3 +165,8 @@ rules for px {
 ```
 
 {{#quiz ../../../quizzes/unit-types.toml}}
+
+## Exercises
+
+1. Declare the units seconds and minutes of 32 and a function that converts 12<seconds> into minutes.
+2. Call the conversion with a plain 32 value instead of a seconds value. What does the compiler report?
