@@ -189,3 +189,15 @@ prompt.distractors = [
 ]
 answer.answer = "A List<T>."
 context = "collect list ends the query with its results as a List<T>, while collect array gives an immutable array."
+
+[[questions]]
+id = "queries-any"
+type = "MultipleChoice"
+prompt.prompt = "For the values 1, 2, 3, what does `any? x < 0` return?"
+prompt.distractors = [
+  "`true`, because the query has elements.",
+  "The values 1, 2, 3.",
+  "`0`, the number of elements below zero."
+]
+answer.answer = "`false`"
+context = "any? ends the query with true when at least one element matches the condition. No value is below zero, so the result is false. It lowers to Any(predicate)."
