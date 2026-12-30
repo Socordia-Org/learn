@@ -21,3 +21,5 @@ are a compile error:
 ```sc
 nominal type Label = string; // error: A nominal type can only wrap a number, decimal, Half or Guid, not 'string'
 ```
+
+{{#quiz ../../../quizzes/nominal-types.toml}}

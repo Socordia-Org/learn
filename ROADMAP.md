@@ -117,7 +117,7 @@ Bei jeder Änderung an einem Kapitel wird der Qdrant-Eintrag mit aktualisiert
 - [ ] Status einheitlich kennzeichnen: stabil, experimentell, geplant. Geplantes gehört in die Proposals.
 - [ ] Durchgehendes Beispielprojekt „Bibliotheksverwaltung“, das von Teil 2 bis 7 wächst.
 - [ ] Zu jedem Kapitel Übungen und Lösungen in `learn-solution`; leere Dateien füllen.
-- [ ] Quiz `nominal-types.toml` einbinden, fehlende Quizze ergänzen.
+- [x] Quiz `nominal-types.toml` eingebunden. Fehlende Quizze ergänzen: offen.
 - [ ] Tippfehler beheben (`runned`, `brnch`, `awnser`, `Exercices`, `deduces`).
 
 ## Offene Punkte im Compiler

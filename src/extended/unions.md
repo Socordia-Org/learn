@@ -1,7 +1,7 @@
 # Unions
 
 A union holds a value of one of several types, so a function can accept a closed set of types without the caller
-casting. Socordia uses the same declaration form as C#:
+casting. Socordia uses the same declaration form as C#.
 
 > 💡 A union of existing types can also be written inline without a declaration, as a
 > [Disjunction Type](disjunction-types.md) like `string | i32`.

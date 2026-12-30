@@ -1,7 +1,7 @@
 # Constructors, Destructors and Finalizers
 
 A type declares its lifecycle members in its body, next to its fields and methods. An `implement` block works as well and
-is useful to add them later, for example to a type of another file:
+is useful to add them later, for example to a type of another file.
 
 The grammar is in the [grammar reference](../../reference/grammar.md).
 
