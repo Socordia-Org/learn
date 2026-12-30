@@ -85,7 +85,7 @@ The functions and properties a mixin generates for an enum become extension memb
 Weekend { … }` as well as `implement Day includes Weekend;`. An attribute in the mixin is attached to the enum; an
 enum cannot store fields or implement interfaces, so a mixin that adds a field or an interface is an error:
 
-- `Mixin 'Identified' adds the field 'Id' to enum 'Color', which an enum cannot have.`
+- `Mixin 'Identity' adds the field 'Id' to enum 'Color', which an enum cannot have.`
 - `Mixin 'Disposable' adds interfaces to enum 'Color', which an enum cannot implement.`
 
 A mixin for an enum should list `enum` in its `for` clause; a mixin without a `for` clause fits enums too. On a foreign

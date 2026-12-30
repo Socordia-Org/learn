@@ -15,7 +15,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Aggregates` | class, struct | `Sum`, the property `IsZero`, `Clear` |
 | `Ranging` | class, struct | `Clamp`, `IsWithin` |
 | `Increment` | class, struct | `Increment`, `Decrement` |
-| `Identified` | class, struct | the field `Id` |
+| `Identity<TId>` | class, struct | the field `Id` of type `TId`, `i32` by default |
 | `Versioned` | class, struct | the field `Version` |
 | `Copy` | class | copy constructor and `Copy` |
 | `CopyFrom` | class, struct | `CopyFrom(other)`, which sets every field of the receiver to the field of `other` |
@@ -136,7 +136,7 @@ Two pairs are alternatives, because both members have the same signature: `Equal
 ```sc
 // The values are the same when their identity is the same, and they are ordered by that identity. The other fields
 // do not take part.
-public class Message includes Identified, Versioned, EqualityBy(Id), Ordering(Id) {
+public class Message includes Identity<i32>, Versioned, EqualityBy(Id), Ordering(Id) {
     let Text: i32;
 }
 ```

@@ -49,7 +49,7 @@ referenced libraries from it, narrowed to the kinds that fit the type it belongs
 |---|---|
 | Unknown mixin | `Mixin 'Equality' is not known.` |
 | Wrong kind of type | `Mixin 'Equality' cannot be used on enum 'Color', it fits class and struct.` |
-| Field on an enum | `Mixin 'Identified' adds the field 'Id' to enum 'Color', which an enum cannot have.` |
+| Field on an enum | `Mixin 'Identity' adds the field 'Id' to enum 'Color', which an enum cannot have.` |
 | Interface on an enum | `Mixin 'Disposable' adds interfaces to enum 'Color', which an enum cannot implement.` |
 | Missing interface requirement | `Mixin 'Equality' requires 'IComparable', which 'Point' does not implement.` |
 | Missing member requirement | `Mixin 'Named' requires 'prop Count: i32', which 'Person' does not provide.` |
