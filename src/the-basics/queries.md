@@ -130,3 +130,7 @@ func plus_one(values: i32[]) -> IEnumerable<i32>
 
 {{#quiz ../../quizzes/queries.toml}}
 
+## Exercises
+
+1. Write a query that returns the even numbers of a List<i32>, as shown above.
+2. Change the query so that it returns the index of each even number with rom n at index in numbers. Which type does the result have?
