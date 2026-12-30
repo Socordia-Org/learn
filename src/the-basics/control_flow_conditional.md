@@ -90,4 +90,28 @@ The condition is a boolean and the branches produce the expression's type. Neste
 
 Throwing an exception leaves the current function; see [Exceptions](exceptions.md).
 
+## Typical errors
+
+The most common mistake is `=` where `==` is meant. The compiler reports the assignment in a condition, and the
+variable is immutable:
+
+```sc
+func main() {
+    let ready = true;
+    if ready = true { // error SOC037: 'ready' is immutable
+        println("x");
+    }
+}
+```
+
+A condition must be a `bool`. A number is not accepted, so `if n` with an `int` fails with
+`Expected value of type System.Boolean, but got int`. Compare it instead: `if n != 0`.
+
+A condition that is always `true` or `false` is reported with warning SOC027, because one of the branches never runs.
+
+## Exercises
+
+1. Write a function that returns `true` when a number is between `1` and `10`, both included.
+2. Write a function that takes a number and returns `"zero"`, `"positive"` or `"negative"`, using `if` and `else`.
+
 {{#quiz ../../quizzes/conditional-flow.toml}}
