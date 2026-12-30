@@ -49,6 +49,17 @@ func main() {
 
 `Resource::new(...)` resolves to the matching `.ctor`, so construction needs no registration of its own.
 
+`new(...)` without a type takes the type from the place the value goes. A variable, parameter or return value of a
+known type calls that type's constructor with the same arguments:
+
+```sc
+func main() {
+    let resource: Resource = new("file");
+}
+```
+
+Without arguments, a value type gets its default value, as `T::new()` does.
+
 Fields whose names begin with `__` are internal state. A generated field constructor does not take them as parameters
 and leaves them to the type's own initialization.
 
