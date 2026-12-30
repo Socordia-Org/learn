@@ -70,6 +70,7 @@ implements it. `main` works with the interface, so the storage can change withou
 public interface IBookRepository {
     func Add(book: Book) -> none;
     func All() -> List<Book>;
+    func Remove(id: i32) -> none;
 }
 ```
 
@@ -92,8 +93,20 @@ implement InMemoryBookRepository {
     func All() -> List<Book> {
         return books;
     }
+
+    func Remove(id: i32) -> none {
+        for book in books {
+            if book.Id == id {
+                books.Remove(book);
+                return;
+            }
+        }
+    }
 }
 ```
+
+`Remove` walks the list and deletes the first book with the given id. It uses a loop, not a lambda, because the lambda
+form is not used in this part.
 
 `addBook` now takes an `IBookRepository`, so it accepts any class that implements the interface. The output does not
 change.
@@ -103,7 +116,7 @@ change.
 The next parts store the books in a database. The plan:
 
 - A LiteDB implementation of `IBookRepository`, so `main` does not change apart from the class it creates.
-- The remove operation, once the database part works.
+
 
 Storing `Book` in LiteDB did not work in the tests: the saved title and year came back empty, both with `let mut` fields
 and with auto properties. The likely cause is that the compiler does not write properties into the assembly metadata
