@@ -57,5 +57,5 @@ a type that is used from a module that is not imported, but no test checks it ye
 
 ## Exercises
 
-1. Put a class Square into the module Geometry.Shapes and call it from a file in the module App. Which name does the class have from outside?
-2. Move the class into the root namespace by removing the module line. Does the call from App still compile?
+1. Put a class `ModuleSquare` into the module `Geometry.Shapes` and call it from a file in the module `App`. Which name does the class have from outside?
+2. Move the class into the root namespace by removing the `module` line. Does the call from `App` still compile?
