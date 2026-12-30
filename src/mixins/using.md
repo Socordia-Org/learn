@@ -95,5 +95,5 @@ rejected.
 
 ## Exercises
 
-1. Create a class `Point` with the fields `X` and `Y` and include the mixins `Equality` and `Hashing`. Compare two
+1. Create a class `MixinPoint` with the fields `X` and `Y` and include the mixins `Equality` and `Hashing`. Compare two
    points with the same coordinates.
