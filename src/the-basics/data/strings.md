@@ -167,4 +167,22 @@ func textOfSeven() -> string {
 }
 ```
 
+## Typical errors
+
+A string is immutable, so changing a `let` string fails with SOC037. Build a new string instead, or declare it with `let mut`:
+
+```sc
+func main() {
+    let name: string = "Socordia";
+    name = "other"; // error SOC037: 'name' is immutable; declare it with 'let mut' to assign it.
+}
+```
+
+`Length` is a property and is read without parentheses. `Trim()`, `ToUpper()` and the other methods are called with them.
+
+## Exercises
+
+1. Write a function that returns the text of a name in upper case, with the spaces at both ends removed.
+2. Write a function that takes a name and returns `"Hello, " + name`. Call it with your own name.
+
 {{#quiz ../../../quizzes/strings.toml}}

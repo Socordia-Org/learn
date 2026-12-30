@@ -64,4 +64,16 @@ sizeof((i32, i64));  // 16, including padding
 A tuple is laid out like the matching `ValueTuple`, including padding between fields. `sizeof` only accepts unmanaged
 types; a managed type such as `string` is an error: `sizeof needs an unmanaged type, but 'string' is managed`.
 
+## Typical errors
+
+A tuple element is read by its position, `Item1` up to `Item8`. A position that does not exist fails with
+`Type 'ValueTuple`2' has no member 'Item3'`, because the tuple above has two elements.
+
+A tuple expression needs two or more values. `(42)` is a number in parentheses, not a tuple.
+
+## Exercises
+
+1. Write a function that returns a tuple of a name and an age, and read both elements back in `main`.
+2. Write a tuple with the named elements `x` and `y`, and read `y` by its name.
+
 {{#quiz ../../../quizzes/tuples.toml}}

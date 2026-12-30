@@ -156,3 +156,23 @@ func combined() -> i32 {
 
 `&` and `^` work on two values of the same bitfield in the same way. A plain `enum` does not take `|`: combining two of
 its values is a compile error (`No operator '|'`). Use `bitfield` when the values are meant to be combined.
+
+## Typical errors
+
+A member that the enum does not declare fails with `Purple not found`. Check the spelling against the declaration:
+
+```sc
+public enum Color { Red, Green, Blue }
+
+func main() {
+    let c: Color = Color::Purple; // error: Purple not found
+}
+```
+
+An enum is not a number. Arithmetic on an enum value fails with `No operator '+' for 'Color' and 'Int32'`. Compare the
+values with `==` instead.
+
+## Exercises
+
+1. Declare an enum `Size` with the members `Small`, `Medium` and `Large`, and write a function that returns `true` for `Large`.
+2. Declare an enum for the days of the week and print the value `Monday`.
