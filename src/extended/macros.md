@@ -89,4 +89,9 @@ Macros can be used in any file of the same compilation. A macro defined in one f
 - `defer` moves its statements to the end of the block that contains it. If the block returns or breaks earlier, the deferred code is skipped.
 - A variable that a template declares must start with `__` to get the per-expansion name. Other template locals keep their names.
 
+## Exercises
+
+1. Write a macro `double` that takes an `i32` and expands to the sum of the value with itself. Use it once in `main`.
+2. Remove the `;` at the end of the macro body. What error does the compiler report?
+
 {{#quiz ../../quizzes/macros.toml}}

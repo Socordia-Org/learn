@@ -81,4 +81,10 @@ members are written in a different order.
 Pattern matching and switching over the members are not implemented yet; reading the content goes through the generated
 `get_Value` method.
 
+## Exercises
+
+1. Write a function that takes a `string | i32` and returns it unchanged. Call it once with a number and once with a text.
+2. Write the same type once as a disjunction and once as a union with a name. Which one is easier to read in a function
+   signature?
+
 {{#quiz ../../quizzes/disjunction-types.toml}}

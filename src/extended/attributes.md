@@ -87,4 +87,10 @@ func main() {
 
 A type used as an attribute has to resolve to an attribute class that derives from `System.Attribute`.
 
+## Exercises
+
+1. Declare an attribute class `MarkedAttribute` that stores a message, and apply `@Marked("first")` to a class.
+2. Remove the `mut` from the field of the attribute class and compile. What error do you get, and why does the field need
+   `mut` here?
+
 {{#quiz ../../quizzes/attributes.toml}}

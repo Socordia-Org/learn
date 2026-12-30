@@ -41,4 +41,9 @@ initializer of the module type `<Module>` — the same construct the C# compiler
 > process of whoever references it, which is why .NET has the analyzer rule CA2255 against it. Register things the
 > consumer asks for instead, or expose a function it can call.
 
+## Exercises
+
+1. Write a `@ModuleInitializer` function that prints `loaded`, and a `main` that prints `main`. Which line appears first?
+2. Give the initializer a parameter. Which rule from the table above does the compiler apply?
+
 {{#quiz ../../quizzes/module-initializers.toml}}

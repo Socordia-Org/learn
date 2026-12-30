@@ -83,4 +83,10 @@ A memory union is constructible like a struct: `Color::new()` creates the zero-i
 field constructor takes one value per field. It is a plain explicit-layout struct — unlike the type union above it gets
 no `[Union]` attribute or `Value` accessor.
 
+## Exercises
+
+1. Declare two classes `CircleU` and `SquareU`, and a union `ShapeUnion` of both. Create a `ShapeUnion` from a `CircleU` and
+   return it from a function. (The names carry a `U` so they do not clash with the classes of the inheritance exercises.)
+2. Add a third class `TriangleU` to the union. What changes in the declaration?
+
 {{#quiz ../../quizzes/unions.toml}}
