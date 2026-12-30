@@ -581,4 +581,9 @@ parsed yet, so variance is not supported on them or on generic unions.
   (`mixin Producer<T>` / `includes Producer<i32>`).
 - The `memoize` macro accepts generic and other complex parameter and result types (for example `List<string>`).
 
+## Exercises
+
+1. Declare a generic class `Box<T>` with a `Get` method that returns the value, and create a `Box` with the text `"text"`.
+2. Declare a generic struct `Pair<T, U>` and a method that returns the second element. Create a pair with `"k"` and `7`.
+
 {{#quiz ../../../quizzes/generics.toml}}

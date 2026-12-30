@@ -154,4 +154,11 @@ The compiler rejects an async iterator with an unsupported return type, a missin
 `yield` inside a `catch` or `finally` block, or `await` inside `finally`. See [Iterators](iterators.md) for the
 synchronous iterator syntax and its limits.
 
+## Exercises
+
+1. Write an `async` function `compute` that waits one millisecond and returns its argument plus one. Call it with `await`
+   from another `async` function.
+2. Call `compute` without `await` and store the result in a variable that is never read. Does the compiler accept it, and
+   which warning does it give?
+
 {{#quiz ../../quizzes/async-await.toml}}

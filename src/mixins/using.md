@@ -92,3 +92,8 @@ A mixin for an enum should list `enum` in its `for` clause; a mixin without a `f
 enum the runtime kind is checked against the `for` clause, so `for enum` accepts `System.DayOfWeek` and `for class` is
 rejected.
 
+
+## Exercises
+
+1. Create a class `Point` with the fields `X` and `Y` and include the mixins `Equality` and `Hashing`. Compare two
+   points with the same coordinates.

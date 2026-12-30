@@ -203,4 +203,10 @@ Async iterators (`IAsyncEnumerable<T>` and `IAsyncEnumerator<T>`) use `async fun
 [Async/Await](async-await.md). Debug builds emit PDB sequence points at yields, and the editor offers hover
 documentation and semantic highlighting for `yield`.
 
+## Exercises
+
+1. Write an iterator `take` that yields the first `max` elements of an array and stops after them, and print its values
+   in `main`.
+2. Change `take` so it returns `IEnumerator<i32>` instead of `IEnumerable<i32>`. Which code changes in `main`?
+
 {{#quiz ../../quizzes/iterators.toml}}
