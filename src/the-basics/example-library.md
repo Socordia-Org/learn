@@ -1,0 +1,74 @@
+# Example project: a library
+
+This example runs through the book. Each part adds one language feature to the same small program, which keeps a list of
+books. The code of each part is in `learn-solution/Bibliothek`.
+
+> **Status: stable.** The parts on this page compile and run with `dotnet run`. Storing the books in a database with
+> LiteDB is planned and is not part of this part yet.
+
+## Part 2: books in memory
+
+The first part keeps the books in a `List<Book>` and prints them, with a condition that tells old books from new ones.
+
+A book has an id, a title and a year. The class declares its fields with `let mut`, so they can be assigned after the
+object is created:
+
+```sc
+public class Book {
+    let mut Id: i32;
+    let mut Title: string;
+    let mut Year: i32;
+}
+```
+
+A function adds a book to the list. It creates the object with `::new` and assigns each field:
+
+```sc
+func addBook(books: List<Book>, id: i32, title: string, year: i32) -> none {
+    let book = Book::new();
+    book.Id = id;
+    book.Title = title;
+    book.Year = year;
+    books.Add(book);
+}
+```
+
+`main` creates the list, adds two books, and prints each title. The `if` decides the word in front of it:
+
+```sc
+func main() {
+    let books = List<Book>::new();
+    addBook(books, 1, "Dune", 1965);
+    addBook(books, 2, "Emma", 1815);
+
+    for book in books {
+        if book.Year < 1900 {
+            println("alt: " + book.Title);
+        } else {
+            println("neu: " + book.Title);
+        }
+    }
+}
+```
+
+The output is:
+
+```text
+neu: Dune
+alt: Emma
+```
+
+The ids are assigned by hand. Taking the id from the list size with `books.Count + 1` fails with an internal compiler
+error, so this part does not use it.
+
+## Planned
+
+The next parts store the books in a database. The plan:
+
+- A repository interface with the operations to add, list and remove a book.
+- The in-memory list as the first implementation of the interface.
+- A LiteDB implementation of the same interface, behind a repository class, so `main` does not change.
+
+Storing `Book` in LiteDB did not work in the tests: the saved title and year came back empty, both with `let mut` fields
+and with auto properties. The likely cause is that the compiler does not write properties into the assembly metadata
+yet, which [classes](../extended/oop/classes.md) describes. This is not confirmed, so the database part waits.

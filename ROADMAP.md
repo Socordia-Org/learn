@@ -120,6 +120,10 @@ kompiliert. Quizze für die Grundlagen-Kapitel.
 - [x] ~~Interna (Metadaten, `get_X`, CIL-Namen, Cilica) nach „Unter der Haube“.~~ Nicht umgesetzt, auf Wunsch.
 - [x] Status einheitlich kennzeichnen: stabil, experimentell, geplant. Geplantes gehört in die Proposals. Alle acht Status-Hinweise tragen jetzt eine Kennzeichnung (`4b394fa`); Expression trees ist experimentell, Inline IL geplant.
 - [ ] Durchgehendes Beispielprojekt „Bibliotheksverwaltung“, das von Teil 2 bis 7 wächst.
+  - [x] Teil 2 ohne Datenbank: `Book` und `List<Book>` in `learn-solution/Bibliothek` (`6d24e60`), Kapitel `the-basics/example-library.md`.
+  - [ ] Repository-Schnittstelle mit In-Memory-Umsetzung (Hinzufügen, Liste, Entfernen).
+  - [ ] LiteDB-Umsetzung hinter dem Repository. Blockiert, bis Eigenschaften in die Metadaten geschrieben werden (siehe Kapitel).
+  - [ ] Teile 3 bis 7 (Eigene Daten, Fehler, Abstraktion, Typsicherheit, Metaprogrammierung).
 - [ ] Zu jedem Kapitel Übungen und Lösungen in `learn-solution`; leere Dateien füllen. Stand: 19 Kapitel haben eine Übungssektion, 31 nicht. Offen: welche Kapitel Übungen brauchen (vor allem Referenz- und Fortgeschrittenenseiten).
 - [x] Quiz `nominal-types.toml` eingebunden. Fehlende Quizze ergänzen: offen.
 - [x] Tippfehler beheben (`runned`, `brnch`, `awnser`, `Exercices`, `deduces`). Behoben in `cbf8435`.
