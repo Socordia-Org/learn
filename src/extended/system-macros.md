@@ -215,3 +215,8 @@ Tuple destructuring (`let (a, b) = tuple`) is not a macro. It belongs in the lan
 The runtime behaviour of `timeit` and `with_lock` is checked only through the structure of the expansion, not by running the compiled program.
 
 A project built with the Socordia SDK references `Socordia.Base` automatically, so these macros work in it without any setup. When the compiler is called directly, pass the library with `--reference <path to Socordia.Base.dll>`; without that reference a call such as `#todo("x")` is reported as an unknown macro.
+
+## Exercises
+
+1. Write a function placeholder that uses #todo("refactor later") in its body.
+2. Remove the #todo call and replace it with a real return value. Which change does the compiler require?

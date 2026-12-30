@@ -72,3 +72,8 @@ variable ends, which is deterministic. A `finalizer` is the one that matches C#.
 Some C# features have no Socordia form yet. The null-conditional operator `?.` and the null-coalescing operator `??` are
 not supported: `??` does not parse, and `?.` is rejected by the compiler. `switch` is replaced by `match`. Check the
 status of a feature in the chapter that covers it before you rely on it.
+
+## Exercises
+
+1. Write a function that declares a mutable count, assigns it 2 and returns it, as a C# developer would expect.
+2. Create an empty List<i32> with ::new and return it. Why does the list need an import?
