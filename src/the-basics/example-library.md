@@ -524,6 +524,53 @@ new; the loop does not change.
 Two things are not checked yet, like the parts before. The edit depends on `Remove`, which is still open, see the note
 at the end of this page. And the reading of the id happens before the lookup, so an id that is not a number stops the
 program, as it does in the other commands.
+## Part 13: the menu text comes from the table
+
+Part 11 and 12 put the actions in the table, but the text of the menu was still written out by hand. Adding a command meant
+two edits: one line in the table and one line in the printed menu. The table can hold the text too. Each value becomes a
+`MenuItem`, a class with two fields: the label and the action.
+
+```sc
+public class MenuItem {
+    let Label: string;
+    let Run: Action<IBookRepository>;
+}
+
+implement MenuItem {
+    constructor(label: string, run: Action<IBookRepository>) {
+        Label = label;
+        Run = run;
+    }
+}
+```
+
+The table then holds the items, and `MenuItem::new` gives the label and the action in one place:
+
+```sc
+func buildCommands() -> Dictionary<string, MenuItem> {
+    return [("1", MenuItem::new("list all books", listBooks)), ("2", MenuItem::new("add a book", addFromInput))];
+}
+```
+
+The menu is printed from the same table, so it does not repeat the text:
+
+```sc
+func printMenu(commands: Dictionary<string, MenuItem>) -> none {
+    for key in commands.Keys {
+        println(key + ") " + commands[key].Label);
+    }
+    println("0) quit");
+}
+```
+
+The loop calls the action through the item, `command.Run(repo)`, and checks the quit choice as before.
+
+A dictionary does not promise an order for its keys. The menu should show the choices in order, so the order of the keys
+is not left to the dictionary. For a small menu like this one, the table is read in the order it was built, which the
+example does not rely on. If the order matters, sort the keys first.
+
+Not checked yet, like the parts before it: the record of the menu item, the `Keys` loop, and the call through
+`command.Run`. See the status above.
 ## Planned
 
 Removing a book by id in LiteDB is still open: the chapter does not show it yet, because the Delete call
