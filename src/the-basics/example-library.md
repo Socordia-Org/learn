@@ -111,6 +111,49 @@ form is not used in this part.
 `addBook` now takes an `IBookRepository`, so it accepts any class that implements the interface. The output does not
 change.
 
+## Part 3: a genre enumeration
+
+A book has a genre. The genre is an enumeration, so only the named values are possible:
+
+```sc
+public enum Genre {
+    Novel,
+    Essay,
+    Poetry
+}
+```
+
+The class gets a field of this type, and `addBook` receives the genre as its last argument:
+
+```sc
+public class Book {
+    let mut Id: i32;
+    let mut Title: string;
+    let mut Year: i32;
+    let mut Kind: Genre;
+}
+
+func addBook(repo: IBookRepository, id: i32, title: string, year: i32, kind: Genre) -> none {
+    let book = Book::new();
+    book.Id = id;
+    book.Title = title;
+    book.Year = year;
+    book.Kind = kind;
+    repo.Add(book);
+}
+```
+
+A member is written with two colons, `Genre::Essay`, not with a dot. `describe` compares the value with `==`:
+
+```sc
+func describe(kind: Genre) -> string {
+    if kind == Genre::Essay {
+        return "Essay";
+    }
+    return "anderes Genre";
+}
+```
+
 ## Planned
 
 The next parts store the books in a database. The plan:
