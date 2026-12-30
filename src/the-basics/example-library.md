@@ -185,7 +185,7 @@ func FindById(id: i32) -> Option<Book> {
 ```
 
 The caller tests the option with `is` and binds the value in the same condition. `is` checks the case `Some<Book>` and gives
-the value the name `book`, so no separate `IsSome()` and `Unwrap()` are needed. See
+the value the name `book`, so no separate `IsSome()` and `?` are needed. See
 [Pattern Matching](pattern-matching.md#testing-with-is):
 
 ```sc
@@ -362,14 +362,32 @@ func runMenu(repo: IBookRepository) -> none {
 
 The loop keeps running until the user chooses `0`. Each choice is a function of its own, so `runMenu` stays short.
 
-Reading a number works the same way: the text is converted with `System.Int32::Parse`. A value that is not a number throws
-an exception, which the menu does not catch yet:
+Reading a number does not throw. The base library has `ParseInt32`, which returns an option: it is empty when the text is
+not a number. The menu turns that option into a result, and a failure is shown as a message instead of ending the program:
+
+```sc
+func readNumber(text: string) -> Result<i32, string> {
+    let parsed = ParseInt32(text);
+    if parsed.IsSome() {
+        return Result<i32, string>::Ok(parsed?);
+    }
+    return Result<i32, string>::Err("not a number: " + text);
+}
+```
+
+The postfix `?` unpacks the value once `IsSome()` has checked that it is there. See
+[Option and Result](option-and-result.md).
+
+The find command asks for the number and checks the result:
 
 ```sc
 func findFromInput(repo: IBookRepository) -> none {
-    println("id to find:");
-    let id = System.Int32::Parse(System.Console::ReadLine());
-    println(titleOf(repo, id));
+    let id = askNumber("id to find:");
+    if (id is Err<string> failure) {
+        println(failure.Value);
+        return;
+    }
+    println(titleOf(repo, id.Value));
 }
 ```
 
@@ -463,19 +481,26 @@ deletes the old book, and `Add` stores the new one under the same id:
 ```sc
 func editFromInput(repo: IBookRepository) -> none {
     println("id of the book to edit:");
-    let id = System.Int32::Parse(System.Console::ReadLine());
-    let found = repo.FindById(id);
+    let id = askNumber("id of the book to edit:");
+    if (id is Err<string> failure) {
+        println(failure.Value);
+        return;
+    }
+    let found = repo.FindById(id.Value);
     if (found is Some<Book> book) {
         println("new title:");
         let title = System.Console::ReadLine();
-        println("new year:");
-        let year = System.Int32::Parse(System.Console::ReadLine());
-        repo.Remove(id);
-        addBook(repo, id, title, year, book.Kind);
-        println("edited " + id);
+        let year = askNumber("new year:");
+        if (year is Err<string> failure) {
+            println(failure.Value);
+            return;
+        }
+        repo.Remove(id.Value);
+        addBook(repo, id.Value, title, year.Value, book.Kind);
+        println("edited " + id.Value);
         return;
     }
-    println("no book with id " + id);
+    println("no book with id " + id.Value);
 }
 ```
 
