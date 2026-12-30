@@ -81,7 +81,7 @@ Bei jeder Änderung an einem Kapitel wird der Qdrant-Eintrag mit aktualisiert
 | 6. Typsicherheit | Type Tags, Nominal Types, Units, Unions, Disjunktionen, Operator Overloading |
 | 7. Metaprogrammierung | Attributes, Makros, System-Makros, Mixins |
 | 8. Low-Level | Pointer, Memory Unions, Inline IL, Module Initializers |
-| 9. Referenz | Grammatik, Operator-Rangfolge, Diagnostics, Compiler, Unter der Haube |
+| 9. Referenz | Grammatik, Operator-Rangfolge, Diagnostics, Compiler |
 
 - [x] **Funktionen aufteilen:** Funktionen und Parameter; Aufrufe (benannte Argumente, Caller-Information);
   Delegates und Lambdas; Expression Trees.
@@ -117,7 +117,7 @@ kompiliert. Quizze für die Grundlagen-Kapitel.
 
 - [ ] Jede Seite folgt demselben Schema: Wozu, kleinstes Beispiel, Varianten, typische Fehler, Übung, Quiz.
 - [x] Beispiele vor Grammatik; EBNF wandert in die Referenz. Alle 25 Blöcke stehen in `src/reference/grammar.md`, die Kapitel verlinken darauf. Einige Sätze vor den Links sind noch nicht umgeschrieben.
-- [ ] Interna (Metadaten, `get_X`, CIL-Namen, Cilica) nach „Unter der Haube“.
+- [x] ~~Interna (Metadaten, `get_X`, CIL-Namen, Cilica) nach „Unter der Haube“.~~ Nicht umgesetzt, auf Wunsch.
 - [ ] Status einheitlich kennzeichnen: stabil, experimentell, geplant. Geplantes gehört in die Proposals. Begonnen: Statuskasten auf der Seite Expression trees (experimentell, aus `LanguageFeatures`). Die übrigen Seiten mit Status-Hinweis folgen.
 - [ ] Durchgehendes Beispielprojekt „Bibliotheksverwaltung“, das von Teil 2 bis 7 wächst.
 - [ ] Zu jedem Kapitel Übungen und Lösungen in `learn-solution`; leere Dateien füllen.
