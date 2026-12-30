@@ -446,6 +446,48 @@ without touching the loop.
 
 The table is not built with the released SDK yet. The `Action<...>` values and the dictionary indexer `commands[choice]`
 are not checked against the compiler, see the status above.
+## Part 11: filling the table in one expression
+
+Part 10 adds each command with `Add`. Five commands means five calls, and each call repeats the name of the table. A
+collection expression `[...]` builds the collection from its target type instead. The target here is the return type of
+`buildCommands`, see [Collection expressions](../the-basics/variables/arrays.md#collection-expressions):
+
+```sc
+func buildCommands() -> Dictionary<string, Action<IBookRepository>> {
+    return [("1", listBooks), ("2", addFromInput), ("3", removeFromInput), ("4", findFromInput), ("5", showOldBooks)];
+}
+```
+
+Each entry is a tuple `(key, value)`. The compiler passes a pair to `Add(key, value)` of the dictionary. The table has
+no `::new()` and no `Add`, but it still works the same way: the keys are the choice texts and the values are the functions.
+
+The same form fills a list. A `List<Book>` takes one entry per element, and each entry is passed to `Add(value)`:
+
+```sc
+func seedBooks() -> List<Book> {
+    return [bookOf(1, "Dune", 1965, Genre::Novel), bookOf(2, "Emma", 1815, Genre::Novel)];
+}
+```
+
+`bookOf` is a helper that creates one book. It takes the same arguments as `addBook` and returns the book, so a list
+literal can hold it:
+
+```sc
+func bookOf(id: i32, title: string, year: i32, kind: Genre) -> Book {
+    let book = Book::new();
+    book.Id = id;
+    book.Title = title;
+    book.Year = year;
+    book.Kind = kind;
+    return book;
+}
+```
+
+The list literal is built when the function runs, so it creates a new list on each call. Adding one more command or one
+more book is a single entry in the literal, not a new line that calls `Add`.
+
+This part is not checked against the compiler yet, like the parts before it. The collection expression for a dictionary
+of delegates is the one to check first, see the status above.
 ## Planned
 
 Removing a book by id in LiteDB is still open: the chapter does not show it yet, because the Delete call
