@@ -265,9 +265,9 @@ both, `a < b && c < d` is `(a < b) && (c < d)` and needs no parentheses of its o
 `((System.IO).BinaryWriter)::new(...)`, a qualified type and its static member. `Type::new(...).Member()` reads as
 `(Type::new(...)).Member()`: a member is called on the new instance, not a type joined with a member of a call result.
 
-## Exercices
+## Exercises
 
-1. Write a structure called `Vector2` and implement all neccessary operator that can be applied to a Vector
+1. Write a structure called `Vector2` and implement all necessary operators that can be applied to a Vector
 2. Which operators cannot be overloaded?
 3. Why you don't want to overload the memory operators on a `Vector2` struct?
 4. What should operators definitly not do and why?

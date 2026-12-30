@@ -30,7 +30,7 @@ func main() {
 
 The do-while loop is a foot-controlled loop. The body will always be executed and stops if the condition is false.
 
-The struture:
+The structure:
 
 ```ebnf
 <do-while> ::= "do" <statements> "while" <condition> ";"
@@ -187,7 +187,7 @@ func main() {
 A label must name a loop that encloses the jump. Using a label that does not exist is a compile error.
 
 
-## Exercices
+## Exercises
 
 1. Write a program to calculate the factorial of a given number with a while loop.
 2. Would it be possible to solve this problem with a for loop?

@@ -104,7 +104,7 @@ public func paint(c: Color) -> i32 {
 
 If `Blue` is left out, the compiler reports `missing values: Blue`.
 
-## Exercices
+## Exercises
 
 1. Why would you use a `match` instead of an `if` statement with several `else` branches?
 

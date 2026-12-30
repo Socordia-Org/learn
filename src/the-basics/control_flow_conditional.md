@@ -34,7 +34,7 @@ other grouping. The full order is listed under
 
 ## If-Statements
 
-If-statements allow you to brnch the flow of control.
+If-statements allow you to branch the flow of control.
 
 Here is the syntactic structure of a full if-statement:
 

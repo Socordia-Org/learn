@@ -48,7 +48,7 @@ module that imports the one that declares the group, so `unit mass` is usable in
 Units are always written after `unit`. A plain name in a type position only names a .NET type, so `A` or `B`, which are
 units of the standard library, stay free for a type parameter such as `ValueTuple<A, B>`.
 
-You can automaticly convert a unit to another unit by providing conversion rules:
+You can automatically convert a unit to another unit by providing conversion rules:
 
 ```sc
 unit seconds of f32;

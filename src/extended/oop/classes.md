@@ -195,11 +195,11 @@ the same way: `super.Field` reads a base field, `super.Property` calls the base 
 `super` is only available in instance members of a class. Using it in a static member or in a struct is a compiler
 error.
 
-## Exercices
+## Exercises
 
 1. What is the difference between a class and a struct?
-2. Create a class hierarchie for any car brand you know. With the property `color` and one virtual function `GetDescription`.
+2. Create a class hierarchy for any car brand you know. With the property `color` and one virtual function `GetDescription`.
 3. Create some instances of your classes and call the `GetDescription` member function. Does this print what you expect?
-4. Rewrite the class hierarchie from the sample above with [Unions](../unions.md)
+4. Rewrite the class hierarchy from the sample above with [Unions](../unions.md)
 
 {{#quiz ../../../quizzes/classes.toml}}

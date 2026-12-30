@@ -33,7 +33,7 @@ the member of the base type". Two consequences:
 `override` on a `static` member is ignored, because a static member has no slot to reuse. The `finalizer` is the one
 member that is always an override: it is emitted as the runtime's `Finalize`, which the garbage collector calls.
 
-A class instance can be created like a struct with the static `new` function. Here is a little sample of a class hierarchie:
+A class instance can be created like a struct with the static `new` function. Here is a little sample of a class hierarchy:
 
 ```sc
 public abstract class Animal {

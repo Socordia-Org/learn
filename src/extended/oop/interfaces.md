@@ -1,6 +1,6 @@
 # Interfaces
 
-An interface describes a contract between different objects. If a class implements an interface the instanciator knows that all members are implemented. You can also inherit from other interfaces to combine many interfaces into one name. Interface names should start with an `I`.
+An interface describes a contract between different objects. If a class implements an interface the instantiator knows that all members are implemented. You can also inherit from other interfaces to combine many interfaces into one name. Interface names should start with an `I`.
 
 The syntax of an interface:
 ```ebnf
@@ -102,7 +102,7 @@ A generic type of the runtime can also be widened to one of its generic interfac
 `IEnumerable<string>` and, through covariance, as `IEnumerable<obj>`. See
 [Generics](../../the-basics/data/generics.md) for the full usage syntax and current limits.
 
-## Exercices
+## Exercises
 
 1. Can you implement more than one interfaces?
 2. What happens if you implement the same interface twice?
