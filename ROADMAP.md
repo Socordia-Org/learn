@@ -118,11 +118,11 @@ kompiliert. Quizze für die Grundlagen-Kapitel.
 - [ ] Jede Seite folgt demselben Schema: Wozu, kleinstes Beispiel, Varianten, typische Fehler, Übung, Quiz.
 - [x] Beispiele vor Grammatik; EBNF wandert in die Referenz. Alle 25 Blöcke stehen in `src/reference/grammar.md`, die Kapitel verlinken darauf. Einige Sätze vor den Links sind noch nicht umgeschrieben.
 - [x] ~~Interna (Metadaten, `get_X`, CIL-Namen, Cilica) nach „Unter der Haube“.~~ Nicht umgesetzt, auf Wunsch.
-- [ ] Status einheitlich kennzeichnen: stabil, experimentell, geplant. Geplantes gehört in die Proposals. Begonnen: Statuskasten auf der Seite Expression trees (experimentell, aus `LanguageFeatures`). Die übrigen Seiten mit Status-Hinweis folgen.
+- [x] Status einheitlich kennzeichnen: stabil, experimentell, geplant. Geplantes gehört in die Proposals. Alle acht Status-Hinweise tragen jetzt eine Kennzeichnung (`4b394fa`); Expression trees ist experimentell, Inline IL geplant.
 - [ ] Durchgehendes Beispielprojekt „Bibliotheksverwaltung“, das von Teil 2 bis 7 wächst.
-- [ ] Zu jedem Kapitel Übungen und Lösungen in `learn-solution`; leere Dateien füllen.
+- [ ] Zu jedem Kapitel Übungen und Lösungen in `learn-solution`; leere Dateien füllen. Stand: 19 Kapitel haben eine Übungssektion, 31 nicht. Offen: welche Kapitel Übungen brauchen (vor allem Referenz- und Fortgeschrittenenseiten).
 - [x] Quiz `nominal-types.toml` eingebunden. Fehlende Quizze ergänzen: offen.
-- [ ] Tippfehler beheben (`runned`, `brnch`, `awnser`, `Exercices`, `deduces`).
+- [x] Tippfehler beheben (`runned`, `brnch`, `awnser`, `Exercices`, `deduces`). Behoben in `cbf8435`.
 
 ## Offene Punkte im Compiler
 
