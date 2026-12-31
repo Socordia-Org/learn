@@ -190,10 +190,7 @@ the declaration and its members:
 public class Box<T> includes Constructor
 {
     let Value: T;
-}
 
-implement Box
-{
     func Get() -> T
     {
         return Value;
@@ -214,10 +211,7 @@ public struct Pair<T, U> includes Constructor
 {
     let First: T;
     let Second: U;
-}
 
-implement Pair
-{
     func GetSecond() -> U
     {
         return Second;
@@ -293,10 +287,6 @@ public interface IMarker
 }
 
 public class Tagged : IMarker
-{
-}
-
-implement Tagged
 {
     func Mark() -> i32
     {
@@ -374,10 +364,6 @@ public interface IBox<T>
 
 public class StringBox : IBox<string>
 {
-}
-
-implement StringBox
-{
     func Get() -> string
     {
         return "boxed";
@@ -387,10 +373,7 @@ implement StringBox
 public class TypedBox<T> : IBox<T>
 {
     let Value: T;
-}
 
-implement TypedBox
-{
     func Get() -> T
     {
         return Value;
@@ -427,10 +410,7 @@ public class Point : System.IEquatable<Point>
 {
     let X: i32;
     let Y: i32;
-}
 
-implement Point
-{
     constructor(x: i32, y: i32)
     {
         X = x;
@@ -486,10 +466,6 @@ public interface IConsumer<in T>
 
 public class DogProducer : IProducer<Dog>
 {
-}
-
-implement DogProducer
-{
     func Produce() -> Dog
     {
         return Dog::new();
@@ -499,10 +475,7 @@ implement DogProducer
 public class AnimalConsumer : IConsumer<Animal>
 {
     let Label: string;
-}
 
-implement AnimalConsumer
-{
     constructor(label: string)
     {
         Label = label;

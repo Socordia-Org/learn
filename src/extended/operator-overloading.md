@@ -23,10 +23,7 @@ Operator Overloading gives you the ability to write prettier code. Instead of wr
 public struct Money includes Constructor
 {
     let Value: i32;
-}
 
-implement Money
-{
     operator func default() -> Money
     {
         return Money::new(7);
@@ -66,10 +63,7 @@ bind looser than `+` and tighter than comparisons: `1 + 1 << 2` is `(1 + 1) << 2
 public struct Bits includes Constructor
 {
     let Value: i32;
-}
 
-implement Bits
-{
     operator func left_shift(lhs: Bits, count: i32) -> Bits
     {
         return Bits::new(lhs.Value << count);

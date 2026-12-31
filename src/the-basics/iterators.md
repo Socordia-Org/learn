@@ -88,10 +88,7 @@ import System.Collections.Generic;
 class Counter
 {
     let mut Value: i32;
-}
 
-implement Counter
-{
     constructor(value: i32) {
         self.Value = value;
     }
@@ -140,10 +137,7 @@ combine both sets of type parameters:
 class Box<T>
 {
     let Value: T;
-}
 
-implement Box
-{
     constructor(value: T) {
         self.Value = value;
     }

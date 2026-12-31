@@ -25,9 +25,7 @@ function in the same file and from a subclass:
 public class Vault {
     private let Secret: i32;
     constructor(s: i32) { Secret = s; }
-}
 
-implement Vault {
     public func Matches(other: Vault) -> bool { return other.Secret == Secret; }
 }
 

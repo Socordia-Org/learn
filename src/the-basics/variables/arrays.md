@@ -91,10 +91,7 @@ picks the `Add` overload that matches the entry's type, preferring an exact matc
 class Bag
 {
     let Items: List<i32>;
-}
 
-implement Bag
-{
     constructor()
     {
         Items = List<i32>::new();

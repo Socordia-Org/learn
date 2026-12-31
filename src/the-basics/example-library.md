@@ -296,13 +296,7 @@ The program prints `same: True` for two books with the same fields.
 ## Part 8: storing the books in LiteDB
 
 The in-memory list is lost when the program ends. [LiteDB](https://www.litedb.org/) keeps the books in a file. The
-repository interface stays the same, so `main` only changes the class it creates:
-
-```sc
-public class LiteDbBookRepository : IBookRepository {
-    let books: ILiteCollection<Book>;
-}
-```
+repository interface stays the same, so `main` only changes the class it creates.
 
 LiteDB maps a class by its public properties, so `Book` declares them instead of the fields:
 
@@ -334,7 +328,9 @@ The repository calls the collection of LiteDB. `Upsert` inserts a book or replac
 returns no object when it does not find the id, and is none detects that case:
 
 ```sc
-implement LiteDbBookRepository {
+public class LiteDbBookRepository : IBookRepository {
+    let books: ILiteCollection<Book>;
+
     constructor(database: LiteDatabase) {
         books = database.GetCollection<Book>("books");
     }

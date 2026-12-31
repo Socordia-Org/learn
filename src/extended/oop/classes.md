@@ -1,6 +1,6 @@
 # Classes
 
-A class is like a template for objects and classes can inherit from each other to represent a hierarchical structure. Classes can also have an implement block to append functions. These functions are called `member functions`. If a function is not in an implement block it is called `free function`. All Properties/Fields/Methods are inherited from the base class. An `abstract` function has to be implemented by the inherentor but a `virtual` function can be overriden by the inherentor. To use a class it has to be fully implemented, that means that all abstract members have to be defined.
+A class is like a template for objects and classes can inherit from each other to represent a hierarchical structure. Classes can declare their member functions in the class body. These functions are called `member functions`. If a function is not in an implement block it is called `free function`. All Properties/Fields/Methods are inherited from the base class. An `abstract` function has to be implemented by the inherentor but a `virtual` function can be overriden by the inherentor. To use a class it has to be fully implemented, that means that all abstract members have to be defined.
 
 > 💡 You can only inherit from one base class but you can implement as many interfaces as you want. See [Interfaces](interfaces.md).
 
@@ -37,9 +37,7 @@ A property carries the type of its value and one or two accessors. The getter re
 ```sc
 public class Box {
     let mut Raw: i32;
-}
 
-implement Box {
     constructor(raw: i32) {
         Raw = raw;
     }
@@ -68,7 +66,9 @@ implement Box {
 Three shorter forms are part of the same declaration:
 
 ```sc
-implement Box {
+public class Box {
+    let mut Raw: i32;
+
     // The body of the getter is the expression.
     prop Answer: i32 => 42;
 
@@ -90,7 +90,21 @@ implement Box {
 
 An accessor written with `;` gets a private field named `<Name>k__BackingField`, which the accessor body reads or writes. The field belongs to the property, so an auto property is read and written exactly like one with a written body. `prop Answer: i32 -> 42;` works as well.
 
-Not supported yet: a property row in the metadata. The accessors are emitted, but the property itself is not, because the Cilica API of the compiler has no way to declare one. A program written in Socordia reads the property through its getter, a consumer that asks the assembly for its properties (C#, reflection) sees only `get_X`, `set_X` and the backing field.
+An auto property can start with a value. The value is written into every constructor, so it is there before the constructor body runs:
+
+```sc
+public class Settings {
+    prop Hello: i32 = 42;
+    prop Name: string = "Ada";
+}
+
+func main() {
+    let settings = Settings::new();
+    println(settings.Hello); // 42
+}
+```
+
+The property is also in the assembly's metadata, so libraries and C# see it as a property with its named attributes.
 
 ## Sealed classes
 
@@ -116,9 +130,7 @@ when a parameter hides its name, or to pass or return the instance itself:
 ```sc
 public class Account {
     let mut Value: i32;
-}
 
-implement Account {
     constructor(value: i32) {
         self.Value = value;
     }
@@ -144,9 +156,7 @@ C#'s `base`:
 ```sc
 public class Counter {
     let mut Value: i32;
-}
 
-implement Counter {
     constructor(value: i32) {
         Value = value;
     }
@@ -157,9 +167,6 @@ implement Counter {
 }
 
 class LoudCounter : Counter {
-}
-
-implement LoudCounter {
     override func Describe() -> string {
         return "loud(" + super.Describe() + ")";
     }

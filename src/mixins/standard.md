@@ -277,9 +277,7 @@ members of its own; its whole content is the `includes` clause.
 ```sc
 class Settings includes Freezable {
     let mut Volume: i32;
-}
 
-implement Settings {
     func SetVolume(value: i32) {
         self.EnsureMutable();
         Volume = value;

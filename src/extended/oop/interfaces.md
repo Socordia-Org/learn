@@ -14,9 +14,7 @@ public interface IShape {
 
 public class Square : IShape {
     let Size: i32;
-}
 
-implement Square {
     constructor(size: i32) {
         Size = size;
     }
@@ -69,9 +67,7 @@ interface after `:` and supplies a member with the substituted signature:
 public class Point : System.IEquatable<Point> {
     let X: i32;
     let Y: i32;
-}
 
-implement Point {
     constructor(x: i32, y: i32) {
         X = x;
         Y = y;

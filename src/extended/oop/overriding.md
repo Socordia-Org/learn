@@ -7,9 +7,7 @@ only shares a name with the base one; a call through a reference of the base typ
 ```sc
 public class Hashed {
     let Value: i32;
-}
 
-implement Hashed {
     constructor(value: i32) {
         Value = value;
     }

@@ -9,10 +9,7 @@ public delegate ChangeHandler(value: i32) -> none;
 public class Counter
 {
     event Changed: ChangeHandler;
-}
 
-implement Counter
-{
     func Bump() {
         raise Changed(1);
     }

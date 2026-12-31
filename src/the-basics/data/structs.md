@@ -60,9 +60,7 @@ class:
 ```sc
 public struct Counter {
     let mut N: i32;
-}
 
-implement Counter {
     constructor(n: i32) {
         N = n;
     }
