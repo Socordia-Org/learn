@@ -127,6 +127,10 @@ or check whether a particular loop applies to the target type.
 - Record-specific mixin behavior is not planned. The standard `Record` mixin and the ordinary mixin constructs cover
   types that include it.
 - There is no template debugger yet.
+- A type that declares an event and includes a mixin with `requires event` of the same name fails with `A method with
+  the same signature already exists`. A type with the event alone, and the mixin applied to a type without the
+  requirement, compile. The failing case is only reproduced with the full standard fixture of the tests, and it is
+  not reduced to a smaller source yet.
 
 ## Exercises
 
