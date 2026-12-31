@@ -96,10 +96,10 @@ written, not only after it compiles.
 - **Loop options.** Inside the parentheses of a loop, at the start of an argument, the editor offers `where:`,
   `order:`, `descending:` and `separator:`.
 - **Rule selectors.** In `$rule(side, …)` after the first comma the editor offers `?class`, `?struct`, `?enum`,
-  `?union`, `?interface`, `*[]`, `*:IFoo` and `*`.
+  `?union`, `?interface`, `*[]`, `*:IFoo`, `*:mixin:Name` and `*`.
 - **Header clauses.** After `for` the editor offers the target kinds (`class`, `struct`, `union`, `enum`, `interface`).
-  After `requires`, in the header or at the start of a body statement, it offers `func`, `prop` and `let` at the
-  start of a requirement; inside a member signature normal type and member completion remains available.
+  After `requires`, in the header or at the start of a body statement, it offers `func`, `prop`, `let` and `event` at
+  the start of a requirement; inside a member signature normal type and member completion remains available.
 - **Hover and highlighting.** Hovering a template token, a transform after `|`, a loop option or a rule selector shows
   the same explanation as completion. The grammar colors directives, loops, functions, values, loop options, selectors
   and transform chains separately from ordinary `$` placeholders and keywords.
