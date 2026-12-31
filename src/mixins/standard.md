@@ -19,6 +19,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Versioned` | class, struct | the field `Version` |
 | `Copy` | class | copy constructor and `Copy` |
 | `CopyFrom` | class, struct | `CopyFrom(other)`, which sets every field of the receiver to the field of `other` |
+| `Constructor(use, access)` | class, struct | `new` with one parameter per field and per property with a setter, see [Constructors](../extended/oop/constructors.md#constructor-from-the-fields) |
 | `Disposable` | class, struct | `Dispose` and the interface `System.IDisposable` |
 | `ToString` | class, struct | `ToString`, as an `override` of the runtime's member |
 | `Packable` | class, struct | `Pack`, which returns the fields as bytes, and `Unpack`, which reads them back |
@@ -26,7 +27,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Collection<T>(field)` | class, struct | properties `Count`, `IsEmpty`, methods `At`, `Put`, `First`, `Last` over the array field |
 | `Iterator<T>(field)` | class, struct | cursor field, constructor `new(values: T[])`, `Reset`, `HasNext`, `Next` over the array field |
 | `Builder` | class, struct | a nested class `Builder` with `With<Field>(value)` per field, and `Build`, which returns a new instance |
-| `Record` | class, struct | `Equality`, `Hashing`, `Serialize`, `Deserialize` and `DebugPrint` via its own `includes` |
+| `Record` | class, struct | `Constructor`, `Equality`, `Hashing`, `Serialize`, `Deserialize` and `DebugPrint` via its own `includes` |
 | `Freezable` | class, struct | field `__frozen`, `Freeze`, property `IsFrozen`, `EnsureMutable` |
 
 Most of them build their result from the fields of the target with `$fields`, and `Deconstruct` builds on the properties with `$properties`; `Collection` and `Iterator` work on the array field named by their argument:
@@ -40,8 +41,32 @@ public class Point includes Equality, Hashing, Comparable, Copy {
 
 `Point` now has `Equals(Point)`, `==`, `!=`, `CompareTo(Point)`, `GetHashCode()` and `Copy()`.
 
-`Builder` adds a nested class `Builder` to the type, with a fluent setter for every field and a `Build` that returns a
-new instance of the type:
+`Constructor` adds `new(…)` with one parameter per field and per property with a setter. The compiler does not write
+this constructor on its own, so a type includes the mixin when it is built from its values:
+
+```sc
+public class Ticket includes Constructor {
+    let Id: i32;
+    prop Title: string { get; set; }
+}
+
+public class Draft includes Constructor(use: fields, access: internal) {
+    let Id: i32;
+    prop Title: string { get; set; }
+}
+
+func tickets() -> none {
+    let ticket = Ticket::new(1, "Crash");
+    let draft = Draft::new(2);
+}
+```
+
+`use` picks the members (`all`, `fields`, `properties`) and `access` the modifier (`public`, `internal`, `protected`,
+`private`). The details, including base classes, are in
+[Constructors](../extended/oop/constructors.md#constructor-from-the-fields).
+
+`Builder` adds a nested class `Builder` to the type, with a fluent setter for every field and every property with a
+setter, and a `Build` that returns a new instance of the type:
 
 ```sc
 public class Person includes Builder {
@@ -54,11 +79,14 @@ public class Person includes Builder {
     }
 }
 
-let person = Person.Builder::new().WithName("Ada").WithAge(36).Build();
+func ada() -> Person {
+    return Person.Builder::new().WithName("Ada").WithAge(36).Build();
+}
 ```
 
 `WithName` and `WithAge` set the field in the builder and return the builder, so the calls chain. `Build` passes the
-values to the constructor of `Person` and returns the new instance; the builder itself is not changed by `Build`.
+values to the constructor of `Person` and returns the new instance. `Builder` includes `Constructor`, so a type without
+a written constructor works as well; the builder itself is not changed by `Build`.
 
 `Deconstruct` hands the properties of an instance to variables of the caller, in declaration order — the counterpart of
 C#'s deconstruction. It is built with `$properties`, so it works on properties; a `let` field is not a property.
@@ -128,8 +156,8 @@ func exclaim() -> i32 {
 
 `Collection` adds the properties `Count` and `IsEmpty` (read without parentheses) and the methods `At(index)`,
 `Put(index, value)`, `First` and `Last`; the array keeps its storage and its `Length`. `Iterator` adds the cursor field `__cursor`, a constructor `new(values: T[])` that stores
-the array and starts at zero, and `Reset`, `HasNext`, `Next` for a `while`-loop walk. Both mixins can be combined; the
-constructor from `Iterator` and the field constructor stay both usable.
+the array and starts at zero, and `Reset`, `HasNext`, `Next` for a `while`-loop walk. Both mixins can be combined. `Iterator`
+brings a constructor of its own, so such a type does not also include `Constructor`.
 
 Two pairs are alternatives, because both members have the same signature: `Equality` and `EqualityBy(field)` both declare `Equals`, and `Comparable` and `Ordering(field)` both declare `CompareTo`. A type takes one of each pair, and two of them at once is a conflict, which the compiler reports.
 
@@ -215,7 +243,7 @@ reported as having no rule for that type. A parameter `ignore_fields: bool` for 
 `DebugPrint` writes the type and its fields the way a debugger shows them, in braces:
 
 ```sc
-public struct Point includes DebugPrint {
+public struct Point includes Constructor, DebugPrint {
     let X: i32;
     let Y: i32;
 }

@@ -20,7 +20,7 @@ Operator Overloading gives you the ability to write prettier code. Instead of wr
 `default` takes no operand. It is declared without parameters and gives the value `default(T)` returns for its type:
 
 ```sc
-public struct Money
+public struct Money includes Constructor
 {
     let Value: i32;
 }
@@ -63,7 +63,7 @@ bind looser than `+` and tighter than comparisons: `1 + 1 << 2` is `(1 + 1) << 2
 `operator func right_shift(...)`, `operator func power(...)` and `operator func bitwise_not(...)`:
 
 ```sc
-public struct Bits
+public struct Bits includes Constructor
 {
     let Value: i32;
 }
@@ -169,7 +169,7 @@ compiler emits them under the runtime's CIL name (for example `add` becomes `op_
 Here is a simple example of a `Point` struct.
 
 ```sc
-public struct Point {
+public struct Point includes Constructor {
     let X : i32;
     let Y : i32;
 }

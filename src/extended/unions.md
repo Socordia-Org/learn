@@ -80,7 +80,7 @@ public union Sprite {
 ```
 
 A memory union is constructible like a struct: `Color::new()` creates the zero-initialized value, and the generated
-field constructor takes one value per field. It is a plain explicit-layout struct — unlike the type union above it gets
+constructor takes one value per field. It is a plain explicit-layout struct — unlike the type union above it gets
 no `[Union]` attribute or `Value` accessor.
 
 ## Exercises

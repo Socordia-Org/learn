@@ -187,7 +187,7 @@ A class or struct declares its type parameters in angle brackets after its name.
 the declaration and its members:
 
 ```scs
-public class Box<T>
+public class Box<T> includes Constructor
 {
     let Value: T;
 }
@@ -210,7 +210,7 @@ func box() -> string
 A struct declares type parameters the same way:
 
 ```scs
-public struct Pair<T, U>
+public struct Pair<T, U> includes Constructor
 {
     let First: T;
     let Second: U;
@@ -231,8 +231,8 @@ func pair() -> i32
 }
 ```
 
-The constructor can be written in an `implement` block, or the compiler generates a field constructor and a
-parameterless constructor for a struct. A primary constructor can follow the type parameters:
+The constructor can be written by hand, or `includes Constructor` adds one that takes the fields; see
+[Constructors](../../extended/oop/constructors.md#constructor-from-the-fields). A primary constructor can follow the type parameters:
 `class Holder<T>(value: T)` creates the property `value` and a matching constructor. The examples above use the
 inferred argument form; `Box<string>::new("text")` and `Pair<string, i32>::new("k", 7)` work as well.
 
@@ -242,13 +242,13 @@ A type parameter can declare a default type argument after `=`. Uses that leave 
 a later default may name an earlier type parameter:
 
 ```scs
-public class Cache<K, V = string>
+public class Cache<K, V = string> includes Constructor
 {
     let Key: K;
     let Value: V;
 }
 
-public class SamePair<T, U = T>
+public class SamePair<T, U = T> includes Constructor
 {
     let First: T;
     let Second: U;

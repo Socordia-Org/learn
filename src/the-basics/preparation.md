@@ -65,7 +65,7 @@ cd HelloSoc
 The folder contains a project file and one source file:
 
 ```xml
-<Project Sdk="Socordia.Sdk/0.3.2">
+<Project Sdk="Socordia.Sdk/0.3.5">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>

@@ -5,9 +5,8 @@ is useful to add them later, for example to a type of another file.
 
 The grammar is in the [grammar reference](../../reference/grammar.md).
 
-A constructor can also be written as part of the type declaration itself, the way C# does it:
-
-The grammar is in the [grammar reference](../../reference/grammar.md).
+A constructor can also be written as part of the type declaration itself, see
+[Primary constructor](#primary-constructor).
 
 The three members below are deliberately different things.
 
@@ -52,8 +51,62 @@ func main() {
 
 Without arguments, a value type gets its default value, as `T::new()` does.
 
-Fields whose names begin with `__` are internal state. A generated field constructor does not take them as parameters
-and leaves them to the type's own initialization.
+A class or struct without a written constructor has a parameterless one, so `Type::new()` works. A struct keeps it even
+when it declares a constructor of its own.
+
+## Constructor from the fields
+
+The compiler does not write a constructor that takes the fields. The mixin `Constructor` does:
+
+```sc
+public class Account includes Constructor {
+    let Owner: string;
+    let mut Balance: i32;
+}
+
+func open() -> i32 {
+    let account = Account::new("Ada", 100);
+    return account.Balance;
+}
+```
+
+The parameters are the fields and the properties with a setter, in declaration order. Static fields are left out, and
+so are fields whose names begin with `__`: they are internal state of the type. A derived class takes the parameters of
+the base class first and passes them on:
+
+```sc
+public class Vehicle includes Constructor {
+    let Color: string;
+}
+
+public class Truck : Vehicle includes Constructor {
+    let Load: i32;
+}
+
+func build() -> Truck {
+    return Truck::new("red", 12);
+}
+```
+
+Two arguments of the mixin change what it writes:
+
+| Argument | Values | Meaning |
+|---|---|---|
+| `use` | `all` (default), `fields`, `properties` | which members become parameters |
+| `access` | `public` (default), `internal`, `protected`, `private` | the modifier of the constructor |
+
+```sc
+public class Settings includes Constructor(use: properties, access: internal) {
+    let mut Revision: i32;
+    prop Name: string { get; set; }
+}
+```
+
+Here `new` takes only `Name`. A `private` constructor is written to the assembly as `internal`, and the parameterless
+`new()` stays public.
+
+`Record` and `Builder` include `Constructor` themselves. `Iterator` brings a constructor of its own and cannot be
+combined with it.
 
 ## Primary constructor
 

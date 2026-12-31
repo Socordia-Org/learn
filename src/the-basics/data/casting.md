@@ -42,7 +42,7 @@ func widenInDeclaration() -> i64
 The conversion happens at every place a value is stored, and at every operator that takes two numbers:
 
 ```scs
-public class Counter
+public class Counter includes Constructor
 {
     let mut Count: i64;
 }
@@ -218,7 +218,7 @@ runs wherever a value of the source type is stored in a place of the target type
 `explicit` conversion runs only with `as`, so the same assignment is a type mismatch:
 
 ```scs
-public struct Wrap
+public struct Wrap includes Constructor
 {
     let V: f64;
 }

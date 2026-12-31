@@ -66,8 +66,9 @@ Bei jeder Änderung an einem Kapitel wird der Qdrant-Eintrag mit aktualisiert
 - Entschieden: Die 121 nicht kompilierenden Blöcke werden korrigiert, nicht markiert.
 - Gemessen mit dem Repo-Compiler und `Socordia.Base` als Referenz: 274 `sc`/`scs`-Blöcke, davon 160 kompilieren, 114 nicht.
 - Korrigiert: Zwölf Blöcke hatten Felder ohne `mut`, die im Konstruktor zugewiesen werden. Sie stehen jetzt mit `let mut`. Keine Regression, 153 vorher, 160 jetzt.
-- Offen: Die 114 Blöcke. Die größten Gruppen: 36 „Type not found“ (Platzhalter wie `NoTypeName`, fehlende Imports), 6 `for`-Fehler, 3 Iterator- und 3 Async-Rückgabetypen, die der Compiler ablehnt.
-- Offen: Die CI-Prüfung selbst ist noch nicht gebaut.
+- Stand 31.12.2026 (`node scripts/check-samples.mjs`, SDK 0.3.5): 187 von 348 Blöcken kompilieren. Viele der übrigen sind Ausschnitte ohne die Typen aus den Blöcken davor.
+- Offen: `rules for px` in `unit-types.md` meldet nur noch `Unit not found` statt die unbekannte Einheit zu nennen.
+- Offen: Die Prüfung in die CI einbauen (braucht ein veröffentlichtes SDK).
 
 ## Phase 3: Neue Reihenfolge und Aufteilung
 
@@ -122,7 +123,7 @@ kompiliert. Quizze für die Grundlagen-Kapitel.
 - [x] Durchgehendes Beispielprojekt „Bibliotheksverwaltung“, das von Teil 2 bis 7 wächst (LiteDB-Umsetzung bleibt offen).
   - [x] Teil 2 ohne Datenbank: `Book` und `List<Book>` in `learn-solution/Bibliothek` (`6d24e60`), Kapitel `the-basics/example-library.md`.
   - [x] Repository-Schnittstelle `IBookRepository` mit In-Memory-Umsetzung (Hinzufügen, Liste) in `learn-solution` (`2b6b579`). Entfernen per Id folgt in `Remove`.
-  - [ ] LiteDB-Umsetzung hinter dem Repository (Teil 8 geschrieben, Speichern funktioniert noch nicht). Blockiert: Auch mit `prop`-Eigenschaften liest LiteDB den Titel leer zurück (geprüft 30.12.2026, Stand ohne Cilica-Release mit `CreateProperty`). Vorschlag `Proposals/planned/properties.md`.
+  - [x] LiteDB-Umsetzung hinter dem Repository (mit SDK 0.3.5 gebaut und ausgeführt, 31.12.2026). Offen: SDK 0.3.5 auf nuget.org veröffentlichen.
   - [x] Teil 3 (Enum `Genre`, Commit `40efa9d`), Teil 4 (`FindById` mit `Option`, Commit `4f4162c`).
   - [x] Teil 5 (Delegate `BookPredicate`, Commit `94257e4`).
   - [x] Teil 6 (Typ-Tag `positive` für die Id, Commit `064a369`).

@@ -34,7 +34,7 @@ class MarkedAttribute : Attribute
 {
     let mut Message: string;
 
-    func new(message: string) {
+    constructor(message: string) {
         self.Message = message;
     }
 }

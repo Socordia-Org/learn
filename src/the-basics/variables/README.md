@@ -122,7 +122,7 @@ A type that includes the `Deconstruct` mixin hands its properties to variables o
 variable per property and calling `Deconstruct` yourself, list the names in parentheses:
 
 ```sc
-public struct Point includes Deconstruct
+public struct Point includes Constructor, Deconstruct
 {
     prop X: i32 { get; set; }
     prop Y: i32 { get; set; }

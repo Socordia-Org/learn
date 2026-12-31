@@ -15,7 +15,7 @@ The expansion runs after parsing and before the macros, so the generated members
 1. **Collect.** Every `mixin` of the compilation is collected by name, including the mixins of the referenced libraries.
 2. **Resolve.** A name in an `includes` clause is looked up. An unknown name is an error.
 3. **Bind.** The arguments are evaluated at compile time and checked against the parameters.
-4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, compile-time variables and `$if`/`$when`/`$else` conditions evaluated, every member loop (`$fields`, `$properties`, `$methods`, `$parameters`, `$constructors`, `$indexers`, `$attributes`, `$constants`) filtered, ordered and repeated, `$init` turned into constructors, `$factory` turned into static factory methods, `$gensym` made unique, transforms applied, and every `$code` replaced by the selected rule of that member's declared type.
+4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, compile-time variables and `$if`/`$when`/`$else` conditions evaluated, every member loop (`$fields`, `$properties`, `$methods`, `$parameters`, `$constructors`, `$indexers`, `$attributes`, `$constants`, `$members`) filtered, ordered and repeated, `$init` turned into constructors, `$factory` turned into static factory methods, `$gensym` made unique, transforms applied, and every `$code` replaced by the selected rule of that member's declared type.
 5. **Add.** The `implement SELF` blocks become `implement <target>` blocks, the `implements` names are added to the target's interface list, and the rendered attributes are attached to the target.
 
 After step 5 the generated members are ordinary declarations. They are checked, lowered, emitted and shown by the editor like members written by hand.
@@ -23,7 +23,7 @@ After step 5 the generated members are ordinary declarations. They are checked, 
 Further rules:
 
 - Mixins are applied in the order they are written. A mixin can itself use `includes`; the mixins it names are applied as well, in the order written. Each mixin is applied only once, so a cycle between mixins terminates instead of repeating.
-- A member the type declares itself wins over a member a mixin would generate. This is how a type replaces a generated `Serialize` with its own.
+- A member the type declares itself, in its body or in an `implement` block, wins over a member a mixin would generate. This is how a type replaces a generated `Serialize` with its own.
 - Two mixins that generate the same signature are an error, so a conflict is never resolved silently.
 - A generated member keeps a reference to the mixin it came from, so the editor can show where the member comes from.
 
@@ -58,6 +58,7 @@ referenced libraries from it, narrowed to the kinds that fit the type it belongs
 | Unused rule side (`SOC042`) | `Rule for side 'read' is never used: no $code in mixin 'Texted' asks for 'read'.` |
 | Conflict between mixins | `Mixin 'Hashing' and 'Equality' both declare 'GetHashCode'.` |
 | Bad argument kind | `Argument 'true' for parameter 'count' must be an i32.` |
+| Unknown modifier | `Mixin 'Constructor' expects one of public, internal, protected, private for parameter 'access', but got 'static'.` |
 
 ## Mixins from a library
 

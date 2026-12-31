@@ -16,13 +16,14 @@ public struct Marker;
 
 The parameters become read-only properties, like a [primary constructor](../../extended/oop/constructors.md) of a class.
 
-An automatic constructor will be generated for the struct to initialize all fields. A struct also always has a
+`includes Constructor` adds a constructor that takes all fields, see
+[Constructors](../../extended/oop/constructors.md#constructor-from-the-fields). A struct also always has a
 parameterless constructor, so `Point::new()` builds the instance with zeroed fields even when the struct declares a
 constructor of its own.
 
 A simple example:
 ```sc
-public struct Point {
+public struct Point includes Constructor {
     let X : i32;
     let Y : i32;
 }
@@ -105,7 +106,7 @@ alike.
 ## Typical errors
 
 A struct without a constructor that matches the arguments gives `No constructor of 'Point' matches the given arguments`.
-Pass one value for each field, or use `Point::new()` for the zeroed value.
+With `includes Constructor` pass one value for each field, or use `Point::new()` for the zeroed value.
 
 A parameter is a copy, so a field change in a function does not reach the caller. A field declared with `let` cannot be
 changed from outside, and the compiler reports `Field 'X' is not mutable`. Declare the field with `let mut` when it has to

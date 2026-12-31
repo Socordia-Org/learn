@@ -3,9 +3,7 @@
 This example runs through the book. Each part adds one language feature to the same small program, which keeps a list of
 books. The code of each part is in `learn-solution/Bibliothek`.
 
-> **Status: experimental.** Parts 2 to 7 compile and run with `dotnet run`. Part 8 is written, but saving the books in
-> LiteDB does not work yet: the title and year come back empty, because the compiler does not emit the properties of
-> Book as metadata that LiteDB reads.
+> The project builds with `Socordia.Sdk` 0.3.5: run it with `dotnet run` in `learn-solution/Bibliothek`.
 
 ## Part 2: books in memory
 
@@ -306,8 +304,7 @@ public class LiteDbBookRepository : IBookRepository {
 }
 ```
 
-LiteDB maps a class by its public properties. `Book` therefore declares its fields as properties. This is the intent:
-the title and the year should be stored and read back. At the moment they come back empty, see the status above:
+LiteDB maps a class by its public properties, so `Book` declares them instead of the fields:
 
 ```sc
 public class Book includes Equality {
@@ -320,6 +317,47 @@ public class Book includes Equality {
         get;
         set;
     }
+
+    prop Year: i32 {
+        get;
+        set;
+    }
+
+    prop Kind: Genre {
+        get;
+        set;
+    }
+}
+```
+
+The repository calls the collection of LiteDB. `Upsert` inserts a book or replaces the one with the same id. LiteDB
+returns no object when it does not find the id, and is none detects that case:
+
+```sc
+implement LiteDbBookRepository {
+    constructor(database: LiteDatabase) {
+        books = database.GetCollection<Book>("books");
+    }
+
+    func Add(book: Book) -> none {
+        books.Upsert(book);
+    }
+
+    func All() -> List<Book> {
+        return List<Book>::new(books.FindAll());
+    }
+
+    func Remove(id: i32) -> none {
+        books.Delete(BsonValue::new(id));
+    }
+
+    func FindById(id: i32) -> Option<Book> {
+        let found = books.FindById(BsonValue::new(id));
+        if found is none {
+            return Option<Book>::None();
+        }
+        return Option<Book>::Some(found);
+    }
 }
 ```
 
@@ -329,13 +367,19 @@ The program opens the database file and closes it at the end of `main`:
 func main() {
     let database = LiteDatabase::new("library.db");
     let repo = LiteDbBookRepository::new(database);
+    if repo.All().Count == 0 {
+        addBook(repo, 1, "Dune", 1965, Genre::Novel);
+        addBook(repo, 2, "Emma", 1815, Genre::Novel);
+        addBook(repo, 3, "On Friendship", 1841, Genre::Essay);
+    }
     // ...
     database.Dispose();
 }
 ```
 
-The file `library.db` is listed in `.gitignore`, so it is not committed. Running the program twice keeps the books from
-the first run in the file.
+The example books are only written into an empty database, so later changes survive a restart. The file `library.db` is
+listed in `.gitignore`, so it is not committed.
+
 ## Part 9: a menu on the console
 
 The program so far runs a fixed demo. A menu lets a user work with the books: list them, add one, remove one, find one by
@@ -368,26 +412,27 @@ not a number. The menu turns that option into a result, and a failure is shown a
 ```sc
 func readNumber(text: string) -> Result<i32, string> {
     let parsed = ParseInt32(text);
-    if parsed.IsSome() {
+    if parsed {
         return Result<i32, string>::Ok(parsed?);
     }
     return Result<i32, string>::Err("not a number: " + text);
 }
 ```
 
-The postfix `?` unpacks the value once `IsSome()` has checked that it is there. See
-[Option and Result](option-and-result.md).
+An option can stand as a condition: `if parsed` is true when it holds a value. The postfix `?` then unpacks the value.
+See [Option and Result](option-and-result.md).
 
-The find command asks for the number and checks the result:
+The find command asks for the number and checks the result. The `Err` case holds its message in `Error`, and `id?` gives
+the number of a successful result:
 
 ```sc
 func findFromInput(repo: IBookRepository) -> none {
     let id = askNumber("id to find:");
     if (id is Err<string> failure) {
-        println(failure.Value);
+        println(failure.Error);
         return;
     }
-    println(titleOf(repo, id.Value));
+    println(titleOf(repo, id?));
 }
 ```
 
@@ -401,8 +446,8 @@ func main() {
 }
 ```
 
-The menu is not verified yet: the example has not been built with the released SDK. Its input handling is also
-simple, so a wrong number stops the program.
+An input that is not a number is reported, and the menu continues.
+
 ## Part 10: a table of commands instead of an if chain
 
 Part 9 picks a command with a chain of `if` and `else if`. Every new command adds another branch. A table fixes that: the
@@ -433,8 +478,6 @@ The loop looks the command up by its description instead of branching on the cho
 table, because quitting has to end the loop and an `Action` cannot do that.
 
 Adding a command now means one line in `buildCommands` and one function. The loop does not change.
-
-The table is not built with the released SDK yet, see the status above.
 
 ## Part 11: filling the table in one expression
 
@@ -471,7 +514,7 @@ func bookOf(id: i32, title: string, year: i32, kind: Genre) -> Book {
 }
 ```
 
-This part is not checked against the compiler yet, like the parts before it.
+The project keeps adding its books with `addBook`; `bookOf` and `seedBooks` only show the list literal.
 
 ## Part 12: editing a book
 
@@ -480,27 +523,26 @@ deletes the old book, and `Add` stores the new one under the same id:
 
 ```sc
 func editFromInput(repo: IBookRepository) -> none {
-    println("id of the book to edit:");
     let id = askNumber("id of the book to edit:");
     if (id is Err<string> failure) {
-        println(failure.Value);
+        println(failure.Error);
         return;
     }
-    let found = repo.FindById(id.Value);
+    let found = repo.FindById(id?);
     if (found is Some<Book> book) {
         println("new title:");
         let title = System.Console::ReadLine();
         let year = askNumber("new year:");
         if (year is Err<string> failure) {
-            println(failure.Value);
+            println(failure.Error);
             return;
         }
-        repo.Remove(id.Value);
-        addBook(repo, id.Value, title, year.Value, book.Kind);
-        println("edited " + id.Value);
+        repo.Remove(id?);
+        addBook(repo, id?, title, year?, book.Value.Kind);
+        println("edited " + id?);
         return;
     }
-    println("no book with id " + id.Value);
+    println("no book with id " + id?);
 }
 ```
 
@@ -508,8 +550,6 @@ The lookup uses the pattern `found is Some<Book> book` from part 4. The book is 
 read, so a missing book leaves the list unchanged. The kind stays as it was.
 
 The edit is one more entry in the table of part 11, with the description `"edit a book"`.
-
-The edit depends on `Remove`, which is still open, see the note at the end of this page.
 
 ## Part 13: the menu numbers come from the table
 
@@ -546,9 +586,3 @@ A new command gets the next number on its own, so the menu does not need a secon
 
 The place of a description depends on the order of `commands.Keys`. A dictionary does not promise an order, so the
 numbers are only stable if the order is. This example does not rely on it and treats the order as unspecified.
-
-Not checked yet, like the parts before it: the `Keys` loop and the lookup by place. See the status above.
-## Planned
-
-Removing a book by id in LiteDB is still open: the chapter does not show it yet, because the Delete call
-has not been checked against the released SDK.

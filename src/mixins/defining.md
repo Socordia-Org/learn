@@ -41,11 +41,11 @@ The parts of a declaration, in order:
 A mixin that needs the members of other mixins names them in its own `includes` clause. `Record` is the standard example:
 
 ```sc
-public mixin Record for class, struct includes Equality, Hashing, Serialize, Deserialize, DebugPrint {
+public mixin Record for class, struct includes Constructor, Equality, Hashing, Serialize, Deserialize, DebugPrint {
 }
 ```
 
-Every type that includes `Record` gets all five mixins. A type that writes both `Equality` and `Record` still gets the members once: a mixin is applied only once per target.
+Every type that includes `Record` gets all six mixins. A type that writes both `Equality` and `Record` still gets the members once: a mixin is applied only once per target.
 
 ### `SELF`
 
@@ -98,6 +98,23 @@ A parameter is either a compile-time constant or one of the kinds a macro parame
 - `name` takes a plain identifier.
 - `type` takes a type name.
 - `block` takes a block, written after the arguments.
+
+Two further types take a keyword: `accessModifier` accepts `public`, `internal`, `protected` and `private`, and
+`modifier` accepts these and `static`, `abstract`, `sealed`, `virtual`, `override`, `async`, `extern`, `mut` and
+`operator`. The value is pasted where a modifier stands, and any other value is a compile error:
+
+```sc
+public mixin Factory(access: accessModifier = public) for class {
+    implement SELF {
+        $access static func Empty() -> SELF { return SELF::new(); }
+    }
+}
+
+public class Cart includes Factory(access: internal) {
+}
+```
+
+The transform `$raw($text)` pastes the text of a string argument without its quotes.
 
 A parameter with a default may be left out. A mixin argument that does not match its parameter's kind is a compile error, the same check a macro call gets.
 
@@ -163,7 +180,7 @@ public mixin Copy for class {
 }
 ```
 
-`Copy` is the copy constructor gets from the compiler: it takes the original and reads its fields, so a type with a constructor of its own is copied without passing values through that constructor. A constructor a mixin generates does not replace the field constructor the compiler adds — only one written in the source does — so a type that includes `Copy` stays constructible both ways.
+`Copy` adds a copy constructor: it takes the original and reads its fields, so a type with a constructor of its own is copied without passing values through that constructor. A type that also includes [`Constructor`](../extended/oop/constructors.md#constructor-from-the-fields) is constructible both from the original and from its fields.
 
 The fields a mixin sees are all the fields of the target, including the ones another mixin of the same `includes` clause declares. The order of the clause therefore does not matter: `includes Copy, Versioned` copies the `Version` field that `Versioned` brings, even though `Copy` is named first.
 
@@ -248,7 +265,7 @@ can be any compile-time expression.
 #### Member loops
 
 A loop repeats its body once per matching member. The loop markers are `$fields`, `$properties`, `$methods`,
-`$parameters`, `$constructors`, `$indexers`, `$attributes` and `$constants`. Inside the body the current member is
+`$parameters`, `$constructors`, `$indexers`, `$attributes`, `$constants` and `$members`. Inside the body the current member is
 available as `$field`, `$property`, `$method`, `$parameter`, `$constructor`, `$indexer`, `$attribute` or
 `$constant`; the common variables are `$name`, `$type` (also `$memberType`), `$kind`, `$index`, `$count`, `$first`,
 `$last`, `$isStatic`, `$isReadOnly`, `$isMutable` and `$attributes`. In `$attributes` the current attribute also
@@ -267,6 +284,47 @@ A loop accepts a separator as its first argument or in the option list: `$fields
 The named options are `where:`, `order:`, `descending:` and `separator:`. `where` filters the members, `order` sorts
 by the expression it names (lexicographically for text), and `descending: true` reverses that order. `$parameters`
 loops the parameters of the enclosing method when it is inside one, otherwise the parameters of the target.
+
+`$members` is what a value of the type is built from: the constructor parameters of the base class, then the instance
+fields that do not begin with `__` and the properties with a setter. `$name` and `$memberType` describe the current one,
+and `$kind` is `inherited`, `field` or `property`. `Constructor` and `Builder` are written with it.
+
+A loop also stands in a parameter list. With options the separator is written as `separator:`:
+
+```sc
+public mixin FieldsOnly(access: accessModifier = public) for class, struct {
+    implement SELF {
+        $access constructor($members(where: $kind == "field", separator: ", ") { $name: $memberType }) {
+            $members(where: $kind == "field") { self.$name = $name; }
+        }
+    }
+}
+
+public class Pair includes FieldsOnly(access: internal) {
+    let Left: i32;
+    let Right: i32;
+}
+```
+
+Inside a `$type` block write `$memberType` for the type of a member, because `$type` starts a nested type there.
+
+#### A constructor of the mixin
+
+The compiler writes no constructor that takes the fields. The standard mixin `Constructor` is an ordinary mixin and
+shows the pieces together: a modifier parameter, the `$members` loop in the parameter list and in the body, and a
+`where:` condition that picks the members:
+
+```sc
+public mixin Constructor(use: name = all, access: accessModifier = public) for class, struct {
+    implement SELF {
+        $access constructor($members(where: $kind == "inherited" || $use == "all" || $kind == "field" && $use == "fields" || $kind == "property" && $use == "properties", separator: ", ") { $name: $type }) {
+            $members(where: $kind == "field" && $use != "properties" || $kind == "property" && $use != "fields") { self.$name = $name; }
+        }
+    }
+}
+```
+
+`&&` binds stronger than `||`. A `name` parameter such as `use` is compared with the word in quotes.
 
 #### Transformations
 
