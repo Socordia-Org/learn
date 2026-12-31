@@ -468,6 +468,12 @@ so it never becomes a member of the target.
 Type arguments are scanned with balanced brackets, so a nested generic type such as `Dictionary<string, i32>` stays one
 rule type instead of being split at its comma.
 
+Several types can share one rule by listing them after the side. The code is written once:
+
+```sc
+$rule(text, bool, u8, i8, i16, u16, i32, u32, i64, u64, char) { System.Convert::ToString($value) }
+```
+
 The parser reads a `$`-placeholder at a member position as a skipped declaration, so the mixin stays parseable without
 the parser knowing what a rule is. The expander reads the rules from the source text of the mixin.
 
