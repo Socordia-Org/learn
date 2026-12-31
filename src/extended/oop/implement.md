@@ -79,7 +79,7 @@ extensions fit equally well, the call is an error:
 
 ### Indexers
 
-An indexer lets an instance be read with `[]`, like an array, and it is declared inside an `implement` block with the name `this`. The index parameters go into the parentheses, and the `get` accessor returns the element.
+An indexer lets an instance be read with `[]`, like an array, and it is declared inside an `implement` block with the name `self`. The index parameters go into the parentheses, and the `get` accessor returns the element.
 
 The grammar is in the [grammar reference](../../reference/grammar.md).
 
@@ -89,7 +89,7 @@ class Box {
 }
 
 implement Box {
-    func this(i: i32) -> i32 {
+    func self(i: i32) -> i32 {
         get { return i + 1; }
     }
 }
@@ -105,7 +105,7 @@ An indexer can also be written. The `set` accessor receives the assigned value a
 
 ```sc
 implement Box {
-    func this(i: i32) -> i32 {
+    func self(i: i32) -> i32 {
         get { return i + 1; }
         set { let unused: i32 = value; }
     }
