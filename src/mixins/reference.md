@@ -51,7 +51,7 @@ include lists them in the written order:
 ```sc
 mixin Visitor<...TNode> for interface
 {
-    $types(" ") { func Visit(node: $value); }
+    $types { func Visit(node: $value); }
 }
 
 interface IMyVisitor includes Visitor<Literal, Call, Expr> { }
@@ -59,7 +59,8 @@ interface IMyVisitor includes Visitor<Literal, Call, Expr> { }
 
 - The variadic parameter must be the last type parameter, and a mixin can have only one.
 - It cannot have a default. An include that gives no arguments for it gets an empty list.
-- `$types(<separator>) { ... }` repeats its body once per argument, with the separator between the repetitions.
+- `$types { ... }` repeats its body once per argument. An optional separator, `$types(<separator>) { ... }`, is put
+  between the repetitions.
   `$value` inside the body is the current argument.
 - `$types` does not expose the index of the current argument, and a `$types` loop nested inside another one is not
   covered by the tests.
