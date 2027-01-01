@@ -114,6 +114,20 @@ public class Cart includes Factory(access: internal) {
 }
 ```
 
+A `name` parameter with a default works as a choice: its value is compared in `$if`, so a mixin can generate one of
+two methods. Here `forward` gives only `ToTarget` and `reverse` only `ToSource`:
+
+```sc
+public mixin Mapping<TSource>(direction: name = both) for class {
+    $if $direction != "reverse" {
+        implement SELF { static func ToTarget(source: TSource) -> SELF { return SELF::new(); } }
+    }
+    $if $direction != "forward" {
+        implement SELF { static func ToSource(target: SELF) -> TSource { return TSource::new(); } }
+    }
+}
+```
+
 The transform `$raw($text)` pastes the text of a string argument without its quotes.
 
 A parameter with a default may be left out. A mixin argument that does not match its parameter's kind is a compile error, the same check a macro call gets.
