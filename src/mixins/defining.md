@@ -284,13 +284,13 @@ can be any compile-time expression.
   first argument is `target`. `$attributeCount(Ignore, $name) > 0` tells whether a field is ignored, and
   `$attributeCount(Constant, $name) > 0` whether it has a fixed value.
 - `$typeof(Type.member.member)` yields the declared type of the last member of a dotted path. The path is read as
-  written, so `Source.Name` is one argument. A path that names no member is reported as an error. It is tested in
-  `$if` conditions; its use in the body of a template is not covered yet.
+  written, so `Source.Name` is one argument. `Type` can be a full name or a type parameter of the mixin. It also stands
+  where a type is expected, as in `let value: $typeof(Source.Name);`. A path that names no member is reported as an
+  error. Inside a string it is not available.
 - `$error(text)` reports an error with its text, and `$warning(text)` a warning. An error stops the compilation; a
   warning does not. The message points at the `includes` clause. `$error(text, at: attribute)` and
-  `$warning(text, at: attribute)` point at that attribute of the target instead, such as one returned by
-  `attributes("Map")`.
-- `$type`, `$target`, `$kind`, `$targetName` and mixin parameters are available anywhere a value is expected.
+  `$warning(text, at: attribute)` point at that attribute of the target instead: `at: $attribute` is the current one of
+  an `$attributes` loop, and `at: Map` the first attribute of that name.- `$type`, `$target`, `$kind`, `$targetName` and mixin parameters are available anywhere a value is expected.
 
 #### Member loops
 
@@ -322,7 +322,8 @@ by the expression it names (lexicographically for text), and `descending: true` 
 loops the parameters of the enclosing method when it is inside one, otherwise the parameters of the target.
 
 `of:` repeats the loop over the members of another type instead of the type the mixin is included in. It takes the
-name of a type of the compilation or of a referenced library, and it is supported by `$fields` and `$properties`:
+name of a type of the compilation or of a referenced library, and it works with `$fields`, `$properties`, `$members`
+and `$parameters`:
 
 ```sc
 public mixin Copies for class {
@@ -330,13 +331,19 @@ public mixin Copies for class {
 }
 ```
 
-An unknown type is reported as an error at the mixin. `$members(of:)` and `$parameters(of:)` do not read another type
-yet; they keep to the type the mixin is included in.
+- Inherited members are included.
+- `$members(of:)` follows the rule of `$members`: inherited constructor parameters first, then the type's own fields
+  and mutable properties.
+- `$parameters(of:)` repeats over the parameters of the widest constructor of the type, or of its base when it
+  declares none.
+- Members that the mixins of the other type add are seen, also when that type is declared later or in another file.
+- A type of the compilation wins over a referenced type of the same name. When the name still fits more than one type,
+  it is an error and the full name, such as `Shop.Person`, has to be written.
+- An unknown type is reported as an error. Inside an `$attributes` loop these errors point at the current attribute.
 
 A mixin with a type parameter can pass it on: `of:` takes the bound type, so `$fields(of: TSource)` reads the members of
 the type the mixin was included with. A generic type expression such as `List<TSource>` is bound the same way, with each
 type argument replaced.
-
 Inside a field or property loop, `$outer` is the name of the enclosing member. It stays the same in a nested attribute
 loop, where `$name` is overwritten by the inner loop:
 
