@@ -563,6 +563,7 @@ The functions of a script:
 | `memberType(T, path)` | The declared type at the end of a dotted path of a type, or none when the path does not exist. |
 | `constructors(T)` | The public constructors of a type, written ones and those its mixins added. |
 | `methods(T)` | The methods a type declared in this compilation declares. |
+| `declares(T, name)` | Whether a type of this compilation has a member or nested type of that name, private ones included. |
 | `mixinOf(T, mixin)` | The type arguments and arguments of a mixin the type includes, or none. |
 | `simpleName(T)` | The last segment of a type name without its type arguments. |
 | `isKnownType(T)`, `isStruct(T)`, `canBeNone(T)` | Whether a type is known, whether it is a struct, whether a value of it can be none. |

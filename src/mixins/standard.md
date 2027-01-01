@@ -31,6 +31,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Freezable` | class, struct | field `__frozen`, `Freeze`, property `IsFrozen`, `EnsureMutable` |
 | `VisitorDispatch<TVisitor, TResult = none>` | class | `Accept(visitor)`, which calls `visitor.Visit(self)`; `TResult` gives the return type, `none` by default |
 | `Visitor<...TNode>(result, fallback)` | interface | one `Visit(node: <type>)` overload per node type named in the include; `result` is their return type, `none` by default, and `fallback: true` adds `Visit(node: obj)`. A `Visit` the interface declares itself replaces the generated one of that node type |
+| `MemberNames(...)` | class, struct | a nested class `MemberNames` with the names of the public fields and properties as strings, `MemberNames::Price`, and all of them in `MemberNames::All`. Arguments such as `MemberNames(Name, Price)` select members |
 | `Mapper<TSource, TTarget>(direction)` | class | `To<TargetType>` and `To<SourceType>`, which copy one type into the other, see [Mapper](#mapper) |
 
 Most of them build their result from the fields of the target with `$fields`, and `Deconstruct` builds on the properties with `$properties`; `Collection` and `Iterator` work on the array field named by their argument:
