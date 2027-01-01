@@ -266,6 +266,9 @@ can be any compile-time expression.
 - `$attributeCount(name)` is the number of class attributes whose second argument is `name`. For a `@Map(source, target)`
   attribute that is the target field, so `$attributeCount($name)` inside a field loop tells whether that field is mapped.
   It reads class attributes only, like `$attributes`.
+- `$attributeCount(Name, target)` counts the class attributes named `Name` (with or without the `Attribute` suffix) whose
+  first argument is `target`. `$attributeCount(Ignore, $name) > 0` tells whether a field is ignored, and
+  `$attributeCount(Constant, $name) > 0` whether it has a fixed value.
 - `$typeof(Type.member.member)` yields the declared type of the last member of a dotted path. The path is read as
   written, so `Source.Name` is one argument. A path that names no member is reported as an error. It is tested in
   `$if` conditions; its use in the body of a template is not covered yet.
