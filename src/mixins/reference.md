@@ -75,6 +75,8 @@ interface IMyVisitor includes Visitor<Literal, Call, Expr> { }
 | Interface on an enum | `Mixin 'Disposable' adds interfaces to enum 'Color', which an enum cannot implement.` |
 | Missing interface requirement | `Mixin 'Equality' requires 'IComparable', which 'Point' does not implement.` |
 | Missing member requirement | `Mixin 'Named' requires 'prop Count: i32', which 'Person' does not provide.` |
+| Missing attribute requirement | `Mixin 'Mapper' requires 'MapAttribute', which 'Person' does not carry.` |
+| `$outer` outside a field or property loop | `` `$outer` is used outside a field or property loop, so it names no member. `` |
 | Ambiguous rule selection | `Mixin 'Texted' has more than one 'text' rule that fits the type 'Point' of field 'X' on 'Thing'.` |
 | Missing rule for a type | `Mixin 'Serialize' has no 'text' rule for the type 'f64' of field 'Ratio' on 'F'.` |
 | Unused rule side (`SOC042`) | `Rule for side 'read' is never used: no $code in mixin 'Texted' asks for 'read'.` |
