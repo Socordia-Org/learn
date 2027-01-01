@@ -260,6 +260,14 @@ can be any compile-time expression.
   checks one member and is true for a `static let` field and for a `static` property, method or indexer. A missing member
   is not static. Inside a member loop, bare `$isStatic` is the staticness of the current member, so
   `$fields(where: $isStatic)` and the other member loops keep only static members.
+- `$hasMemberOf(Type, name)` is true when another type has a field or property of that name, including one it inherits.
+  The type is found the same way as for `of:`. Unlike `$has(kind, name)`, it reads a type the mixin is not applied to.
+  An unknown type is reported as an error.
+- `$typeof(Type.member.member)` yields the declared type of the last member of a dotted path. The path is read as
+  written, so `Source.Name` is one argument. A path that names no member is reported as an error. It is tested in
+  `$if` conditions; its use in the body of a template is not covered yet.
+- `$error(text)` reports an error with its text, and `$warning(text)` a warning. An error stops the compilation; a
+  warning does not. A message is not bound to the attribute yet, so it names no location.
 - `$type`, `$target`, `$kind`, `$targetName` and mixin parameters are available anywhere a value is expected.
 
 #### Member loops
@@ -272,6 +280,12 @@ available as `$field`, `$property`, `$method`, `$parameter`, `$constructor`, `$i
 exposes its full source text as `$attributeText` and its argument values, comma-separated, as `$arguments`; for
 example `$attributes(where: $arguments == "core,3") { … }` selects `@Category("core", 3)`.
 
+Each argument of the current attribute is also available on its own: `$arg0`, `$arg1`, and so on, and `$argCount` is
+the number of arguments. A value with a comma stays one argument, so `@Map("Address, City", "City")` gives `$arg0` as
+`Address, City`. A string argument is read without its quotes. The transform `|quote` writes a value as an escaped
+string literal: a quote and a backslash inside the value are escaped, so a value `say "hi"\` becomes the literal
+`"say \"hi\"\\"`. An `$argN` past the last argument is reported as an error.
+
 ```sc
 public mixin Listing for class {
     $fields(where: $name != "X", order: $name, descending: true) {
@@ -281,9 +295,21 @@ public mixin Listing for class {
 ```
 
 A loop accepts a separator as its first argument or in the option list: `$fields(", ") { $name }` becomes `X, Y`.
-The named options are `where:`, `order:`, `descending:` and `separator:`. `where` filters the members, `order` sorts
+The named options are `where:`, `order:`, `descending:`, `separator:` and `of:`. `where` filters the members, `order` sorts
 by the expression it names (lexicographically for text), and `descending: true` reverses that order. `$parameters`
 loops the parameters of the enclosing method when it is inside one, otherwise the parameters of the target.
+
+`of:` repeats the loop over the members of another type instead of the type the mixin is included in. It takes the
+name of a type of the compilation or of a referenced library, and it is supported by `$fields` and `$properties`:
+
+```sc
+public mixin Copies for class {
+    $fields(of: Person) { let Copy$name: bool; }
+}
+```
+
+An unknown type is reported as an error at the mixin. `$members(of:)` and `$parameters(of:)` do not read another type
+yet; they keep to the type the mixin is included in.
 
 `$members` is what a value of the type is built from: the constructor parameters of the base class, then the instance
 fields that do not begin with `__` and the properties with a setter. `$name` and `$memberType` describe the current one,
