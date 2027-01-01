@@ -30,7 +30,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Record` | class, struct | `Constructor`, `Equality`, `Hashing`, `Serialize`, `Deserialize` and `DebugPrint` via its own `includes` |
 | `Freezable` | class, struct | field `__frozen`, `Freeze`, property `IsFrozen`, `EnsureMutable` |
 | `VisitorDispatch<TVisitor, TResult = none>` | class | `Accept(visitor)`, which calls `visitor.Visit(self)`; `TResult` gives the return type, `none` by default |
-| `Visitor<...TNode>` | interface | one `Visit(node: <type>)` overload per node type named in the include |
+| `Visitor<...TNode>(result, fallback)` | interface | one `Visit(node: <type>)` overload per node type named in the include; `result` is their return type, `none` by default, and `fallback: true` adds `Visit(node: obj)`. A `Visit` the interface declares itself replaces the generated one of that node type |
 | `Mapper<TSource, TTarget>(direction)` | class | `To<TargetType>` and `To<SourceType>`, which copy one type into the other, see [Mapper](#mapper) |
 
 Most of them build their result from the fields of the target with `$fields`, and `Deconstruct` builds on the properties with `$properties`; `Collection` and `Iterator` work on the array field named by their argument:
