@@ -109,6 +109,17 @@ The grammar of the language in EBNF notation. Each entry names the chapter where
                        | "$factory" <name> <parameters>? "{" <any_token>* "}"
                        | "$" <loop_kind> <loop_options>? "{" <any_token>* "}"
                        | "$" <transform> "(" <expression> ("," <expression>)* ")"
+                       | <quote_call>
+                       | <script_logic>
+<quote>              ::= "$quote" ("(" <quote_parameters> ")")? "{" <any_token>* "}"
+<quote_parameters>   ::= <quote_parameter> "," <quote_parameters> | <quote_parameter>
+<quote_parameter>    ::= <name> ":" <type>
+<quote_call>         ::= "$splice" "(" <name> ("," <expression>)* ")"
+<script_logic>       ::= "$set" <name> "=" <expression> ";"
+                       | "$for" <name> "in" <expression> "{" <any_token>* "}"
+                       | "$" <name> "(" <expression> ("," <expression>)* ")"
+                       | "$" <name>
+                       | "$(" <expression> ")"
 <loop_kind>          ::= "fields" | "properties" | "methods" | "parameters" | "constructors"
                        | "indexers" | "attributes" | "constants"
 <loop_options>       ::= "(" (<string> | <loop_option> ("," <loop_option>)*) ")"

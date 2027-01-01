@@ -31,6 +31,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Freezable` | class, struct | field `__frozen`, `Freeze`, property `IsFrozen`, `EnsureMutable` |
 | `VisitorDispatch<TVisitor, TResult = none>` | class | `Accept(visitor)`, which calls `visitor.Visit(self)`; `TResult` gives the return type, `none` by default |
 | `Visitor<...TNode>` | interface | one `Visit(node: <type>)` overload per node type named in the include |
+| `Mapper<TSource, TTarget>(direction)` | class | `To<TargetType>` and `To<SourceType>`, which copy one type into the other, see [Mapper](#mapper) |
 
 Most of them build their result from the fields of the target with `$fields`, and `Deconstruct` builds on the properties with `$properties`; `Collection` and `Iterator` work on the array field named by their argument:
 
@@ -354,6 +355,84 @@ with `Size[count]`, which is the only way to get an array whose length comes fro
 
 A class has no parameterless constructor, so the instance that receives the bytes is built with some values first and
 `Unpack` overwrites every field; a struct can be built with `SELF::new()` and its zeroed fields.
+
+### Mapper
+
+`Mapper<TSource, TTarget>` copies one type into another at compile time. It adds two static methods to the mapper
+class: one that takes a source value and returns the target, and one that takes a target value and returns the source.
+Each method is named after the type it returns, so `Mapper<Person, PersonDto>` gives
+`ToPersonDto(source: Person) -> PersonDto` and `ToPerson(target: PersonDto) -> Person`. When both types have the same
+simple name, as in `Mapper<Person, Person>`, they are named `ToTarget` and `ToSource`.
+
+```sc
+import Socordia.Base.Attributes;
+
+public class Address includes Constructor {
+    let City: string;
+    let Street: string;
+}
+
+public class Person includes Constructor {
+    let Name: string;
+    let Address: Address;
+    let Born: System.DateTime;
+}
+
+public class PersonDto includes Constructor {
+    let FullName: string;
+    let City: string;
+    let Street: string;
+    let Birthday: string;
+    let Origin: string;
+}
+
+@Map("Name", "FullName")
+@Map("Address.Street", "Street")
+@Map("Address.City", "City")
+@Map("Born", "Birthday", "FormatDate", "ParseDate")
+@Constant("Origin", "crm")
+public class PersonMapper includes Mapper<Person, PersonDto> {
+    static func FormatDate(value: System.DateTime) -> string { return value.ToString("yyyy-MM-dd"); }
+    static func ParseDate(value: string) -> System.DateTime { return System.DateTime::Parse(value); }
+}
+```
+
+A member that has the same name on both sides is mapped without an attribute. The attributes come from
+`Socordia.Base.Attributes`, which has to be imported, and are written on the mapper class:
+
+| Attribute | Meaning |
+|---|---|
+| `@Map(source, target)` | Maps a source path to a target path. Both are dotted paths such as `"Address.City"`, of any depth. |
+| `@Map(source, target, converter)` | Passes the source value through the static method `converter` of the mapper before it is assigned. |
+| `@Map(source, target, converter, reverseConverter)` | Also uses `reverseConverter` on the way back. |
+| `@Constant(target, value)` | Sets the target member to the value, written as a literal of its type. No source member is read for it. |
+| `@Default(target, value)` | The value the target member gets when the source path yields `none`. |
+| `@Ignore(target)` | Leaves the target member out of the mapping to the target: it gets its default value, and it is not read back either. |
+| `@IgnoreSource(source)` | Leaves the source member out on the way back to the source type. |
+| `@Uses(mapper)` | Maps a nested object, the elements of an array or a list through that mapper. The mapper may name itself, which maps a recursive type. |
+
+- `direction` is `both` by default; `forward` generates only the method to the target and `reverse` only the method to
+  the source.
+- A method the mapper declares itself with the name of a generated method replaces it.
+- A source path is flattened into the target field: `@Map("Address.City", "City")` writes `source.Address.City` into
+  `City`. In the other direction the source value of `City` rebuilds the nested `Address` through its constructor,
+  in its own field order; `@Map("City", "Address.City")` builds a nested target object the same way.
+- A `none` value anywhere on the path does not throw. The target member stays at its default, or gets the value of
+  `@Default`; a `none` argument to a generated method returns `none`.
+- A numeric conversion is written when it loses nothing, such as `i32` to `i64`. A lossy conversion is an error; write it
+  as a converter instead.
+- Arrays and `List<T>` are copied element-wise. A `mut T[]` and a `T[]` are converted into each other; an array that
+  may be unset stays unset.
+- A converter has to take one parameter of the type of the source member and return the type of the target member, and
+  a target member needs a setter or a constructor parameter to be written. `Map` and `Constant` cannot name the same
+  member, and a member cannot be mapped twice.
+- A member of the source with no mapping and no target of the same name is reported as `Source member '…' has no target`,
+  and one of the target as `Target member '…' has no source`. A path that does not exist, an unknown direction, a value
+  that is no literal of the member type and a converter without a reverse converter are reported at the attribute that
+  caused them.
+- The mapped types may stand in another file or in a referenced library, and the mapper may be declared before them.
+- `Mapper` is a scripted mixin: it is built from a parameterized quote and the functions of
+  [Defining a mixin](defining.md#parameterized-quotes-and-scripted-mixins).
 
 ### Standard mixins and BCL interfaces
 

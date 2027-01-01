@@ -287,7 +287,9 @@ can be any compile-time expression.
   written, so `Source.Name` is one argument. A path that names no member is reported as an error. It is tested in
   `$if` conditions; its use in the body of a template is not covered yet.
 - `$error(text)` reports an error with its text, and `$warning(text)` a warning. An error stops the compilation; a
-  warning does not. A message is not bound to the attribute yet, so it names no location.
+  warning does not. The message points at the `includes` clause. `$error(text, at: attribute)` and
+  `$warning(text, at: attribute)` point at that attribute of the target instead, such as one returned by
+  `attributes("Map")`.
 - `$type`, `$target`, `$kind`, `$targetName` and mixin parameters are available anywhere a value is expected.
 
 #### Member loops
@@ -490,6 +492,86 @@ public class Point includes Repeated {
 
 A splice of a name that was never quoted is an error. In the mixin above, `$splice($missing)` reports `Mixin 'Repeated' has no quoted fragment named 'missing' to splice.` A quote that splices itself too deeply is reported as recursive.
 
+#### Parameterized quotes and scripted mixins
+
+A quote can take parameters: `$let name = $quote(parameter: kind, …) { … };`. A mixin that declares at least one such
+quote is *scripted*. In a scripted mixin the quotes and every member that calls `$splice(` are run as scripts: plain
+code is copied into the generated member, and the `$` constructs are executed.
+
+```sc
+public mixin Paths<TRoot> for class {
+    $let walk = $quote(type: type, prefix: string) {
+        $for m in members(type) {
+            $if isKnownType(m.type) { $splice(walk, m.type, prefix + m.name + "_"); }
+            $else { let $(prefix + m.name): i32; }
+        }
+    };
+
+    implement SELF { $splice(walk, TRoot, "p_") }
+}
+
+public class Leaf { let X: i32; let Y: i32; }
+public class Root { let A: Leaf; let B: i32; }
+public class Holder includes Paths<Root> { }
+// generates p_A_X, p_A_Y and p_B
+```
+
+- `$splice(name, argument, …)` runs the quote with the arguments bound to its parameters. A member-level `$splice(…)`
+  takes no `;`.
+- `$let name = expression;` declares a variable in the current scope. `$set name = expression;` assigns a variable of an
+  enclosing scope, which has to be declared with `$let` first.
+- `$if condition { … } $else if condition { … } $else { … }` picks one branch.
+- `$for name in expression { … }` repeats its body once per item of a list, with `name` bound in the body.
+- `$name` and `$function(…)` write the value of a variable or the result of a call, and `$(expression)` the value of
+  any expression. Everything else is copied into the output.
+- In copied code, `SELF` and the type parameters of the mixin become their types. A mixin parameter that is no type
+  parameter is read as `$name`.
+- Values are text, booleans, numbers, lists and the reflected values below. The operators are `!`, `&&`, `||`, `==`,
+  `!=`, `<`, `<=`, `>`, `>=`, `+` (numbers or text), `-` and `.` for the properties of a reflected value.
+- `$error(text, at: attribute);` and `$warning(text, at: attribute);` report a message at that attribute of the target;
+  without `at:` it points at the `includes` clause. The same functions work in an expression, where `error(text)`
+  writes nothing and evaluates to none.
+- A splice of a name that was never quoted, an argument count that does not fit the quote and a quote that splices
+  itself more than 64 times are reported as errors. A mistake in a script is a compile error and never stops the
+  compiler.
+- A type that a script reads gets its own mixins applied first, so members and constructors that another mixin adds are
+  visible to the script.
+
+A reflected value carries properties:
+
+| Value | Properties |
+| --- | --- |
+| `members(T)`, `member(T, name)`, `memberIgnoringCase(T, name)` | `name`, `type`, `canWrite`, `isStored` |
+| `constructors(T)` | `parameters` |
+| a parameter of a constructor or method | `name`, `type` |
+| `methods(T)` | `name`, `isStatic`, `returnType`, `parameters` |
+| `mixinOf(T, mixin)` | `typeArguments`, `arguments` |
+
+The functions of a script:
+
+| Function | Value |
+| --- | --- |
+| `members(T)` | The public fields and properties of a type, inherited ones first. |
+| `member(T, name)`, `memberIgnoringCase(T, name)` | One member of a type by name, or none. |
+| `memberType(T, path)` | The declared type at the end of a dotted path of a type, or none when the path does not exist. |
+| `constructors(T)` | The public constructors of a type, written ones and those its mixins added. |
+| `methods(T)` | The methods a type declared in this compilation declares. |
+| `mixinOf(T, mixin)` | The type arguments and arguments of a mixin the type includes, or none. |
+| `simpleName(T)` | The last segment of a type name without its type arguments. |
+| `isKnownType(T)`, `isStruct(T)`, `canBeNone(T)` | Whether a type is known, whether it is a struct, whether a value of it can be none. |
+| `isAssignable(from, to)` | Whether `from` is `to` or derives from or implements it. |
+| `isSameType(a, b)` | Whether two written type names name the same type; `System.Int32` and `i32` are the same. |
+| `isArray(T)`, `isImmutableArray(T)`, `elementOf(T)` | Whether a type is an array, whether it is an immutable array, the element type of an array or a list. |
+| `wideningMethod(from, to)` | The `System.Convert` method of a lossless numeric conversion, or none. |
+| `literal(text, T)` | The text as a literal of the type, or none when it is no value of it. |
+| `attributes(name)` | The attributes of the type the mixin is applied to, of that name or all with no argument. |
+| `argument(attribute, index)` | The argument at that place of an attribute, empty past the end. |
+| `list(…)`, `append(list, item)`, `item(list, index)`, `count(list)`, `contains(list, item)` | Lists. |
+| `join(list, separator)`, `split(text, separator)`, `startsWith(text, prefix)` | Text. |
+| `local()` | A new name for a local of the generated code. |
+
+The `Mapper` of the [standard mixins](standard.md#mapper) is written with these features.
+
 ### `$rule` and `$code`
 
 A mixin that reads the fields of its target often has to do something different for a field of every type: an `i32`
@@ -672,13 +754,15 @@ public class Target includes Constructor, FlatMap<Source>
 ```
 
 - `@Map(source, target)` names the source field and the target field. A third argument is a static method of the
-  target type that converts the value, and a fourth is the method that converts it back in `ToSource`.
+  target type that converts the value, and a fourth is the method that converts it back.
 - `@Default(target, value)` gives the target field a value when the source path yields `none`. The check is made in the
   generated code, so a `none` object in the middle of a path does not reach the field access.
 - `@Ignore(target)` leaves the target field at its default value, and `@Constant(target, value)` sets it to a fixed
   value. Both are read with `$attributeCount(Ignore, $name)` and `$attributeCount(Constant, $name)`.
-- A source path such as `"Address.City"` is flattened into the target field. Rebuilding a nested target object from
-  flat fields is not supported yet.
+- A source path such as `"Address.City"` is flattened into the target field by this mixin. The standard `Mapper`
+  mixin of the base library rebuilds a nested target object from its own fields as well, reads the reverse direction
+  from the same attributes and reports a problem at the attribute that caused it; see
+  [standard mixins](standard.md#mapper).
 - A converter can take a whole list. It maps each element with a query, such as
   `from age in ages select age > 30 ? "older" : "younger"`, and returns the sequence, so the target gets the mapped
   list.

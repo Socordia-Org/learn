@@ -15,7 +15,7 @@ The expansion runs after parsing and before the macros, so the generated members
 1. **Collect.** Every `mixin` of the compilation is collected by name, including the mixins of the referenced libraries.
 2. **Resolve.** A name in an `includes` clause is looked up. An unknown name is an error.
 3. **Bind.** The arguments are evaluated at compile time and checked against the parameters.
-4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, compile-time variables and `$if`/`$when`/`$else` conditions evaluated, every member loop (`$fields`, `$properties`, `$methods`, `$parameters`, `$constructors`, `$indexers`, `$attributes`, `$constants`, `$members`) filtered, ordered and repeated, `$init` turned into constructors, `$factory` turned into static factory methods, `$gensym` made unique, transforms applied, and every `$code` replaced by the selected rule of that member's declared type.
+4. **Clone.** The mixin body is copied, with `SELF` replaced by the target type, the `$`-placeholders of `expr` and `name` parameters filled in, the rules removed, compile-time variables and `$if`/`$when`/`$else` conditions evaluated, every member loop (`$fields`, `$properties`, `$methods`, `$parameters`, `$constructors`, `$indexers`, `$attributes`, `$constants`, `$members`) filtered, ordered and repeated, `$init` turned into constructors, `$factory` turned into static factory methods, `$gensym` made unique, transforms applied, and every `$code` replaced by the selected rule of that member's declared type. A mixin that declares a parameterized quote (`$quote(parameter: kind, …)`) is scripted: its quotes and its `$splice` members are run as scripts, with `$let`, `$set`, `$if`, `$for`, `$(…)` and the compile-time functions evaluated (see [Defining a mixin](defining.md#parameterized-quotes-and-scripted-mixins)). A type that a script reads gets its own mixins applied first.
 5. **Add.** The `implement SELF` blocks become `implement <target>` blocks, the `implements` names are added to the target's interface list, and the rendered attributes are attached to the target.
 
 After step 5 the generated members are ordinary declarations. They are checked, lowered, emitted and shown by the editor like members written by hand.
@@ -84,6 +84,24 @@ interface IMyVisitor includes Visitor<Literal, Call, Expr> { }
 | Conflict between mixins | `Mixin 'Hashing' and 'Equality' both declare 'GetHashCode'.` |
 | Bad argument kind | `Argument 'true' for parameter 'count' must be an i32.` |
 | Unknown modifier | `Mixin 'Constructor' expects one of public, internal, protected, private for parameter 'access', but got 'static'.` |
+| `$splice` without a name | `Mixin 'Wrong': '$splice' needs the name of a quoted fragment.` |
+| `$splice` of an unknown quote | `Mixin 'Wrong': There is no quoted fragment named 'nothing'.` |
+| Wrong argument count of a quote | `Mixin 'Wrong': 'part' takes 0 argument(s), but 1 were given.` |
+| Endless splice | `Mixin 'Loops': 'again' splices itself more than 64 times.` |
+| Unknown compile-time function | `Mixin 'Wrong': Unknown compile-time function 'nobody'.` |
+| Expansion too large | `Mixin 'Wrong': The expansion is too large.` |
+| `Mapper`: path that does not exist | `Path 'Nmae' does not exist: 'Source' has no public member 'Nmae'.` |
+| `Mapper`: unmapped member | `Target member 'Extra' has no source. Map it, give it a @Constant or a @Default, or @Ignore it.` / `Source member 'Secret' has no target. Map it or exclude it with @IgnoreSource.` |
+| `Mapper`: unknown direction | `The direction of a mapper is both, forward or reverse, not 'sideways'.` |
+| `Mapper`: value that is no literal of the member type | `'many' is no value of type 'i32' for 'Count'.` |
+| `Mapper`: converter that does not fit | `Converter 'Wrong' takes 'i32' and returns 'i32', but has to take 'string' and return 'string'.` |
+| `Mapper`: converter that does not exist | `'M' has no static method 'Missing' with one parameter.` |
+| `Mapper`: converter without reverse converter | `Mapping 'Name' to 'Name' has a converter but no reverse converter. Add one, exclude 'Name' with @IgnoreSource or use direction 'forward'.` |
+| `Mapper`: member without a setter | `'Name' cannot be set: 'Name' of 'Target' is not mutable and no constructor takes it.` |
+| `Mapper`: lossy conversion | `Cannot map 'Numbers' from 'i64' to 'i32' without losing information. Name a converter in @Map or a mapper with @Uses.` |
+| `Mapper`: conflicting attributes | `'Name' is the target of more than one mapping.` / `'Name' has both a mapping and a constant.` / `'Name' is mapped to several target paths, so the method to the source cannot choose one. Exclude it with @IgnoreSource or use direction 'forward'.` |
+| `Mapper`: `@Uses` naming no mapper | `'Nobody' named by @Uses is no mapper.` |
+| `Mapper`: unknown mapped type | `A mapped type of 'M' is not known to the mapper.` |
 
 ## Mixins from a library
 
@@ -145,6 +163,13 @@ or check whether a particular loop applies to the target type.
   its declaration source, survive in the assembly; the compile-time logic itself does not run at runtime.
 - `$quote`/`$splice` splice source text and placeholders, not syntax trees; generated code is assembled from source
   text. Hygiene is limited to `$gensym` and explicit local names.
+- A scripted mixin stops with an error instead of running on: 64 nested splices, 1,000,000 script steps and 2,000,000
+  characters of generated text are the limits. A mistake in a script is reported as a compile error, never as a crash.
+- The compile-time functions of a script know the members and constructors of the types of the compilation, of the
+  base library and of referenced libraries. `methods(T)` only returns the methods a type declared in the same
+  compilation declares; a type of a referenced library has none.
+- Text of an attribute is read as written: `argument(attribute, index)` gives the argument text, so a path, a name or
+  a literal in an attribute is matched as text, not as a syntax tree.
 - Static members of a referenced assembly are not part of `$fields`/`$properties`; `$isStatic` covers members declared
   on the target type. Static members a mixin generates are emitted as `static` members of the target, including static
   properties and functions; a `static` member in an `implement` block on a foreign type also becomes a static member of
