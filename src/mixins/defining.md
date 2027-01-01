@@ -634,6 +634,57 @@ public mixin Named requires IComparable, func Clone() -> Self, prop Count: i32, 
   `Mixin 'Equality' requires 'IComparable', which 'Point' does not implement.`; a missing member reports
   `Mixin 'Named' requires 'prop Count: i32', which 'Person' does not provide.`
 
+## Worked example: a mapper
+
+A mapper copies one class into another by matching field names, and uses attributes on the target to say where a
+field comes from. The mixin below builds a `ToTarget` function from the source fields. The `@Map` attributes are
+read with `$attributes`, `$attributeCount` and `$outer`, as in the rules above.
+
+```sc
+public mixin FlatMap<TSource> for class
+{
+    implement SELF
+    {
+        static func ToTarget(source: TSource) -> SELF
+        {
+            return SELF::new($fields(separator: ", ") {
+                $attributes(where: $arg1 == $outer) { $if $argCount == 3 { SELF::$arg2(source.$arg0) } $else { source.$arg0 } }
+            });
+        }
+    }
+}
+
+public class Source includes Constructor
+{
+    let Age: i32;
+}
+
+@Map("Age", "Label", "Describe")
+public class Target includes Constructor, FlatMap<Source>
+{
+    let Label: string;
+
+    static func Describe(age: i32) -> string
+    {
+        return age > 30 ? "older" : "younger";
+    }
+}
+```
+
+- `@Map(source, target)` names the source field and the target field. A third argument is a static method of the
+  target type that converts the value, and a fourth is the method that converts it back in `ToSource`.
+- `@Default(target, value)` gives the target field a value when the source path yields `none`. The check is made in the
+  generated code, so a `none` object in the middle of a path does not reach the field access.
+- `@Ignore(target)` leaves the target field at its default value, and `@Constant(target, value)` sets it to a fixed
+  value. Both are read with `$attributeCount(Ignore, $name)` and `$attributeCount(Constant, $name)`.
+- A source path such as `"Address.City"` is flattened into the target field. Rebuilding a nested target object from
+  flat fields is not supported yet.
+- A converter can take a whole list. It maps each element with a query, such as
+  `from age in ages select age > 30 ? "older" : "younger"`, and returns the sequence, so the target gets the mapped
+  list.
+- A target field with no `@Map` takes the source field of its own name. If there is neither, the mapper reports
+  `no @Map and no source field of the same name`.
+
 ## Exercises
 
 1. Write a mixin Labelled for classes that adds a Label function in an implement SELF block, and include it in a class with a field X.
