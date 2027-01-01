@@ -29,6 +29,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Builder` | class, struct | a nested class `Builder` with `With<Field>(value)` per field, and `Build`, which returns a new instance |
 | `Record` | class, struct | `Constructor`, `Equality`, `Hashing`, `Serialize`, `Deserialize` and `DebugPrint` via its own `includes` |
 | `Freezable` | class, struct | field `__frozen`, `Freeze`, property `IsFrozen`, `EnsureMutable` |
+| `StagedBuilder(...)` | class, struct | a nested class `Builder` that asks for the named members one after the other and offers `Build` only after the last, such as `StagedBuilder(Input, Format)` |
 | `VisitorDispatch<TVisitor, TResult = none>` | class | `Accept(visitor)`, which calls `visitor.Visit(self)`; `TResult` gives the return type, `none` by default |
 | `Visitor<...TNode>(result, fallback)` | interface | one `Visit(node: <type>)` overload per node type named in the include; `result` is their return type, `none` by default, and `fallback: true` adds `Visit(node: obj)`. A `Visit` the interface declares itself replaces the generated one of that node type |
 | `MemberNames(...)` | class, struct | a nested class `MemberNames` with the names of the public fields and properties as strings, `MemberNames::Price`, and all of them in `MemberNames::All`. Arguments such as `MemberNames(Name, Price)` select members |
@@ -91,6 +92,26 @@ func ada() -> Person {
 `WithName` and `WithAge` set the field in the builder and return the builder, so the calls chain. `Build` passes the
 values to the constructor of `Person` and returns the new instance. `Builder` includes `Constructor`, so a type without
 a written constructor works as well; the builder itself is not changed by `Build`.
+
+`StagedBuilder` is the variant of `Builder` that makes missing values a compile error. The arguments name the required
+members in the order they have to be set:
+
+```sc
+public class Export includes StagedBuilder(Input, Format) {
+    let Input: string;
+    let Format: string;
+    let Copies: i32;
+}
+
+func export() -> Export {
+    return Export.Builder::new().WithInput("report.scs").WithFormat("pdf").Build();
+}
+```
+
+Each stage is a class of its own: `Builder` only has `WithInput`, the next one only `WithFormat`, and the last one has
+`Build` and an optional `With…` for every other member, such as `WithCopies`. An optional member that is not set gets
+the default of its type, not its initializer. A stage never changes, so a kept one can be branched:
+`let inputSet = Export.Builder::new().WithInput("a");`. Both mixins add `Builder`, so a type includes only one of them.
 
 `Deconstruct` hands the properties of an instance to variables of the caller, in declaration order — the counterpart of
 C#'s deconstruction. It is built with `$properties`, so it works on properties; a `let` field is not a property.
