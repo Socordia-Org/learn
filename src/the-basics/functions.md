@@ -36,10 +36,10 @@ func getMyLovedNumber() -> i32 {
 let lovedNumber = getMyLovedNumber(); // this will be 2
 ```
 
-You can also use a shorthand syntax to define a function that directly returns its body. The `:` gives the return type:
+You can also use a shorthand syntax to define a function that directly returns a single expression:
 
 ```sc
-func answer(): i32 -> 42;
+func answer() -> i32 => 42;
 ```
 
 A union declares a type that holds one of several classes. Here the return type `Expr` is the union, and each branch returns one of its classes:
