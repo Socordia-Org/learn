@@ -167,13 +167,30 @@ or check whether a particular loop applies to the target type.
   characters of generated text are the limits. A mistake in a script is reported as a compile error, never as a crash.
 - The compile-time functions of a script know the members and constructors of the types of the compilation, of the
   base library and of referenced libraries. `methods(T)` only returns the methods a type declared in the same
-  compilation declares; a type of a referenced library has none.
+  compilation declares; a type of a referenced library has none. The reflection queries above also inspect referenced
+  types where metadata is available, while unknown types return `false`, none or an empty string/list.
 - Interface reflection is available in compile-time scripts: `methods("IName")` returns the methods of an interface,
   and `events("IName")` returns its events with `name` and `handlerType`. Both can be iterated and used to generate
   ordinary methods or event declarations on the target type.
 - `hasOperator(type, name)` is available in compile-time scripts. It returns whether a type declares the named overloaded
   operator; use `hasOperator(type, "[]")` to test for an indexer. Indexers are reflected separately from ordinary
   operator functions.
+- General type reflection is available in both scripted mixin functions and ordinary compile-time expressions such as
+  `$if` and `$when`:
+
+  ```sc
+  $if isKind(Source, "class") && hasMethod(Source, "Reset") {
+      let HasReset: bool;
+  }
+  ```
+
+  `isKind(T, kind)` accepts `class`, `struct`, `interface`, `enum` and `union`. `baseTypes(T)` returns the direct base
+  class and implemented interfaces in declaration order. `namespaceOf(T)` and `fullNameOf(T)` return the resolved names.
+  `hasMember(T, name [, kind] [, access] [, static])` checks a member, including inherited members, with optional filters.
+  `hasMethod(T, name [, signature])` checks methods and can match a signature such as `"(i32) -> none"`; `method(T, name
+  [, signature])` returns the reflected method when the match is unambiguous. `hasModifier(T, member, modifier)` checks
+  declaration modifiers such as `static`, `abstract`, `override` and `operator`, while `memberAccess(T, member)` returns
+  `public`, `internal`, `protected`, `private` or none.
 - Text of an attribute is read as written: `argument(attribute, index)` gives the argument text, so a path, a name or
   a literal in an attribute is matched as text, not as a syntax tree.
 - Static members of a referenced assembly are not part of `$fields`/`$properties`; `$isStatic` covers members declared
