@@ -89,6 +89,23 @@ block ends — normally or through `return`, `break`, `continue` or `throw` — 
 the variables declared in it, in reverse declaration order. A variable whose type has no destructor is simply
 dropped. See [Constructors, Destructors and Finalizers](../../extended/oop/constructors.md#destructor) for details.
 
+### Using declarations
+
+`using let` declares a read-only disposable resource for the rest of its enclosing block. The initializer must produce
+a type that implements `System.IDisposable`; the resource is disposed when the block ends, even on `return`, `break`,
+`continue` or `throw`. Multiple using declarations are disposed in reverse declaration order.
+
+```sc
+func read(path: string) -> string
+{
+    using let file = open(path);
+    return file.ReadToEnd();
+}
+```
+
+If the initializer evaluates to `none`, no dispose call is made. The binding cannot be reassigned. For block-scoped
+disposal of values that need a separate nested block, the `#use(name = value) { ... }` macro remains available.
+
 ## Global variables
 
 A `let` declared outside any function is a global variable, available to the whole program:
