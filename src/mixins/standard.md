@@ -31,7 +31,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Freezable` | class, struct | field `__frozen`, `Freeze`, property `IsFrozen`, `EnsureMutable` |
 | `StagedBuilder(...)` | class, struct | a nested class `Builder` that asks for the named members one after the other and offers `Build` only after the last, such as `StagedBuilder(Input, Format)` |
 | `VisitorDispatch<TVisitor, TResult = none>` | class | `Accept(visitor)`, which calls `visitor.Visit(self)`; `TResult` gives the return type, `none` by default |
-| `Proxy<TInterface>(inner)` | class | forwards interface methods, properties and events through the named inner field; host members override generated forwarding members |
+| `Proxy<TInterface>(inner)` | class | implements the interface and forwards its methods and properties through the named inner field; host members override generated members; interface events are not forwarded yet |
 | `Specification<T>` | class, struct | reusable predicate `IsSatisfiedBy(value)`, composition with `And`, `Or`, `Not` and overloaded `&&`, `||`, `!` |
 | `HandlerChain<TRequest, TResult>` | class | ordered handlers; `AddHandler(priority, handler)` and `TryHandle(request)` returning `Option<TResult>` |
 | `Visitor<...TNode>(result, fallback)` | interface | one `Visit(node: <type>)` overload per node type named in the include; `result` is their return type, `none` by default, and `fallback: true` adds `Visit(node: obj)`. A `Visit` the interface declares itself replaces the generated one of that node type |
