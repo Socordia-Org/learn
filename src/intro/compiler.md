@@ -20,7 +20,9 @@ func main() {
 
 A missing closing brace gives `Expected '}' but got 'EOF'`, which means the compiler reached the end of the file while a block was still open.
 
-Read the line and column of the first error. Later errors often come from the first one, so fix that one and build again.
+Read the line and column of the first error. The CLI also prints the filename, source line and a caret underline so the exact span is visible even when stderr is redirected. Later errors often come from the first one, so fix that one and build again.
+
+Text diagnostics are plain text by default and are safe to redirect or pipe. Set `NO_COLOR` when embedding compiler output in another tool. Use `--error-format json` when a tool needs the machine-readable diagnostic document; JSON output is unchanged by the source snippet formatting.
 
 ## Exercises
 
