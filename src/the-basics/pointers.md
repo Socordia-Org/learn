@@ -63,6 +63,41 @@ let zero : i32 = readable[0];
 
 The span types check their bounds against their length, so prefer a span over a raw pointer when no pointer is needed.
 
+## Pinning Arrays
+
+`fixed let` pins a managed array for the duration of a block and binds the name to a pointer to its first element:
+
+```sc
+let numbers : mut i32[] = [2, 3, 5, 8];
+
+fixed let p = numbers {
+    p[1] = 30;
+}
+
+let changed : i32 = numbers[1];
+```
+
+The array stays pinned while the block executes. The pin is released at the end of the block, including after an early
+`return`, `break`, `continue` or exception. The pointer must not be used after the block.
+
+The element type must be unmanaged. Fixed does not accept a managed element type such as `string`, and the expression
+must be an array.
+
+A mutable `mut T[]` gives a plain `T*` that can be written through. An immutable `T[]` gives
+`ReadonlyPointer<T>`, which supports reading by index and dereferencing but has no write or address-returning member:
+
+```sc
+let numbers : i32[] = [2, 3, 5, 8];
+
+fixed let p = numbers {
+    let second : i32 = p[1];
+    let first : i32 = *p;
+}
+```
+
+Use fixed for native interop or low-level code that requires an address for a managed array. Prefer spans for normal
+array access, because they provide bounds checking and do not expose a raw pointer.
+
 ## Pointers and Arrays
 
 An `i32[]` array is an immutable .NET array and a `mut i32[]` array is a mutable one. A pointer is neither: it is a plain
