@@ -168,6 +168,9 @@ or check whether a particular loop applies to the target type.
 - The compile-time functions of a script know the members and constructors of the types of the compilation, of the
   base library and of referenced libraries. `methods(T)` only returns the methods a type declared in the same
   compilation declares; a type of a referenced library has none.
+- Interface reflection is available in compile-time scripts: `methods("IName")` returns the methods of an interface,
+  and `events("IName")` returns its events with `name` and `handlerType`. Both can be iterated and used to generate
+  ordinary methods or event declarations on the target type.
 - Text of an attribute is read as written: `argument(attribute, index)` gives the argument text, so a path, a name or
   a literal in an attribute is matched as text, not as a syntax tree.
 - Static members of a referenced assembly are not part of `$fields`/`$properties`; `$isStatic` covers members declared
