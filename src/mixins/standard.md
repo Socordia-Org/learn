@@ -25,6 +25,7 @@ These mixins ship with `Socordia.Base`, written in Socordia source in `Socordia.
 | `Packable` | class, struct | `Pack`, which returns the fields as bytes, and `Unpack`, which reads them back |
 | `Deconstruct` | class, struct | `Deconstruct` with one `out` parameter per property (built with `$properties`) |
 | `Collection<T>(field)` | class, struct | properties `Count`, `IsEmpty`, methods `At`, `Put`, `First`, `Last` over the array field |
+| `TryIndex<T>(field)` | class, struct | `TryGet(index)` returning `Option<T>` for a named array field or an indexer-backed field |
 | `Iterator<T>(field)` | class, struct | cursor field, constructor `new(values: T[])`, `Reset`, `HasNext`, `Next` over the array field |
 | `Builder` | class, struct | a nested class `Builder` with `With<Field>(value)` per field, and `Build`, which returns a new instance |
 | `Record` | class, struct | `Constructor`, `Equality`, `Hashing`, `Serialize`, `Deserialize` and `DebugPrint` via its own `includes` |
@@ -162,7 +163,7 @@ func isEmpty(counter: Counter) -> bool {
 
 The property is generated into the target as `get_IsZero`, like a property written by hand. A class, struct or `implement` block that includes the mixin has it either way.
 
-`Collection<T>(field)` and `Iterator<T>(field)` wrap an array field whose name is passed as a compile-time argument. The type argument is the element type of the array:
+`Collection<T>(field)` and `Iterator<T>(field)` wrap an array field whose name is passed as a compile-time argument. `TryIndex<T>(field)` adds a safe optional read for the same kind of field. The type argument is the element type of the array, and for `TryIndex` it can be inferred from the named array field:
 
 ```sc
 public class Bag includes Collection<i32>(Items), Iterator<i32>(Items) {
@@ -179,6 +180,35 @@ func exclaim() -> i32 {
         total = total + cursor.Next();    // 6
     }
     return first * 10 + total;
+}
+```
+
+`TryIndex` can omit its type argument when the named field is an array:
+
+```sc
+public class SearchResults includes TryIndex(Items) {
+    let Items: string[];
+}
+
+func selected(results: SearchResults, index: i32) -> Option<string> {
+    return results.TryGet(index); // None for negative or out-of-range indices.
+}
+```
+
+For a non-array field, `TryIndex<T>(field)` accepts a type that provides an `[]` indexer. The indexer defines its own
+behavior for invalid indices, so only array-backed fields get the automatic bounds check:
+
+```sc
+public class Bag includes Constructor {
+    let Value: i32;
+
+    func self(index: i32) -> i32 {
+        get { return Value + index; }
+    }
+}
+
+public class IndexedResults includes TryIndex<i32>(Items) {
+    let Items: Bag;
 }
 ```
 

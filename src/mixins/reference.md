@@ -171,6 +171,9 @@ or check whether a particular loop applies to the target type.
 - Interface reflection is available in compile-time scripts: `methods("IName")` returns the methods of an interface,
   and `events("IName")` returns its events with `name` and `handlerType`. Both can be iterated and used to generate
   ordinary methods or event declarations on the target type.
+- `hasOperator(type, name)` is available in compile-time scripts. It returns whether a type declares the named overloaded
+  operator; use `hasOperator(type, "[]")` to test for an indexer. Indexers are reflected separately from ordinary
+  operator functions.
 - Text of an attribute is read as written: `argument(attribute, index)` gives the argument text, so a path, a name or
   a literal in an attribute is matched as text, not as a syntax tree.
 - Static members of a referenced assembly are not part of `$fields`/`$properties`; `$isStatic` covers members declared
