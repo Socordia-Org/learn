@@ -45,6 +45,7 @@ func probe() -> i32 {
 | Arithmetic          | + - * / %          | add sub mul div mod                                          |
 | Compound assignment | += -= *= /=        | add_assign sub_assign mul_assign div_assign                  |
 | Bitwise and shift   | ^ & \| << >>       | exclusive_or bitwise_and bitwise_or left_shift right_shift   |
+| Logical             | && \|\|            | bitwise_and bitwise_or                                       |
 | Power               | **                 | power                                                        |
 | Comparisons         | == != < <= > >=    | equality inequality less_than greater_than less_equal greater_equal |
 | Tolerance           | ~==                | approx_equality                                              |
